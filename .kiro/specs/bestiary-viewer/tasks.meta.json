@@ -910,6 +910,13 @@
         "chatSessionId": "sess_bf3261f5-8ad9-4c5b-908c-939a81dbd6a8",
         "timestamp": 1795854484788
       }
+    ],
+    "16.7 Plain view: killed state cell with details, and no-break cells (A4, non-breaking part)": [
+      {
+        "executionId": "199d36c5-d89d-4289-808c-9798e86cdc69",
+        "chatSessionId": "sess_8db962c7-032f-48b4-b212-6a0c80ae7377",
+        "timestamp": 1795854683097
+      }
     ]
   }
 }

@@ -593,7 +593,7 @@ Conventions for every task:
     - _Requirements: 15.9, 15.10_
     - _Validation: `npm test -w trick-or-test-viewer -- test/plain-view/state-cell.test.ts test/screens/PlainView.killed-details.test.tsx test/styles/plain-nowrap.test.ts` passes_
 
-  - [ ] 16.8 Mark the Plain view navigation entry as the current page (A4)
+  - [x] 16.8 Mark the Plain view navigation entry as the current page (A4)
     - Write `test/app/ScreenFrame.current-page.test.tsx` first (names start `15.11`): on the Plain_View the entry named "Plain view" is a link with `href="#/plain"` and `aria-current="page"`, and no other nav entry has `aria-current`; on every other screen the same entry is a link to `#/plain` without `aria-current`; the style sheet holds the rule `.page__nav a[aria-current="page"]` with a `font-weight` of 600 or more and a `text-decoration-thickness` (jsdom does not lay out, so the test reads the rule with the helpers of `test/styles/css-source.ts`).
     - `src/app/ScreenFrame.tsx` already renders the link with `aria-current` while `screen === "plain"`, so change no component. Add one rule to `src/styles/layout.css` next to `.page__nav`, using tokens only: `.page__nav a[aria-current="page"]` with `color: var(--bone)`, `font-weight: 700`, `text-decoration-thickness: 3px` and `text-underline-offset: 0.3em`. The cues other than colour are the weight and the thicker, lower underline.
     - The entry stays a link on every screen, so the sealed tests `test/app/ScreenFrame.test.tsx`, `test/app/ScreenFrame.design.test.tsx` and `test/ui/cross-cutting.test.tsx` pass unchanged. If any sealed test fails, STOP: do not commit, do not edit it, report the file and the test name.
