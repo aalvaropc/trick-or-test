@@ -59,7 +59,10 @@ export function Creature({ species, seed, state, mutant, place }: CreatureProps)
       className={erasing && !reduced ? "creature creature--erasing" : "creature"}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: the only value is the escaped string from creature() (12.9)
       dangerouslySetInnerHTML={{
-        __html: withSize(creature(species, seed, state, mutant), CREATURE_SIZES[place]),
+        __html: withSize(
+          creature(species, seed, state, mutant, CREATURE_SIZES[place]),
+          CREATURE_SIZES[place],
+        ),
       }}
     />
   );
