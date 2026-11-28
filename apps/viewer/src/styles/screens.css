@@ -268,6 +268,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2.5rem;
+  min-width: 0;
 }
 
 .specimen__plate {
@@ -330,14 +331,17 @@
   border: 1px solid var(--rule);
   background: var(--plate);
   overflow-x: auto;
+  min-width: 0;
 }
 
 .specimen__line {
   display: flex;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .specimen__line pre {
+  max-width: 100%;
   margin: 0;
   white-space: pre;
   overflow-wrap: normal;
