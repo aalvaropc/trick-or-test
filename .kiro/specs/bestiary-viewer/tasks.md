@@ -567,7 +567,7 @@ Conventions for every task:
     - _Requirements: 15.5_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph-size-floor.test.ts test/bestiary/creature.requirement-glyph.property.test.ts` passes, and `npm test -w trick-or-test-viewer` shows no sealed test failing_
 
-  - [ ] 16.4 Split a Criterion_Text into text and inline code (A3, pure function)
+  - [x] 16.4 Split a Criterion_Text into text and inline code (A3, pure function)
     - Write `test/text/inline-code.test.ts` first, with names starting `15.6`, `15.7` or `15.8`: a Backtick_Run becomes a `code` part without its backticks; text outside stays a `text` part; a lone backtick, an unclosed backtick and two adjacent backticks stay literal text; markdown and HTML inside and outside a run are not interpreted; empty text gives no parts.
     - Create `src/text/inline-code.ts` (no `react` import) with `TextPart`, `splitInlineCode(text)` using the rule `/`([^`]+)`/g`, and `joinInlineCode(parts)`. It never throws.
     - _Requirements: 15.6, 15.7, 15.8_
