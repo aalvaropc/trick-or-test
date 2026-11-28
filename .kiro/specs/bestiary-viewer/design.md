@@ -964,11 +964,13 @@ traceability table list the new test file only.
 
 ### A5 — Requirement 15.12: SVG favicon
 
-**New static file:** `apps/viewer/public/favicon.svg`. Served at `/trick-or-test/favicon.svg` in
-production (Vite copies everything under `public/` verbatim to the build output root, then the
-`base` prefix applies to how `index.html` references it, not to the file's own location on disk —
-consistent with how `apps/viewer/public/demo/` already ships unprefixed in `public/` and is
-referenced with `import.meta.env.BASE_URL` at the call site). Content: a small `<svg
+**New source file:** `apps/viewer/src/assets/favicon.svg`, not a file under `public/`. It is a built
+asset: `index.html` references it as `/src/assets/favicon.svg`, and Vite emits it under `assets/`
+with a content hash, so the built reference starts with `/trick-or-test/assets/` (the rule of 12.3
+that forbids a `/trick-or-test/` reference outside `assets/` stays unchanged). Vite inlines small
+files as `data:` URIs by default, which would break 12.3 and 12.11 (the SVG namespace holds
+`http://`), so `vite.config.ts` sets `build.assetsInlineLimit` to a function that returns `false`
+for the favicon file and `undefined` for every other file. Content: a small `<svg
 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` using only `bestiary.md`'s six colour
 token values as literal hex (a favicon file is static markup, not a place `creature()` runs, so it
 cannot reference a CSS custom property — browsers do not evaluate CSS variables inside a
@@ -982,30 +984,28 @@ extension, and 15.12 repeats it implicitly by requiring token colours only).
 **`index.html` change** (one line added inside `<head>`, after the existing `<title>`):
 
 ```html
-<link rel="icon" type="image/svg+xml" href="/trick-or-test/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />
 ```
 
-The href is written with the literal `/trick-or-test/` base rather than a root-relative `/favicon.svg`,
-matching Vite's own rewriting of `index.html`'s asset references under `base` (the existing
-`<script type="module" src="/src/main.tsx">` is rewritten by Vite at build time the same way; a
-hand-written absolute href in `index.html` that already matches `base` needs no rewriting and
-works identically in `vite dev` — which serves at root — only if the dev server is also configured
-with `base`, which it is, per `vite.config.ts`'s single shared `base: "/trick-or-test/"`).
+The href is a source path, like the existing `<script type="module" src="/src/main.tsx">`. Vite
+rewrites it at build time to `/trick-or-test/assets/favicon-<hash>.svg` and copies the file there.
 
 **B4 interplay (16.11).** B4's static colour-literal scanner reads every `.css`, `.ts` and `.tsx`
-file under `apps/viewer/src/` (see Part B below). `favicon.svg` sits under `public/`, not `src/`,
-and is not one of those extensions, so the scanner never reads it. No exemption is written for it.
+file under `apps/viewer/src/` (see Part B below). `favicon.svg` sits under `src/assets/` but is not
+one of those extensions, so the scanner never reads it. No exemption is written for it.
 Its colours are tied to the tokens by its own test, `test/static/favicon.test.ts`.
 
-**New test:** `test/static/favicon.test.ts` — asserts `public/favicon.svg` exists, parses as
+**New test:** `test/static/favicon.test.ts` — asserts `src/assets/favicon.svg` exists, parses as
 well-formed XML with one root `<svg>`, contains no `linearGradient`/`radialGradient`/`filter`
 element and no `url(#...)` reference, and that every hex colour literal in it is one of the six
 `bestiary.md` token values (reusing the same token-value list `test/styles/tokens.test.ts` already
 hardcodes, imported rather than duplicated — see Correctness Properties addendum). A second test
-in the existing `test/build/build-output.test.ts` (not sealed; it is the file that already builds
-the viewer with real Vite and inspects `dist/`) adds one assertion: `index.html`'s built output
-contains a `<link rel="icon" type="image/svg+xml" href="/trick-or-test/favicon.svg">` and the
-build output directory contains `favicon.svg` at its root — satisfying 15.12's "no request that
+in the new `test/build/favicon-output.test.ts` (the existing `test/build/build-output.test.ts` is
+committed, so it is sealed and stays unchanged) builds the viewer with real Vite into a directory
+under `.trickortest/` and asserts that the built `index.html` has exactly one
+`<link rel="icon" type="image/svg+xml">`, that its `href` starts with `/trick-or-test/assets/` and
+ends with `.svg`, that the output holds that file with the same bytes as the source, and that the
+built `index.html` holds no `data:` URI — satisfying 15.12's "no request that
 fails" by construction once both checks pass (the browser-level confirmation that the favicon
 request actually returns 200 is covered by B5, 16.12, which collects responses ≥ 400 on every
 route).
@@ -1495,8 +1495,7 @@ failing line of the test output, so a reader sees that the check failed for the 
 
 1. With the favicon of task 16.9 in place, run `npm run test:browser -w trick-or-test-viewer --
    e2e/console-and-network.e2e.ts` and see it pass.
-2. Remove the one `<link rel="icon" type="image/svg+xml" href="/trick-or-test/favicon.svg" />` line
-   from `apps/viewer/index.html` and nothing else.
+2. Remove the one `<link rel="icon" …>` line, whatever its `href` is, from `apps/viewer/index.html` and nothing else.
 3. Run the same command. Without a declared icon, Chromium asks for `/favicon.ico` at the root of the
    preview origin. That path lies outside the `/trick-or-test/` base, so the preview server
    answers 404, and the test must fail on the response check with a line such as
