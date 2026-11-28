@@ -579,7 +579,7 @@ Conventions for every task:
     - _Requirements: 15.13_
     - _Validation: `npm test -w trick-or-test-viewer -- test/text/inline-code.property.test.ts` passes_
 
-  - [ ] 16.6 Show inline code in every Criterion_Text (A3, component and call sites)
+  - [x] 16.6 Show inline code in every Criterion_Text (A3, component and call sites)
     - Write `test/text/InlineCode.test.tsx` and `test/screens/criterion-text.test.tsx` first (names start `15.6` to `15.8`): `<CriterionText>` renders a `<code>` element per Backtick_Run and text elsewhere, never through `dangerouslySetInnerHTML`; a Seal row (`.seal__text`), the reason of a skipped Seal (`.seal__reason`) and the Specimen promise each render a Criterion_Text with backticks as `code` elements and no visible backtick delimiters; a text with `<b>` shows the characters literally.
     - Create `src/text/InlineCode.tsx` (`CriterionText`). Use it at three call sites in place of the raw string: `src/screens/verdict/SealGrid.tsx` `.seal__text` (`entry.text`), `src/screens/verdict/SealGrid.tsx` `.seal__reason` in the skipped case (`entry.reason`), and `src/screens/Specimen.tsx` `.specimen__promise`. The `.seal__reason` of the unrecognised case shows a status string, not a Criterion_Text, and stays plain. No other screen shows a Criterion_Text. The static check of task 1.6 and 8.4 must still find `dangerouslySetInnerHTML` in exactly one file.
     - Sealed tests that read `.textContent` of these elements must still pass. If a sealed test fails, STOP and report the file and the test name.
