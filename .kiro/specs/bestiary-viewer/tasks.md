@@ -573,7 +573,7 @@ Conventions for every task:
     - _Requirements: 15.6, 15.7, 15.8_
     - _Validation: `npm test -w trick-or-test-viewer -- test/text/inline-code.test.ts` passes_
 
-  - [ ] 16.5 Write property test for the inline-code round trip
+  - [x] 16.5 Write property test for the inline-code round trip
     - **Property R1: Backtick splitting round-trips**
     - File: `test/text/inline-code.property.test.ts`, header `// Feature: bestiary-viewer, Property R1: Backtick splitting round-trips`, one `fc.assert(fc.property(...))` over arbitrary strings (with a generator biased toward backticks): `joinInlineCode(splitInlineCode(text))` equals `text`. The test name starts with `15.13`.
     - _Requirements: 15.13_
