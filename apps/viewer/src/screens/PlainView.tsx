@@ -5,6 +5,7 @@ import { screenTitle } from "../app/screen-title.js";
 import { computeStateCounts } from "../bestiary/counts.js";
 import { buildRows, type ColumnId } from "../plain-view/columns.js";
 import { type SortDirection, sortRows } from "../plain-view/sort.js";
+import { type StateCellView, stateCellView } from "../plain-view/state-cell.js";
 
 type View = { id: ColumnId; label: string };
 
@@ -27,6 +28,20 @@ const COUNT_LABELS = [
   ["not-counted", "not counted"],
 ] as const;
 
+function StateCell({ view }: { view: StateCellView }) {
+  if (view.kind === "plain") return <>{view.text}</>;
+  return (
+    <details>
+      <summary>{view.text}</summary>
+      <ul>
+        {view.names.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /** Plain view (9): the same data as one sortable table, with no creature and no motion. */
 export function PlainView() {
   const { run } = useRun();
@@ -37,6 +52,11 @@ export function PlainView() {
     const built = buildRows(run);
     return sort === undefined ? built : sortRows(built, sort.column, sort.direction);
   }, [run, sort]);
+
+  const killingTests = useMemo(
+    () => new Map((run?.mutants ?? []).map((m) => [m.id, m.verdictEntry?.killingTests] as const)),
+    [run],
+  );
 
   const activate = (column: ColumnId) =>
     setSort((current) =>
@@ -92,7 +112,9 @@ export function PlainView() {
                 <tr key={r.mutantId}>
                   <td>{r.mutantId}</td>
                   <td>{r.species}</td>
-                  <td>{r.stateLabel}</td>
+                  <td>
+                    <StateCell view={stateCellView(r, killingTests.get(r.mutantId))} />
+                  </td>
                   <td>{r.status}</td>
                   <td>{r.requirement ?? ""}</td>
                   <td>{`${r.file}:${r.line}`}</td>

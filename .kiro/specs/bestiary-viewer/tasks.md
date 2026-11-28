@@ -586,7 +586,7 @@ Conventions for every task:
     - _Requirements: 15.6, 15.7, 15.8_
     - _Validation: `npm test -w trick-or-test-viewer -- test/text test/screens/criterion-text.test.tsx` passes_
 
-  - [ ] 16.7 Plain view: killed state cell with details, and no-break cells (A4, non-breaking part)
+  - [x] 16.7 Plain view: killed state cell with details, and no-break cells (A4, non-breaking part)
     - Write the new tests first: `test/plain-view/state-cell.test.ts` (names start `15.9`: a killed Mutant with N names gives `killed by N tests`, with one name `killed by 1 test`, with no name just `killed`, other states unchanged) and `test/screens/PlainView.killed-details.test.tsx` (the cell has a `details` element that is closed when the screen opens and holds the N names; a killed Mutant without names has no `details`). Add `15.10` tests to a new file `test/styles/plain-nowrap.test.ts`: the rule `.table-scroll td { white-space: nowrap }` exists.
     - Create `src/plain-view/state-cell.ts` (pure, `stateCellView`). In `PlainView.tsx` change only the state `<td>` and read the killing test names from `m.verdictEntry?.killingTests`. Do not change `PlainRow`, `stateLabel` or `columns.ts`. Add the nowrap rule to `src/styles/screens.css`.
     - Sealed tests that must stay green: `test/screens/PlainView.test.tsx`, `test/plain-view/columns.test.ts`. If one fails, STOP and report the file and the test name; never edit it.

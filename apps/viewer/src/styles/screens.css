@@ -504,6 +504,10 @@
   vertical-align: top;
 }
 
+.table-scroll td {
+  white-space: nowrap;
+}
+
 .table-scroll th {
   font-weight: 400;
   white-space: nowrap;
