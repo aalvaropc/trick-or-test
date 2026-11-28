@@ -550,7 +550,7 @@ Conventions for every task:
     - _Requirements: 15.1, 15.2_
     - _Validation: `npm test -w trick-or-test-viewer -- test/styles/overflow-containment.test.ts` passes_
 
-  - [ ] 16.2 Draw the requirement id as the Oathbreaker glyph (A2, non-breaking part)
+  - [x] 16.2 Draw the requirement id as the Oathbreaker glyph (A2, non-breaking part)
     - Write `test/bestiary/creature.requirement-glyph.test.ts` first, with names starting `15.3` or `15.4`: an Oathbreaker `CreatureMutant` with `requirement: "7.4"` has the glyph `7.4` (escaped), whatever `glyphFor` finds in the code text; the same mutant without `requirement` and every other species keep their current output byte for byte.
     - Add the optional field `requirement?: string | undefined` to `CreatureMutant` in `src/bestiary/creature.ts`. When the species is Oathbreaker and `requirement` is defined, draw it as the glyph through `escapeXml`. In every other case call `glyphFor` exactly as before. Do not change `glyphFor` or the signature of `creature()`.
     - Add `requirement: m.requirement` next to `file`, `original` and `replacement` at every place that builds a `CreatureMutant` (`Specimen.tsx`, `CreatureLink.tsx`, and the SealGrid, StraysStrip and SpeciesLegend components).
