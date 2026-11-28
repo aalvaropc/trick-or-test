@@ -600,7 +600,7 @@ Conventions for every task:
     - _Requirements: 15.11_
     - _Validation: `npm test -w trick-or-test-viewer -- test/app/ScreenFrame.current-page.test.tsx` passes, and `npm test -w trick-or-test-viewer` shows no sealed test failing_
 
-  - [-] 16.9 Ship an SVG favicon (A5)
+  - [x] 16.9 Ship an SVG favicon (A5)
     - Write the new tests first: `test/static/favicon.test.ts` (names start `15.12`: `src/assets/favicon.svg` exists, is well-formed XML with one root `<svg>`, has no gradient, filter or `url(#` reference, and every colour literal is one of the six token values of `bestiary.md`) and `test/build/favicon-output.test.ts` (a Vite build into a directory under `.trickortest/`: the built `index.html` has exactly one `<link rel="icon" type="image/svg+xml">`, its `href` starts with `/trick-or-test/assets/` and ends with `.svg`, the output holds that file with the same bytes as the source, and the built `index.html` holds no `data:` URI; remove the directory afterwards).
     - Create `apps/viewer/src/assets/favicon.svg` with the file editing tool, add `<link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />` to `apps/viewer/index.html`, and in `apps/viewer/vite.config.ts` set `build.assetsInlineLimit` to a function that returns `false` for the favicon file and `undefined` for every other file, so the favicon is never inlined as a `data:` URI (12.3 and 12.11 stay unchanged). Do not edit `test/build/build-output.test.ts`: it is committed, so it is sealed.
     - _Requirements: 15.12_
