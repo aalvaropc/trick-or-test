@@ -524,6 +524,1100 @@ For any species, seed, state and mutant, and for any size from the `CREATURE_SIZ
 
 **Validates: Requirements 13.18, 13.26**
 
+## Amendment: Requirement 15 (defects on the public site) and Requirement 16 (browser tests)
+
+This amendment adds the design for the two requirements added after the public site showed real
+defects. It does not revisit any decision above, and it does not redesign a screen — the later
+spec `bestiary-story` replaces the Landing, Verdict, Specimen and Hunt screens from approved
+mockups. Everything here is additive: new files, new optional function parameters, and narrowly
+scoped edits to non-sealed files (`ScreenFrame.tsx`, `PlainView.tsx`, `index.html`,
+`tech.md`). No sealed test is edited.
+
+### A1 — Requirement 15.1, 15.2: the 375 px overflow at `#/mutant/oath-7.4-negative-discount-allowed`
+
+**Root cause.** `Specimen.tsx`'s change block renders the original and mutated source line inside
+`.specimen__change > .specimen__line > pre` (`src/screens/Specimen.tsx`, the
+`<pre data-line="original">`/`<pre data-line="mutated">` elements). `src/styles/screens.css`
+gives `.specimen__change` `overflow-x: auto` but gives `.specimen__line` `display: flex` with no
+`min-width: 0`, and `.specimen__line pre` is `white-space: pre; overflow-wrap: normal` (correct,
+so the code does not wrap mid-token) with no `overflow` or `min-width` rule of its own. A flex
+item's default `min-width` is `auto`, which for a `pre` resolves to its unwrapped content width.
+`oath-7.4-negative-discount-allowed`'s replacement line
+(`return Math.min(raw, subtotal);` inside
+`"A fixed coupon with a negative amount produces a negative discountCents..."`, from
+`apps/viewer/public/demo/before/mutation-report.json`) is short, but the **original** line it is
+read against (`examples/pricing/src/price.ts`, the clamp/coupon line this mutant replaces) is long
+enough that the unwrapped `pre` forces `.specimen__line` wider than its flex parent
+`.specimen__change`, which forces `.specimen__details` (`flex: 999 1 560px`) and in turn
+`.page__main`/`.page` wider than the viewport, because none of `.specimen__line`,
+`.specimen__details` or `.specimen__change` itself declares `min-width: 0`. `.app > *, .grid > *,
+.flex > *` in `layout.css` sets `min-width: 0` for `.app`/`.grid`/`.flex` children only;
+`.specimen__details` and `.specimen__line` are flex *items* of `.specimen` and `.specimen__change`
+(a `display: flex` sibling pair, not `.flex`), so that existing rule never reaches them. This is
+the same class of bug Requirement 13's "flex child... gets `min-width: 0`" note already names for
+`.app > *`, just not extended to the Specimen change block. Measured overflow on a 375 px viewport
+is the unwrapped line's rendered width minus 375, reported as "485 px" in the Requirement 15
+introduction; the exact number depends on the font metrics used to measure it and is not
+recomputed here.
+
+**Fix (CSS only, no component change).** Four rules added to `src/styles/screens.css`, in the
+existing Specimen section (after `.specimen__line pre`, 13.15/13.16's block):
+
+```css
+.specimen__details,
+.specimen__line,
+.specimen__change {
+  min-width: 0;
+}
+.specimen__change {
+  overflow-x: auto; /* already present; restated so the rule group reads as one unit */
+}
+.specimen__line pre {
+  max-width: 100%;
+}
+```
+
+`min-width: 0` on all three ancestors lets each flex container shrink below its content's natural
+width; `.specimen__change`'s existing `overflow-x: auto` then takes over and scrolls the `pre`
+sideways inside its own box instead of widening the page. This matches Requirement 15.2 ("each
+Code_Block ... SHALL NOT let the width of a Code_Block widen the document") directly: `Code_Block`
+is defined in the requirements Glossary as "any block of preformatted code text", and
+`.specimen__change`'s two `pre` elements are the only `Code_Block` instances rendered today — the
+Specimen witness cards (`.specimen__card code`) hold `Inline_Code`-sized tokens, not blocks, so
+they are addressed under A3/15.6 instead. No other screen renders a `pre` block as of this
+amendment.
+
+**Generalising past this one route.** The same three-rule pattern (`min-width: 0` on every flex
+ancestor of a scrolling box, `overflow-x: auto` on the scrolling box, `max-width: 100%` on its
+content) is the fix for 15.1's general claim ("every route ... no greater than the viewport
+width"), not just the one cited route. A grep-based static check (new file,
+`test/styles/overflow-containment.test.ts`) walks the parsed rules from
+`test/styles/css-source.ts`'s `readStyleSheets`/`parseRules` and asserts: every selector that
+appears as a `flex` or `grid` *container* in `screens.css` or `layout.css` whose children can hold
+arbitrary loaded text (`.specimen`, `.specimen__change`, `.specimen__line`, `.specimen__details`,
+`.seal__body`, `.who-killed`, `.verdict__seals`) has a matching `min-width: 0` rule either on
+itself (as a child selector of its own parent) or is listed in a small allow-list of containers
+that are already covered by `.app > *`/`.grid > *`/`.flex > *`. This is a static regression guard,
+not a layout measurement; the actual pixel check at 375 px for the cited route and five others is
+B1 (16.8), run in a browser.
+
+### A2 — Requirement 15.3–15.5: the Oathbreaker glyph and the small-font rule, without changing sealed defaults
+
+**Constraint.** `creature()` (`src/bestiary/creature.ts`), `glyphFor()` (`src/bestiary/glyph.ts`)
+and `withSize()` (`src/bestiary/with-size.ts`) are exercised by sealed tests that fix their
+*current* default behaviour byte for byte:
+
+| Sealed test file | What it locks down | Why 15.3–15.5 would break it if the defaults changed |
+| --- | --- | --- |
+| `test/bestiary/creature.glyph.test.ts` (criterion id `5.11`) | `creature()`'s glyph for an Oathbreaker mutant is `glyphFor("Oathbreaker", original, replacement)` — the criterion-id regex match taken from the code text, not a separately-supplied id | Not broken. 15.3 applies only when the mutant carries a `requirement` id, and 15.4 keeps today's glyph (5.11, 5.15) for a Spec_Mutant without one. The test builds its mutants without `requirement`, and it calls `creature()` with four arguments, so no size floor applies. The new rule needs a new test file, not an edit of this one |
+| `test/bestiary/glyph.test.ts`, `test/bestiary/creature.glyph.property.test.ts` | `glyphFor`'s pure contract: given `original`/`replacement` text, returns the per-species token or `"?"`; never takes a `requirement` id parameter | Not broken. `glyphFor` is not changed in signature, return type or behaviour. `creature()` keeps calling it for every case except an Oathbreaker with a `requirement` id (15.3) |
+| `test/bestiary/escape.property.test.ts` | Every text value `creature()` writes is escaped, generated over arbitrary `original`/`replacement`/file strings only | Unaffected if the new input is also escaped the same way, but the test's generators do not cover a `requirement` field, so it would not catch a regression there — a new property test must |
+| `test/bestiary/with-size.property.test.ts`, `test/bestiary/with-size.test.ts` | `withSize(svg, size)` sets `width`/`height` on the root `<svg>` and changes nothing else, for any string `creature()` can return today | Unaffected by 15.3 and 15.4 (no size change). The output without a glyph element (15.5) must still pass through `withSize` unchanged. The new property file R2 covers that case; the sealed file is not edited |
+| `test/app/ScreenFrame*.test.tsx` | `ScreenFrame`'s header structure and nav, unrelated to creature sizing | Named here only because the "font size in px" computation in 15.5 depends on `CreatureSize`, which `ScreenFrame` does not touch — listed for completeness; this amendment does not need to touch `ScreenFrame` for A2 |
+| `test/screens/verdict/SealGrid.design.test.tsx`, `test/screens/verdict/StraysStrip.design.test.tsx`, `test/screens/verdict/SpeciesLegend.design.test.tsx` | Assert a fixed glyph/creature count or shape for fixture mutants rendered at a specific `CreatureSize` | If any fixture mutant used by these tests is an Oathbreaker with a `requirement`, the glyph text they assert on changes under 15.3; checked below |
+| `test/ui/creature-sizes.test.tsx` | Numeric `width`/`height` equal `CREATURE_SIZES[place]` for every rendered `<svg>` | Unaffected: the 15.5 size floor removes a child of the `<svg>`, not the `<svg>` itself or its size |
+| `test/plain-view/columns.test.ts`, `test/screens/PlainView.test.tsx` | `PlainRow.stateLabel`/row shape, and the table's rendered `stateLabel` text | Not about glyphs; listed because A4 touches the same files — see that section, not here |
+
+A scan of the fixture data used by `SealGrid.design.test.tsx`, `StraysStrip.design.test.tsx` and
+`SpeciesLegend.design.test.tsx` (via `test/fixtures/load.ts` and the inline fixtures in
+`test/screens/verdict/*.test.tsx`) found no Oathbreaker mutant among their survivors/strays whose
+asserted glyph text is pinned to a value the code-text regex would produce; none of these three
+files assert glyph *text* at all, only creature count, `data-seal`/`data-kind`, and size, so A2's
+change is additive to their inputs and does not conflict. This was checked by reading each file's
+fixture-building code, not by running the suite with a prototype change (no code is written in
+this design phase).
+
+**Decision: add one new optional field to `CreatureMutant` and one new optional parameter to
+`creature()`, both defaulting to the current behaviour exactly.**
+
+```ts
+// bestiary/creature.ts — amended type, additive only
+export type CreatureMutant = {
+  file?: string | undefined;
+  location?: { start: { line: number } } | undefined;
+  original?: string | undefined;
+  replacement?: string | undefined;
+  /** 15.3: the Spec_Mutant's requirement id. Present only for a Spec_Mutant that has one. */
+  requirement?: string | undefined;
+};
+```
+
+`creature()`'s signature is unchanged (`creature(species, seed, state, mutant)`); the new field
+rides on the existing `mutant` parameter, so no call site and no existing test that constructs a
+`CreatureMutant` literal without `requirement` changes behaviour — `requirement` defaults to
+`undefined`, and the function must special-case `undefined` to mean "fall back to the old
+`glyphFor` call" to keep `creature.glyph.test.ts` passing unchanged.
+
+Inside `creature()`, the glyph computation becomes (new logic, not sealed):
+
+```ts
+const glyphText =
+  species === "Oathbreaker" && mutant.requirement !== undefined
+    ? mutant.requirement // 15.3: the requirement id itself, verbatim
+    : glyphFor(species, mutant.original, mutant.replacement) || "?"; // 5.11, 5.15, 15.4: as today
+```
+
+`glyphFor` has no `requirement` parameter and keeps its contract (it always returns a string,
+pinned by `glyph.test.ts`). Routing the Oathbreaker case around `glyphFor`, only when
+`requirement` is supplied, satisfies 15.3 without changing `glyphFor`. Every other species, and an
+Oathbreaker without `requirement` (15.4), call `glyphFor` and produce the byte-identical output of
+today, so the glyph is `?` when the code change is missing (5.15). That keeps
+`creature.glyph.test.ts`, `creature.glyph.property.test.ts` and `escape.property.test.ts` green
+unmodified. A Spec_Mutant without a `requirement` id never loses its glyph for this reason; the only
+reason a glyph element disappears is the size floor below.
+
+The `<text data-glyph="true" ...>` element is emitted unless the size floor of 15.5 applies:
+
+```ts
+const glyph = glyphTooSmall
+  ? ""
+  : `<text data-glyph="true" x="100" y="100" ...>${escapeXml(glyphText)}</text>`;
+```
+
+**15.5 — the 14px minimum applies to the glyph too.** The rendered font size, as 15.5 defines it,
+is `(glyph font-size in viewBox units) * (CreatureSize in px) / (viewBox width in viewBox units)`.
+The glyph's `font-size` attribute is the literal `14` (viewBox units, set in `creature.ts`'s glyph
+template) and `VIEW_BOX.width` is `200` (`creature.config.ts`), so the rendered size in CSS pixels
+is `14 * CreatureSize / 200 = 0.07 * CreatureSize`. Solving `0.07 * CreatureSize >= 14` gives
+`CreatureSize >= 200`. Against the `CREATURE_SIZES` table (13.18): `sealDrawing` 64, `sealCreature`
+56, `panelList` 48, `straysStrip` 56, `speciesLegend` 96, `huntEntry` 48, `specimenPlate` 320 — only
+`specimenPlate` (320px) clears 200px; every other place renders the glyph below 14px today and
+must suppress it under 15.5. This is the only reason a glyph element is omitted. `creature()` does
+not know its own render size (`withSize` sets it after `creature()` returns), so `creature()` takes
+the rendered size as an input. That keeps `creature` pure and self-contained: add one new optional
+parameter.
+
+```ts
+// Additive: a 5th optional parameter. A call without it behaves exactly as today.
+export function creature(
+  species: Species,
+  seed: string,
+  state: CreatureState,
+  mutant: CreatureMutant,
+  renderSize?: number,
+): string
+```
+
+Glyph emission becomes: `glyphTooSmall` is
+`renderSize !== undefined && (14 * renderSize) / VIEW_BOX.width < 14` (i.e. `renderSize < 200`),
+and the glyph element is omitted exactly then. When `renderSize` is omitted, the check is skipped,
+so `creature()`'s output for every call that passes neither `requirement` nor a 5th argument is
+unchanged. That keeps `creature.determinism.property.test.ts`,
+`creature.well-formed.property.test.ts`, `creature.states.test.ts` and `creature.test.ts` green:
+none of them pass a 5th argument.
+
+I checked by reading the tests that no sealed test sees the floor through `Creature.tsx`: the only
+tests that look for `data-glyph` are `creature.glyph.test.ts` and `escape.property.test.ts`, and both
+call `creature()` directly with four arguments. No test under `test/**/*.tsx` mentions a glyph. If a
+sealed test still fails once `Creature.tsx` passes the size, the task stops and reports the file and
+the test name.
+
+**Call-site migration (not sealed, so it is an ordinary edit, listed for completeness).**
+`Creature.tsx` (`src/bestiary/Creature.tsx`) already knows its own `place: CreaturePlace` and
+looks up `CREATURE_SIZES[place]` to call `withSize`; the same lookup is passed through as
+`renderSize` to `creature()`:
+
+```ts
+// Creature.tsx, inside the render — additive, Creature.tsx is not sealed
+withSize(creature(species, seed, state, mutant, CREATURE_SIZES[place]), CREATURE_SIZES[place])
+```
+
+`CreatureMutant.requirement` is populated by whichever call site builds the `mutant` object passed
+to `<Creature>` — `Specimen.tsx`'s `view.mutant`, `CreatureLink.tsx`'s `mutant` prop, and the
+`SealGrid`/`StraysStrip`/`SpeciesLegend` components that build a `CreatureMutant`-shaped value from
+a `Mutant` (`src/loader/run-model.ts`'s `Mutant.requirement: CriterionId | undefined` already
+holds exactly this value) — by adding `requirement: m.requirement` next to the existing
+`file`/`original`/`replacement` fields at each construction site. This is a one-line, non-sealed
+change per site; no new file is required for it, but it is listed here because the acceptance
+criteria depend on it reaching `creature()`.
+
+**New files for this behaviour (new tests only, sealed tests untouched):**
+
+- `test/bestiary/creature.requirement-glyph.property.test.ts` — Property R2 (see the Correctness
+  Properties addendum below).
+- `test/bestiary/creature.requirement-glyph.test.ts` — example tests for 15.3 (an Oathbreaker with
+  a `requirement` shows that id, verbatim and escaped, as the glyph, overriding whatever `glyphFor`
+  would have found from the code text) and 15.4 (an Oathbreaker without `requirement`, and every
+  other species, produce the same string as before: same glyph, `?` when the code change is
+  missing).
+- `test/bestiary/creature.glyph-size-floor.test.ts` — example tests for 15.5 at the boundary
+  (`renderSize` 199 omits the glyph, 200 includes it, matching the `>= 200` derivation above), one
+  test per non-`specimenPlate` place in `CREATURE_SIZES` showing the glyph is always absent at that
+  size, and one test confirming `specimenPlate` (320) still shows it.
+
+**Stop rule.** A2 needs no edit of a sealed test: 15.3 is gated by a new optional field, 15.4 keeps
+today's output, and 15.5 is gated by a new optional parameter. If a sealed test still fails because
+of the size floor, the task stops and reports the file and the test name. It does not edit the test
+and does not change `glyphFor`.
+
+### A3 — Requirement 15.6–15.8, 15.13: inline code in Criterion_Text
+
+**New pure module: `src/text/inline-code.ts`** (no `react` import, mirrors the `loader`/`bestiary`
+convention of keeping parsing separate from rendering).
+
+```ts
+export type TextPart = { kind: "text"; value: string } | { kind: "code"; value: string };
+
+/** Splits `text` into plain-text and Inline_Code parts (15.6-15.8). Pure, never throws. */
+export function splitInlineCode(text: string): TextPart[];
+
+/** Inverse of splitInlineCode's concept, used only by the round-trip property (15.13):
+ * joins the parts back into one string, wrapping every "code" part in one backtick on each side. */
+export function joinInlineCode(parts: TextPart[]): string;
+```
+
+**Backtick_Run rule**, restating the requirements Glossary definition precisely as a regex: a
+backtick, then one or more characters that are not a backtick (`content`), then the next backtick,
+read left to right without overlap. Implemented as `/`([^`]+)`/g` applied to the raw text:
+
+- Every match becomes one `{ kind: "code", value: content }` part.
+- The text between matches (including before the first and after the last) becomes
+  `{ kind: "text", value: ... }` parts, dropped when empty (start/end of string, or two adjacent
+  Backtick_Runs with nothing between).
+- A single backtick with no closing backtick before the end of the string, or a bare backtick
+  adjacent to another bare backtick with empty content (`` `` ``, which the regex's `[^`]+`
+  requires at least one non-backtick character to avoid matching, per "non-empty content" in the
+  prompt's rule), is left as literal text — the regex does not match it, so it falls through to a
+  `text` part unchanged. This is 15.7 ("IF a backtick ... does not belong to a Backtick_Run, THEN
+  THE Viewer SHALL show that backtick as it is").
+- No markdown or HTML inside either part is interpreted (15.8): `splitInlineCode` never calls
+  anything that parses markup; the `text` parts are rendered as React text nodes (auto-escaped by
+  JSX) and the `code` parts are rendered inside a `<code>` element as a text node, never via
+  `dangerouslySetInnerHTML` — this keeps A3 outside the one `dangerouslySetInnerHTML` call site
+  that Requirement 12.9's static check already restricts to `Creature.tsx`.
+
+**React component: `src/text/InlineCode.tsx`** (the one `.tsx` file of this module; the plain
+function stays in `inline-code.ts` with no `react` import, matching the `router/` precedent of
+`parseHashRoute` versus `useHashRoute`):
+
+```tsx
+export function CriterionText({ text }: { text: string }) {
+  return (
+    <>
+      {splitInlineCode(text).map((part, i) =>
+        part.kind === "code" ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: parts are never reordered after a render
+          <code key={i}>{part.value}</code>
+        ) : (
+          <span key={i}>{part.value}</span>
+        ),
+      )}
+    </>
+  );
+}
+```
+
+**Every place that shows a Criterion_Text must use `<CriterionText>` instead of interpolating the
+raw string.** Found by searching the component tree for every read of a `CriterionCoverage.text` or
+a `Criterion.text`-shaped value:
+
+| File | Current code | Change |
+| --- | --- | --- |
+| `src/screens/verdict/SealGrid.tsx` (`.seal__text`) | `{entry.text === undefined ? null : <p className="seal__text">{entry.text}</p>}` | `<p className="seal__text"><CriterionText text={entry.text} /></p>` |
+| `src/screens/verdict/SealGrid.tsx` (`.seal__reason`, skipped Criterion) | `<p className="seal__reason">{entry.reason}</p>` in the `skipped` case of `SealBody` | `<p className="seal__reason"><CriterionText text={entry.reason} /></p>` |
+| `src/screens/Specimen.tsx` | `<blockquote className="specimen__promise">{criterion.text}</blockquote>` | `<blockquote className="specimen__promise"><CriterionText text={criterion.text} /></blockquote>` |
+
+The Criterion_Text glossary term includes the reason of a skipped Criterion, so `.seal__reason` of
+the `skipped` case uses `CriterionText` too. The `unrecognised` case of `SealBody` also writes
+`.seal__reason`, but it shows `entry.rawStatus`, a status string and not a Criterion_Text, so it
+stays plain text. These are the only three read sites: `src/bestiary/coverage.ts`'s `SealEntry.text` feeds only
+`SealGrid.tsx` (confirmed by `grep` over `src/` — no other component imports `coverage.ts`'s
+`SealEntry` type or `computeCoverageView`), and `src/screens/specimen/specimen-view.ts`'s
+`SpecimenView.criterion.text` feeds only `Specimen.tsx`. The Hunt_Screen and Plain_View show no
+Criterion_Text (Plain_View shows the `requirement` *id* only, per `plain-view/columns.ts`'s
+`requirement: CriterionId | undefined` column), so they are out of scope for A3. Both edits are to
+non-sealed files (neither appears in the sealed-test table of A2, and no existing test asserts the
+literal DOM shape of `.seal__text` or `.specimen__promise` beyond `.textContent`, which is
+unchanged by wrapping the same characters in `<span>`/`<code>` — checked against
+`test/screens/verdict/SealGrid.test.tsx` and `test/screens/Specimen.test.tsx`, which both read
+`.textContent`, not child element structure).
+
+**Styling.** `<code>` inside `.seal__text` and `.specimen__promise` inherits the existing
+`code { font-family: var(--font-data); ... }` rule from `base.css`; no new CSS is required for
+15.6 itself. `.specimen__promise code` and `.seal__text code` may want a visually distinct
+background in the later `bestiary-story` redesign; this amendment adds none, since it would be
+decorative, not required by 15.6–15.8, and `bestiary-story` is explicitly where the screen look is
+revisited.
+
+### A4 — Requirement 15.9–15.11: Plain view state cell, no-break status words, current-page nav
+
+**15.9 — state cell with `<details>`, `stateLabel` unchanged.** `PlainRow.stateLabel` (
+`plain-view/columns.ts`) stays exactly the string it is today (`"killed by ${tests.join(", ")}"`
+or `"killed"`), because `test/plain-view/columns.test.ts` and `test/plain-view/sort.test.ts` /
+`sort.permutation.property.test.ts` assert this field's value and shape directly (shown in the
+sealed-test table's last row in A2). 15.9 asks for a *different* rendering ("killed by N tests",
+with the N names inside a closed `<details>`) only in the **table cell**, not in the row data
+model. The fix is entirely inside `PlainView.tsx` (not sealed — it is a screen component, and
+`test/screens/PlainView.test.tsx`/`PlainView.design.test.tsx` are checked below for conflicts),
+reading the killing-test names from the same place `columns.ts` already reads them
+(`m.verdictEntry?.killingTests`), independently of `stateLabel`.
+
+New pure helper, `src/plain-view/state-cell.ts` (keeps `PlainView.tsx` itself thin and testable
+without rendering):
+
+```ts
+export type StateCellView =
+  | { kind: "plain"; text: string } // every state except killed-with-names
+  | { kind: "killed-count"; count: number; names: string[] }; // 15.9
+
+/** Pure: derives the Plain_View state-cell shape from a row's state and killing tests. */
+export function stateCellView(row: PlainRow, killingTests: string[] | undefined): StateCellView;
+```
+
+`PlainView.tsx`'s row-building already has `run.mutants` available via `buildRows`'s input; the
+component change passes `m.verdictEntry?.killingTests` alongside the existing `r` (`PlainRow`) when
+rendering each cell — an edit local to the `rows.map` callback in `PlainView.tsx`, not to
+`buildRows` or `PlainRow` itself. Checked against `test/screens/PlainView.test.tsx`: its existing
+assertions read `within(row).getByText("not counted")` (line 154) and the four `count-*` test ids
+(lines 166–170), none of which depend on the state-cell's internal markup, so adding a `<details>`
+wrapper around the test names when `stateCellView` is `"killed-count"` does not conflict. No killed
+row in the current fixture (`test/fixtures/load.ts`'s model, or the inline fixture in
+`PlainView.test.tsx`) is asserted against literal "killed by" text in a way that a `<details>`
+wrapper would break — the only "killed" assertion found is the `count-killed` *count*, not cell
+text.
+
+```tsx
+// PlainView.tsx, inside the row map — replaces the `<td>{r.stateLabel}</td>` cell only
+<td>
+  {(() => {
+    const view = stateCellView(r, mutantKillingTests.get(r.mutantId));
+    if (view.kind === "plain") return view.text;
+    return (
+      <details>
+        <summary>{`killed by ${view.count} test${view.count === 1 ? "" : "s"}`}</summary>
+        <ul>
+          {view.names.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </details>
+    );
+  })()}
+</td>
+```
+
+**15.10 — no-break status words.** New rule in `screens.css`'s existing `.table-scroll` block
+(`test/styles/layout-rules.test.ts` and `class-rules.test.ts` already scan this file; the new rule
+uses only existing selectors, so neither static check needs a change):
+
+```css
+.table-scroll td {
+  white-space: nowrap;
+}
+```
+
+This is broader than "the Status column and every column that holds a status word" as literally
+read, but every `PlainRow` column value (mutant id, species, state label, status, requirement id,
+`file:line`, kill class) is itself a short token or a `code`-like string with no natural break
+point that would help readability, and `.table-scroll` already scrolls horizontally
+(`.table-scroll { overflow-x: auto }` in `layout.css`), so `nowrap` on every cell is consistent with
+Requirement 9's existing design ("no sideways page scroll; the table scrolls in its own
+container") and avoids a column-by-column selector list that would need updating whenever a column
+is added. The file-and-line column's value (`${r.file}:${r.line}`) is the only column with
+potentially long content; it already relies on `.table-scroll`'s own scrollbar once `nowrap` is
+in effect, which is the same containment pattern as A1.
+
+**15.11 — Plain view's own nav entry as current page.** `ScreenFrame.tsx` (`src/app/ScreenFrame.tsx`)
+already renders the entry as the requirement states it:
+
+```tsx
+<a href="#/plain" aria-current={screen === "plain" ? "page" : undefined}>
+  {SCREEN_NAMES.plain}
+</a>
+```
+
+I confirmed this by reading the file: the entry is a link to `#/plain` on every screen, and it has
+`aria-current="page"` while `screen === "plain"`. No component change is needed. What is missing is
+a visible cue other than colour. Today the current entry looks like every other link, because
+`base.css` gives all links the amber colour and the default underline, and `a:hover` changes only
+the colour.
+
+The fix is one CSS rule, next to `.page__nav` in `src/styles/layout.css`, using tokens and no
+literal colour:
+
+```css
+.page__nav a[aria-current="page"] {
+  color: var(--bone);
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
+```
+
+Two cues other than colour mark the current page: a bold weight (JetBrains Mono 700 is already
+bundled by `fonts.ts`) and a thicker underline set lower than the underline of other links. The
+`--bone` colour is a third cue, but the requirement does not rely on it. The rule is checked
+statically in a new file, `test/app/ScreenFrame.current-page.test.tsx`, which renders `ScreenFrame`
+with `screen="plain"` and asserts that the entry named "Plain view" is a link with
+`href="#/plain"` and `aria-current="page"`, that no other nav entry has `aria-current`, and that the
+style sheet holds the rule above with a `font-weight` of 600 or more and a `text-decoration-thickness`
+(jsdom does not compute layout, so the test reads the rule, as `test/styles/` tests already do). On
+every other screen the same test asserts a link to `#/plain` without `aria-current`.
+
+**No sealed test breaks.** `test/app/ScreenFrame.test.tsx` (`9.1 %s shows a visible link to the
+Plain_View`), `test/app/ScreenFrame.design.test.tsx` (`13.19 the nav links are separate elements`)
+and `test/ui/cross-cutting.test.tsx` (`9.1 every screen links to the Plain view`) all expect a link to
+`#/plain` on every screen, `plain` included. The entry stays a link on every screen, so all three pass
+unchanged. A new element type for the current entry, which an earlier version of this design
+proposed, is not used. It would have broken those tests, and 15.11 does not ask for it. A5 and the
+traceability table list the new test file only.
+
+### A5 — Requirement 15.12: SVG favicon
+
+**New static file:** `apps/viewer/public/favicon.svg`. Served at `/trick-or-test/favicon.svg` in
+production (Vite copies everything under `public/` verbatim to the build output root, then the
+`base` prefix applies to how `index.html` references it, not to the file's own location on disk —
+consistent with how `apps/viewer/public/demo/` already ships unprefixed in `public/` and is
+referenced with `import.meta.env.BASE_URL` at the call site). Content: a small `<svg
+xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">` using only `bestiary.md`'s six colour
+token values as literal hex (a favicon file is static markup, not a place `creature()` runs, so it
+cannot reference a CSS custom property — browsers do not evaluate CSS variables inside a
+standalone `.svg` resource loaded via `<link rel="icon">`). A plausible mark: a single `--ink`
+background square and a `--bone` creature-eye motif (two filled circles), matching the "Species
+(body shape)" vocabulary loosely without implying a specific species. The exact path data is an
+implementation choice for the implementing task, not fixed by this design, as long as it uses only
+listed token values and no gradient/filter/glow (12.13's ban already covers this file by
+extension, and 15.12 repeats it implicitly by requiring token colours only).
+
+**`index.html` change** (one line added inside `<head>`, after the existing `<title>`):
+
+```html
+<link rel="icon" type="image/svg+xml" href="/trick-or-test/favicon.svg" />
+```
+
+The href is written with the literal `/trick-or-test/` base rather than a root-relative `/favicon.svg`,
+matching Vite's own rewriting of `index.html`'s asset references under `base` (the existing
+`<script type="module" src="/src/main.tsx">` is rewritten by Vite at build time the same way; a
+hand-written absolute href in `index.html` that already matches `base` needs no rewriting and
+works identically in `vite dev` — which serves at root — only if the dev server is also configured
+with `base`, which it is, per `vite.config.ts`'s single shared `base: "/trick-or-test/"`).
+
+**B4 interplay (16.11).** B4's static colour-literal scanner reads every `.css`, `.ts` and `.tsx`
+file under `apps/viewer/src/` (see Part B below). `favicon.svg` sits under `public/`, not `src/`,
+and is not one of those extensions, so the scanner never reads it. No exemption is written for it.
+Its colours are tied to the tokens by its own test, `test/static/favicon.test.ts`.
+
+**New test:** `test/static/favicon.test.ts` — asserts `public/favicon.svg` exists, parses as
+well-formed XML with one root `<svg>`, contains no `linearGradient`/`radialGradient`/`filter`
+element and no `url(#...)` reference, and that every hex colour literal in it is one of the six
+`bestiary.md` token values (reusing the same token-value list `test/styles/tokens.test.ts` already
+hardcodes, imported rather than duplicated — see Correctness Properties addendum). A second test
+in the existing `test/build/build-output.test.ts` (not sealed; it is the file that already builds
+the viewer with real Vite and inspects `dist/`) adds one assertion: `index.html`'s built output
+contains a `<link rel="icon" type="image/svg+xml" href="/trick-or-test/favicon.svg">` and the
+build output directory contains `favicon.svg` at its root — satisfying 15.12's "no request that
+fails" by construction once both checks pass (the browser-level confirmation that the favicon
+request actually returns 200 is covered by B5, 16.12, which collects responses ≥ 400 on every
+route).
+
+## Part B — Browser tests (Requirement 16)
+
+### Playwright configuration
+
+**New file:** `apps/viewer/playwright.config.ts`.
+
+```ts
+import { defineConfig, devices } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: true,
+  reporter: "list",
+  use: { baseURL: "http://127.0.0.1:4173" },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: {
+    command:
+      "npm run preview -w trick-or-test-viewer -- --host 127.0.0.1 --port 4173 --strictPort",
+    url: "http://127.0.0.1:4173",
+    reuseExistingServer: false,
+    timeout: 180_000,
+  },
+});
+```
+
+**Port, host and reuse (accepted decision, 16.4).** Playwright's `webServer` cannot pick a free
+port at config-evaluation time: `url` must be known when the config is read, and Playwright has no
+"ask the OS for a port" hook. The design therefore fixes port `4173` and states three rules.
+
+- `reuseExistingServer` is `false` always, locally and in CI. A server left over from an earlier
+  session may serve an old build, and a test run against it would pass or fail for the wrong
+  reason. 16.4 says the suite never reuses a server on that port, so no `!process.env.CI`
+  condition exists. When something already listens on 4173, Playwright reports that the port is in
+  use and the run stops. The developer stops the old server and runs again.
+- The command passes `--host 127.0.0.1 --port 4173 --strictPort`. Without `--host`, `vite preview`
+  listens on `localhost`, which can resolve to `::1` only, while `url` names `127.0.0.1`, so
+  Playwright would poll an address nobody listens on. `--strictPort` makes a busy port a hard error
+  instead of a silent move to 4174.
+- `timeout` is 180 seconds, because the `preview` script builds the engine, type-checks and builds
+  the viewer before it starts to listen. The earlier 60-second value was too short for a cold
+  checkout.
+
+`webServer.command` does not build the viewer or the engine itself. `npm run preview -w
+trick-or-test-viewer` does (`npm run build -w trick-or-test && vite preview`), and `vite preview`
+serves the `dist/` that `npm run build -w trick-or-test-viewer` wrote. The `test:browser` script
+below builds the viewer first, so the preview serves a fresh build (see that section for the exact
+chain).
+
+### Project layout
+
+```text
+apps/viewer/
+  playwright.config.ts
+  tsconfig.e2e.json
+  e2e/
+    fixtures/
+      prime-fixture.ts        # pure: builds the Mutation_Report + Verdict_File JSON for B3
+    helpers/
+      routes.ts               # pure: reads verdict.json to build the route list for 16.8
+      collectors.ts           # attaches console/pageerror/requestfailed/response listeners
+      origin-guard.ts         # asserts every request's origin matches the preview server's origin
+    overflow.e2e.ts           # 16.8 (B1)
+    reduced-motion.e2e.ts     # 16.9 (B2)
+    prime-fixture.e2e.ts      # 16.10 (B3)
+    console-and-network.e2e.ts # 16.12 (B5)
+    screenshots.e2e.ts        # 16.13 (B6)
+```
+
+Test files use the `.e2e.ts` suffix, not `.test.ts` or `.property.test.ts`, so Vitest's
+`include: ["test/**/*.test.{ts,tsx}"]` (`vitest.config.ts`) never picks them up by accident, and
+they live under `e2e/`, outside `test/`, matching `structure.md`'s "Tests live in each workspace's
+`test/` folder" convention being deliberately not followed here because these are not Vitest tests
+— Playwright's own `testDir: "./e2e"` in `playwright.config.ts` is the only thing that discovers
+them. `apps/viewer/tsconfig.json`'s `include` (`["src", "test", "vite.config.ts",
+"vitest.config.ts"]`) does not list `e2e`, and Playwright does not type-check the files it runs, so a
+**second** viewer-local tsconfig is added:
+
+```json
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom"],
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["e2e", "playwright.config.ts"]
+}
+```
+
+`dom` stays in `lib` because the code passed to `page.evaluate` reads `document`. The file is not
+listed in the references of the root `tsconfig.json` and not in `apps/viewer/tsconfig.json`, so
+`npm run typecheck` and `npm run check` never read it, and a type error under `e2e/` never fails
+`npm run check` (16.2). The `test:browser` script runs `tsc -p tsconfig.e2e.json --noEmit` before
+`playwright test`, so a type error in the Browser_Suite fails `npm run test:browser`.
+`biome.json`'s `files.includes` already covers `apps/viewer/e2e/**` (no exclusion glob matches it),
+so Biome's lint and format rules still apply to `e2e/` under the existing `npm run lint`. Lint has
+no dependency on a browser, so that check is not excluded from `npm run check`.
+
+### Fixtures: the prime-count run (16.10, B3)
+
+**New file:** `apps/viewer/e2e/fixtures/prime-fixture.ts` — a pure function,
+`buildPrimeFixture(): { report: string; verdict: string }`, returning the two file contents (as
+JSON strings, ready to hand to Playwright's file-chooser API) for a synthetic Mutation_Report and
+Verdict_File whose counts are exactly the seven numbers 16.10 specifies: 7 guarded criteria, 3
+unguarded, 5 skipped, 2 unattacked, 11 surviving mechanical mutants (no `requirement`), 13 killed
+mechanical mutants. This fixture is **not** a committed generated report (unlike
+`apps/viewer/public/demo/`, which `npm run demo` produces by running the real engine) — it is
+hand-built data describing a shape, the same category as `apps/viewer/test/fixtures/report.json`,
+just assembled programmatically instead of hand-typed JSON, because the counts must add up exactly
+and a generator function makes that arithmetic checkable in one place rather than by hand-counting
+array literal entries. `prime-fixture.ts` has no `react` import and no dependency on `@playwright/test`,
+so it could be unit-tested under Vitest too, but this design does not add that test: its only
+consumer is `e2e/prime-fixture.e2e.ts`, and the arithmetic it must get right (the seven counts) is
+exactly what that Playwright test's own assertions re-derive and check against the live page,
+which is the real test of "the fixture is right." The Browser_Suite loads it through the real file
+picker (`DropZone.tsx`'s hidden `<input type="file">`), using Playwright's
+`page.setInputFiles` with in-memory `Buffer` content built from `buildPrimeFixture()` — no temp
+file written to disk, keeping the fixture inside the test process per the "scratch files stay
+inside the repository" rule (there is no scratch file at all here).
+
+### Route list helper (16.8)
+
+**New file:** `apps/viewer/e2e/helpers/routes.ts` — `buildRouteList(verdictJson: unknown):
+string[]`, a pure function reading the parsed `before/verdict.json` (the same shape
+`verdictSchema` from `trick-or-test/report` parses) to find "the first" surviving mutant id and
+the first killed mutant id, in file order, per 16.8's "each id is the first one of its outcome ...
+in the order of that file." It returns the fixed six routes
+(`#/`, `#/demo/before`, `#/demo/after`, `#/verdict`, `#/hunt`, `#/plain`), then
+`#/mutant/<survivingId>` and `#/mutant/<killedId>`, then the named route
+`#/mutant/oath-7.4-negative-discount-allowed`: nine routes, matching 16.8's list. The helper holds
+the named id as one constant, `NAMED_MUTANT_ID`. When `NAMED_MUTANT_ID` equals the first surviving
+id (it is a survivor in the `before` run, so it may be the first one), the helper lists the named
+route once and returns eight routes. The helper builds the list in a `Set`-like order-preserving
+way, so a duplicate can never appear, and it does not read the named id from the page.
+`overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts` and `screenshots.e2e.ts`
+all import this one helper so the route list is defined once. `overflow.e2e.ts` also asserts
+that `new Set(routes).size === routes.length` and that the named route is in the list, so the
+dedupe rule and the named route are both checked in every run.
+
+### Request-origin guard (16.4)
+
+**New file:** `apps/viewer/e2e/helpers/origin-guard.ts` — `installOriginGuard(page: Page,
+allowedOrigin: string): void`, attached to `page.on("request", ...)` before navigation; for every
+request whose URL origin is not `allowedOrigin` (the preview server's own origin,
+`http://127.0.0.1:4173`), it records a violation and the test that installed the guard asserts the
+violation list is empty at the end (`expect(violations).toEqual([])`), rather than failing
+synchronously inside the event handler (Playwright event handlers that throw do not reliably fail
+the test), matching 16.4's "SHALL fail the test that made it."
+
+### Console/page-error/request-failure/response≥400 collectors (16.12, B5)
+
+**New file:** `apps/viewer/e2e/helpers/collectors.ts` — `installCollectors(page: Page)` returns
+`{ consoleErrors: string[]; pageErrors: string[]; requestFailures: string[]; badResponses: {
+url: string; status: number }[] }`, wired to `page.on("console", ...)` (filtering `msg.type() ===
+"error"`), `page.on("pageerror", ...)`, `page.on("requestfailed", ...)` and `page.on("response",
+...)` (filtering `response.status() >= 400`). `console-and-network.e2e.ts` iterates
+`buildRouteList`'s routes at both widths (375, 1280), navigates, waits for network idle, and
+asserts all four arrays are empty per route — 16.12 (B5). It iterates every route that
+`buildRouteList` returns (eight or nine, see the route list helper).
+
+### Reduced-motion emulation and `getAnimations` (16.9, B2)
+
+`reduced-motion.e2e.ts` uses Playwright's `page.emulateMedia({ reducedMotion: "reduce" })` before
+navigation (this is the standard Playwright API for `prefers-reduced-motion`, matching the CSS
+media query already present in `src/styles/motion.css`), then for each route of the list at both
+widths calls `page.evaluate(() => document.getAnimations().map(a => a.playState))` and asserts no
+entry is `"running"`, plus `page.evaluate(() => [...document.querySelectorAll("*")].some(el =>
+parseFloat(getComputedStyle(el).transitionDuration) > 0))` is `false`. This directly exercises the
+`@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important;
+transition: none !important; } }` rule already in `motion.css`, and the Specimen eye-tracking
+`runtime-style`-marked computed style, which 10.7/10.9's existing behaviour already disables under
+reduced motion (`use-reduced-motion.ts`, `use-eye-tracking.ts` — unchanged by this amendment).
+
+### Screenshots (16.13, B6)
+
+`screenshots.e2e.ts` writes one `page.screenshot({ fullPage: true })` per route of the list (eight
+or nine) per width (two) — 16 or 18 files — into `apps/viewer/e2e-screenshots/`, a new directory. **Git-ignored**: add
+`apps/viewer/e2e-screenshots/` to the root `.gitignore` (next to the existing `coverage/`,
+`.stryker-tmp/` entries), and also add Playwright's own default `test-results/`/
+`playwright-report/` output directories (`apps/viewer/test-results/`,
+`apps/viewer/playwright-report/`) to the same `.gitignore` block, since the config above does not
+override Playwright's default output locations. No pixel comparison is performed in this file — it
+only writes files and asserts the write succeeded (file exists, non-zero size) — a human compares
+the images to the approved mockups outside the test run, per 16.13's own text.
+
+### `test:browser` script, exclusion from `npm run check`
+
+**`apps/viewer/package.json` addition:**
+
+```json
+"scripts": {
+  "test:browser": "npm run build && tsc -p tsconfig.e2e.json --noEmit && playwright test"
+}
+```
+
+The chain is: `npm run build` (the viewer script, which builds the engine, type-checks the viewer and
+runs `vite build`, so `dist/` is fresh) → `tsc -p tsconfig.e2e.json --noEmit` (Playwright does not
+type-check, so this step does) → `playwright test`, whose `webServer` step runs the `preview`
+script (`npm run build -w trick-or-test && vite preview`, read from `package.json`) and serves that
+`dist/`. The second engine build in `preview` is incremental and harmless. The script starts with
+the viewer `build`, which itself starts with `npm run build -w trick-or-test`, so a fresh checkout
+works (12.15). `test/package.test.ts` inspects only `dev`, `build`, `preview` and `test` by name, so
+adding `test:browser` does not affect it.
+
+**Exclusion from `npm run check` (16.2):** `npm run check` is `lint && typecheck && test` at the
+root; none of those three commands reference `playwright` or `e2e/` once `tsconfig.e2e.json` is
+deliberately left out of the root `tsconfig.json`'s project references (chosen above), and
+`vitest.config.ts`'s root `projects` glob only picks up `apps/*`'s Vitest config (`vitest.config.ts`
+in each workspace), never `playwright.config.ts`. No `exclude` needs to be added anywhere for this
+to hold; the exclusion is structural (different config file, different test runner, different
+file extension), not a glob carve-out. A new test,
+`test/static/no-playwright-in-check.test.ts`, asserts this holds mechanically: it reads the root
+`package.json`'s `check` script and the root `vitest.config.ts`'s `projects`, and fails if either
+ever comes to mention `playwright` or `e2e`.
+
+### tsc/Biome configuration recap
+
+- `apps/viewer/tsconfig.e2e.json`: new file, as above. Not referenced from the root
+  `tsconfig.json`.
+- `apps/viewer/tsconfig.json`: unchanged. `e2e/` stays outside its `include`.
+- `biome.json`: unchanged. `apps/viewer/e2e/**` is already covered by the default `files.includes:
+  ["**", ...]` pattern (no new exclusion is needed, and none should be added — Biome formatting
+  and lint should apply to the Browser_Suite's own source).
+
+### Static B4 test: colour-literal scanner
+
+**New file:** `apps/viewer/test/styles/no-raw-colour.test.ts` (an ordinary Vitest test, part of
+`npm run check`, 16.11). It reads every `.css`, `.ts` and `.tsx` file under `apps/viewer/src/`, with
+the helpers of `test/styles/css-source.ts` (`listFiles`), and reports each colour literal it finds.
+
+**The rule covers `.ts` files, and `creature.config.ts` is one of them.** An earlier version of this
+design said that `bestiary/creature.config.ts` holds no hexadecimal literal. That is wrong: lines 7
+to 14 of the file define `COLOR_TOKENS` with six hexadecimal colours (`ink: "#0C0E12"`, `bone`,
+`amber`, `verdigris`, `mist`, `ember`), and `LIT_EYE_COLOR` reads from it. The scanner therefore
+reads `.ts` files, and 16.11 names two exceptions only: the file `src/styles/tokens.css`, and the
+`COLOR_TOKENS` object of `src/bestiary/creature.config.ts`. The committed test "5.12 the colour
+tokens equal the values in bestiary.md" ties the values of that object to the tokens, so a wrong
+colour there is caught by that test and not by this one.
+
+**How the scanner finds the span of `COLOR_TOKENS`.** For `creature.config.ts` only, the scanner
+locates the declaration with `/export const COLOR_TOKENS\b[^=]*=\s*\{/`, then walks forward from
+the opening brace counting `{` and `}` until the matching closing brace. It replaces every
+character of that span with a space, keeping newlines, so line numbers of later findings stay
+right, and scans the rest of the file. Three guards keep the exemption from growing silently:
+
+1. The declaration must be found exactly once. If the scanner finds zero or two, the test fails with
+   the message that the exempt object moved, so a rename cannot turn the exemption into a free pass
+   for the whole file.
+2. The span must match `^\{\s*(?:[a-z]+:\s*"#[0-9A-Fa-f]{6}",?\s*){6}\}$`: exactly six entries of a
+   name and a six-digit hexadecimal colour. A seventh entry, or a different kind of value, fails the
+   test.
+3. The scan of `tokens.css` is skipped by file path (`src/styles/tokens.css`), and no other file is
+   skipped.
+
+**What counts as a colour literal.** Two groups, with different places to look, so ordinary words do
+not trigger the rule.
+
+- *Anywhere in the file:* a hexadecimal colour (`/(?<![\w&])#[0-9A-Fa-f]{3,8}\b/`, which does not
+  match a route such as `#/plain` or an entity such as `&#39;`) and the colour functions `rgb`,
+  `rgba`, `hsl`, `hsla`, `hwb`, `lab`, `lch`, `oklab`, `oklch` and `color`
+  (`/(?<![\w.$-])(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(/i`, which does not match
+  `label(` or `props.color(`).
+- *Only where a colour value can stand:* a named colour of the CSS Color Module Level 4 (the full
+  list of about 148 names, written out in the test, not a partial one; `transparent`, `currentColor`
+  and `inherit` are allowed and are not in the list). Such a value stands in three places, and the
+  scanner extracts those values first and tests the names against them:
+  1. In a `.css` file, the value of a declaration: the text after the colon of `property: value`
+     up to the next `;` or `}`, with comments and quoted strings removed first.
+  2. In a `.ts` or `.tsx` file, the value of a style property: a string literal on the right of a
+     property named like a CSS colour property (`color`, `background`, `backgroundColor`,
+     `borderColor`, `outlineColor`, `fill`, `stroke`, `caretColor`, `accentColor`, and the other
+     `*Color` properties), as in `style={{ color: "red" }}`.
+  3. An SVG paint attribute with a literal value, in JSX or in SVG markup written inside a string:
+     `fill`, `stroke`, `stop-color`, `flood-color` and `lighting-color`, as in `fill="red"`.
+
+  A word such as `green` in a sentence, a test name, a comment, an `aria-label` or a species
+  description is not in one of these three places, so it is not reported.
+
+The scanner returns a list of findings (file, line, text), and the test asserts that the list is
+empty. If the scan finds a literal in existing sources, the matching task moves the value into
+`tokens.css` as a token and uses `var(...)`.
+
+**Self-check (16.11: "the rule can fail"):** the scan logic is a pure function,
+`findColourLiterals(fileName, text)`, so the test can call it on sample text:
+
+```ts
+it("16.11 the scanner reports a literal colour in sample texts (B4)", () => {
+  expect(findColourLiterals("a.css", ".x { color: #ff00ff; }")).toHaveLength(1);
+  expect(findColourLiterals("a.css", ".x { color: red; }")).toHaveLength(1);
+  expect(findColourLiterals("a.tsx", '<path fill="red" />')).toHaveLength(1); // SVG paint attribute
+  expect(findColourLiterals("a.tsx", "const a = { color: 'rgb(0 0 0)' };")).toHaveLength(1);
+});
+
+it("16.11 the scanner leaves tokens, allowed keywords and ordinary words alone (B4)", () => {
+  expect(findColourLiterals("a.css", ".x { color: var(--bone); }")).toEqual([]);
+  expect(findColourLiterals("a.css", ".x { color: transparent; }")).toEqual([]);
+  expect(findColourLiterals("a.css", ".x { fill: currentColor; color: inherit; }")).toEqual([]);
+  // Text of a component: the word is not in a place where a colour value stands.
+  expect(findColourLiterals("a.tsx", "<p>All tests are green</p>")).toEqual([]);
+  expect(findColourLiterals("a.tsx", '<a href="#/plain">Plain view</a>')).toEqual([]);
+});
+
+it("16.11 the exempt COLOR_TOKENS span is found once and holds six hex entries (B4)", () => {
+  // A sample config with two declarations, and one with a seventh entry, must fail the guards.
+});
+```
+
+### B3 number-allowlist algorithm
+
+**The rule (16.10).** Every number in the visible text of the Verdict_Screen and the Plain_View
+must be one of: a count the fixture holds, a sum that a formula of this spec gives, a line number of
+the fixture, a criterion id of the fixture, or a metadata value that the fixture sets. The
+allow-list is built only from the fixture file contents and from the formulas below. It is never
+built from the text of the page, so a wrong number on the page cannot make itself allowed.
+
+**Tokens.** A number is a token matched by `\d+(?:[.\-]\d+)*`, so a dotted criterion id such as
+`7.4`, a version such as `26.1.2` and a date such as `2026-01-02` are each one token, never two
+numbers. Digits inside a longer word (for example in a mutant id or a test name) are handled by
+masking, below, not by this pattern.
+
+**Masking.** The test reads the *visible* text with `page.innerText("body")` (not `textContent`,
+which also holds the `<title>` of each creature SVG and the content of closed `details`
+elements, neither of which the user sees). From the fixture it builds a list of literal strings
+that may contain digits: mutant ids, `file:line` strings, killing-test names, criterion texts,
+skip reasons and file paths. It removes each occurrence from the visible text, longest string
+first, and scans what is left with the token pattern. A mutant id such as `oath-7.4-x` is therefore
+checked as a whole, and its digits are not read as numbers.
+
+**The values with digits that the two screens show.** Read from `Verdict.tsx`, `Headline.tsx`,
+`SealGrid.tsx`, `WhoKilledPanel.tsx`, `StraysStrip.tsx`, `SpeciesLegend.tsx`, `PlainView.tsx`,
+`columns.ts` and `screen-title.ts`.
+
+| Where | Value | Source in the fixture or in a formula |
+| --- | --- | --- |
+| Verdict `<h1>` | N in "N monsters disagree" | Formula 13.6 and 6.1: surviving Spec_Mutants. Fixture: 3 |
+| Verdict headline | surviving, killed Spec_Mutants | Formula 6.1. Fixture: 3 and 7 (one Spec_Mutant per Criterion that is guarded or unguarded) |
+| Verdict headline | guarded, unguarded Criteria | Fixture counts: 7 and 3 |
+| Verdict seal | criterion id (`<h3>`) | Fixture criterion ids |
+| Verdict seal | digits in the criterion text and in the skip reason | Fixture strings, masked. The fixture writes texts without digits except where a test needs one |
+| Verdict run bar | `engine`, `stryker`, `vitest`, `typescript`, `node` versions | Fixture metadata: the fixture sets `1.2.3`, `4.5.6`, `7.8.9`, `5.0.0` and `26.0.0`, each easy to recognise and none equal to a count. Each is one token |
+| Verdict run bar | `date` (the `YYYY-MM-DD` part of `metadata.timestamp`) | Fixture metadata: `2026-01-02`. Only the date is shown, never the time of day |
+| Verdict who-killed panel | the four group counts | Formula 6.8 and 6.15: killed counted Mutants by Kill_Class. The fixture puts all 20 killed Mutants (13 mechanical + 7 spec) in `examples-only`, so the groups show 20, 0, 0, 0, and the sum of the four is 20 |
+| Verdict strays strip | "N more" | Formula 6.11: strays minus 60. The fixture has 24 strays, so the line is absent. If the fixture grows, the test computes `max(0, strays - 60)` |
+| Verdict species legend | count per Species | Formula 6.12: counted Mutants per Species. The fixture gives every mechanical mutant the mutator `EqualityOperator`, so Borderling shows 24 (11 + 13) and Oathbreaker shows 10 (3 + 7) |
+| Plain `dd` state counts | survived, killed, no test runs, ghost, not counted | Formula 9.8, equal to the Verdict counts. Fixture: 14 (11 + 3), 20, 0, 0, 0 |
+| Plain table | `file:line` | Fixture file path and line number, masked as one string |
+| Plain table | criterion id column | Fixture criterion ids |
+| Plain table | mutant id, species, status | Fixture mutant ids, masked. Species and status words have no digits |
+| Plain table | "killed by N tests" in the state cell | Formula 15.9: the number of killing test names. The fixture gives each killed Mutant one test, so every cell reads "killed by 1 test" |
+| Plain table | killing-test names | Inside a closed `details`, so `innerText` omits them. When a test opens one, they are fixture strings, masked |
+
+Values the screens do **not** show, so no allow entry exists for them: the time of day of the run,
+the commit (the Hunt_Screen shows it, and B3 does not cover that screen), durations, percentages
+(the width of a who-killed bar is a `style` value, not text), the test count (Requirement 13.9
+lists it, but `runFacts` in `Verdict.tsx` does not show it and `RunMetadata` holds no such field),
+and the seed. If a later task makes one of them visible, it adds a row to this table with its
+source in the same commit, and the test then fails until it does.
+
+**Steps.**
+
+1. `buildPrimeFixture()` returns the two files and, next to them, a plain object `expected` that
+   holds the counts, the line numbers, the criterion ids, the metadata strings and the list of masked
+   strings. The test builds the number allow-list from `expected` and from the formulas above,
+   computing each formula from the fixture data with the test's own small functions, not from the
+   page.
+2. The test loads the files through the file picker, reads `innerText` of `body` on `#/verdict`, and
+   then on `#/plain`, masks, tokenises, and asserts that every token is in the allow-list.
+3. **Self-check.** Before the real assertion, the test appends a text node holding `424242` to
+   `document.body` with `page.evaluate`, runs the same check, asserts that it reports exactly
+   `424242`, and removes the node with `page.evaluate` (a reload would discard the loaded Run,
+   Requirement 11.8), so the sentinel never reaches the real assertion. A second self-check
+   appends the number `8`, which looks like a plausible count but is not a fixture value, and
+   asserts that it is reported too, so the check also catches a small number.
+
+### CI job
+
+**New job added to `.github/workflows/ci.yml`**, alongside the existing `guard`, `quality` and
+`workflows` jobs. Pinned action SHAs are reused from the actions **already pinned in this file**
+(`actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` # v7.0.1 and
+`actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1` # v7.1.0, both confirmed present in
+the current workflow). **`actions/upload-artifact` is not pinned anywhere in the current
+`ci.yml` or `pages.yml`** — `pages.yml` uses `actions/upload-pages-artifact` (a different action,
+already pinned to `fc324d3547104276b827a68afc52ff2a11cc49c9` # v5.0.0), not the general-purpose
+`actions/upload-artifact` this job needs for the screenshots. **The commit SHA for
+`actions/upload-artifact` must therefore be resolved and verified at task-implementation time**
+(for example with `gh api repos/actions/upload-artifact/releases/latest` or by checking the
+action's releases page for its current major version tag, then resolving that tag to a commit
+SHA) — this design does not invent one. The rule for the task: take the newest release of
+`actions/upload-artifact` that is at least 14 days old on the day the task runs (the same age rule
+as criterion 12.4 for dependencies), resolve its tag to the commit SHA, check that the SHA exists
+in the repository of the action, and write the SHA with the version in a comment, as the other
+pinned actions in `ci.yml` do. If the lookup is not possible, the task stops and reports it. Job
+sketch (the SHA of upload-artifact is a placeholder that the task fills in and verifies):
+
+```yaml
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the Browser_Suite
+        run: npm run test:browser -w trick-or-test-viewer
+
+      - name: Upload Reference_Screenshots
+        if: always()
+        uses: actions/upload-artifact@<RESOLVE_AND_VERIFY_SHA> # vN.N.N, newest release at least 14 days old
+        with:
+          name: reference-screenshots
+          path: apps/viewer/e2e-screenshots/
+          retention-days: 14
+```
+
+Per 16.5, this job runs on Node.js 26 only (a single `node-version: "26"`, not the `quality` job's
+`["22", "24", "26"]` matrix — the Browser_Suite's point is to catch browser-level defects, not to
+re-verify Node-version compatibility, which `quality` already does). `npx playwright install
+--with-deps chromium` is the exact command 16.5 and 16.1 specify.
+
+**`--with-deps` and sudo on CI.** `playwright install --with-deps` runs the distro package manager
+(`apt-get` on Ubuntu) to install Chromium's OS-level dependencies (fonts, codecs, GTK libraries),
+which needs root. GitHub-hosted `ubuntu-latest` runners provide passwordless `sudo` for the
+runner user, and Playwright's installer invokes `sudo apt-get` internally when it detects it is
+not already root — this is documented Playwright behaviour on GitHub-hosted runners and needs no
+extra `permissions:` or job-level `sudo` configuration beyond what `ubuntu-latest` already grants.
+This only becomes a problem on a **self-hosted** runner without passwordless sudo, which is out of
+scope here since the existing `ci.yml` only targets `ubuntu-latest`.
+
+**Version 1.65.1 existence, verified read-only.** `npm view @playwright/test@1.65.1 version
+time.modified engines` was run against the live npm registry: it resolves to version `1.65.1`,
+published (per the registry's `time` map) `2026-11-13T21:12:37.610Z`, with `engines.node:
+">=20"` — compatible with Node 22/24/26 as `tech.md` requires, and more than 14 days before any
+date in late November/December 2026 that this amendment would be committed, satisfying 16.1's "more
+than 14 days before it is added" and matching the "13 November 2026" publish date 16.1 itself
+states (the registry's `time.modified` of `2026-11-13` for this exact version is consistent with
+that date). This confirms 16.1's version pin is real and resolvable; no further action is needed
+for that criterion in this amendment beyond recording the verification.
+
+### Seen-to-fail checks (manual red-green)
+
+A browser check that has never failed proves little. Two checks get a manual red-green step, run
+once by the task that writes them, after the fix tasks have landed. The fix tasks come first: task
+16.1 (the overflow rules of A1) and task 16.9 (the favicon of A5). Each red-green step edits files
+with the file editing tools only, never with a shell command. The summary of the task quotes the
+failing line of the test output, so a reader sees that the check failed for the right reason.
+
+**B1, task 17.3 (`e2e/overflow.e2e.ts`).**
+
+1. With the fix of task 16.1 in place, run `npm run test:browser -w trick-or-test-viewer --
+   e2e/overflow.e2e.ts` and see it pass.
+2. Open `apps/viewer/src/styles/screens.css` and remove the rules added by task 16.1 (the
+   `min-width: 0` group and the `.specimen__line pre` rule with `max-width: 100%`). Do not change any
+   other line.
+3. Run the same command. The test for the route `#/mutant/oath-7.4-negative-discount-allowed` at
+   375 by 812 must fail on the width assertion, with `scrollWidth` greater than 375. Quote that
+   line (the test name, the received width and the expected 375) in the task summary. If the test
+   does not fail, the assertion is too weak or the route does not render the long line: stop and
+   report, and do not go on.
+4. Restore `screens.css` with the file editing tools, to the exact content of step 1.
+5. Run `git diff -- apps/viewer/src/styles/screens.css`. Against the state of step 1 the diff must
+   be empty. Run the test again and see it pass.
+
+**B5, task 17.7 (`e2e/console-and-network.e2e.ts`), favicon.**
+
+1. With the favicon of task 16.9 in place, run `npm run test:browser -w trick-or-test-viewer --
+   e2e/console-and-network.e2e.ts` and see it pass.
+2. Remove the one `<link rel="icon" type="image/svg+xml" href="/trick-or-test/favicon.svg" />` line
+   from `apps/viewer/index.html` and nothing else.
+3. Run the same command. Without a declared icon, Chromium asks for `/favicon.ico` at the root of the
+   preview origin. That path lies outside the `/trick-or-test/` base, so the preview server
+   answers 404, and the test must fail on the response check with a line such as
+   `404 http://127.0.0.1:4173/favicon.ico`. Quote that line in the task summary. The Playwright
+   `chromium` project runs the new headless mode, which requests the favicon. If no request for
+   `favicon.ico` appears, the check cannot see this defect: stop and report, and do not filter the
+   request out.
+4. Restore the `<link rel="icon">` line with the file editing tools, confirm with `git diff --
+   apps/viewer/index.html` that the diff against the state of step 1 is empty, and run the test
+   again to see it pass.
+
+The red-green steps belong to tasks 17.3 and 17.7, not to separate tasks, so each task is still one
+commit. Neither step leaves an edit behind: the commit holds the new e2e files and nothing in
+`screens.css` or `index.html` beyond what the fix tasks added.
+
+### `tech.md` row and ADR
+
+**`tech.md` commands table** gets one new row (16.2's own text requires this, naming the exact
+script and workspace):
+
+| Command | What it does |
+| --- | --- |
+| `npm run test:browser -w trick-or-test-viewer` | Builds the engine and the viewer, then runs the Playwright Browser_Suite against the production build in Chromium. Not part of `npm run check`; needs Chromium installed (`npx playwright install --with-deps chromium`) |
+
+**New ADR**, next free number after `0005-functional-core-imperative-shell.md`:
+`docs/decisions/0006-playwright-for-browser-level-viewer-checks.md`, MADR 4 format (context:
+jsdom cannot measure real layout, real `getAnimations()` state, or real network requests, which
+Requirement 15's defects were only found by opening the built viewer by hand; options considered:
+Playwright, Cypress, Puppeteer-plus-hand-rolled-assertions, continuing with manual checks only;
+outcome: Playwright, Chromium only, confined to `e2e/` and excluded from `npm run check` because it
+needs a downloaded browser the other checks do not). This ADR is required because `tech.md` fixes
+the test stack (Vitest only) and 16.3 explicitly requires a decision record for introducing a
+second test runner.
+
+### Note for the later spec
+
+No component or task is added here for the two checks the Requirement 16 "Notes" section reserves
+for `bestiary-story`: the Landing_Screen's finding-the-screen-at-a-glance check at 1280×800 and
+375×812, and the species-silhouette-distinctness-at-12×12 check. This design leaves both
+unimplemented, as instructed, so that `bestiary-story`'s own design document is the place that adds
+them once the screens it redesigns exist.
+
+## Correctness Properties addendum (Requirements 15 and 16)
+
+The property numbering continues from V12 as R-numbers for the two new properties of
+Requirement 15: R1 for the backtick round trip and R2 for the glyph size floor. Its other criteria
+are examples or static/browser checks, not properties over a wide input space; see the traceability
+table below for the testability call on each criterion.
+
+### Property R1: 15.13 — Backtick splitting round-trips
+
+For any text, splitting it into parts with `splitInlineCode` and rejoining those parts with
+`joinInlineCode` (wrapping every `code` part in one backtick on each side) returns the original
+text.
+
+**Validates: Requirements 15.13**
+
+`splitInlineCode` is a pure function over an unbounded string input space with an explicit round trip
+that the requirement itself states, which is the profile the PBT guidance favours.
+
+### Property R2: 15.5 — Glyph presence follows the size floor
+
+For any species, seed, state, mutant (including a missing file, line, original or replacement),
+`requirement` (including `undefined`) and `renderSize` (including `undefined` and values on both
+sides of 200), `creature()` does not throw and returns well-formed XML with exactly one root
+`<svg>`. The output holds a `data-glyph` element if and only if `renderSize` is `undefined` or
+`renderSize` is at least 200, which is the point where `14 * renderSize / VIEW_BOX.width` reaches 14
+CSS pixels. When the glyph is present, its text is the escaped `requirement` for an Oathbreaker
+with a `requirement` (15.3), and otherwise the text that `creature()` returns today for the same
+arguments (15.4, 5.11, 5.15). Without a `requirement` and without `renderSize`, the output equals
+the output of the four-argument call byte for byte.
+
+**Validates: Requirements 15.3, 15.4, 15.5**
+
+The glyph never disappears for a Spec_Mutant without a `requirement` id; the size floor is the only
+rule that removes it. R2 does not replace V1 to V3 and V11, which stay as they are in sealed files.
+
+The two R properties are the only property tests that Requirement 15 adds. Every other new
+criterion is a fixed example (15.6 to 15.12, a CSS or layout fact, a one-shot build or config
+check) or a browser-level measurement (16.8 to 16.13) that varies with the environment (viewport,
+animation state, network) and not with a generated data input. 16.8 covers a fixed list of routes
+and two widths, so it is a parameterised example test (`it.each`), not PBT, in line with the
+Testing Strategy's rule that DOM-measurement checks stay as unit, example or browser tests.
+
+### Requirements-to-design traceability (15.x, 16.x)
+
+| Criterion | Design section | New test file(s) |
+| --- | --- | --- |
+| 15.1 | A1 | `test/styles/overflow-containment.test.ts`; `e2e/overflow.e2e.ts` (16.8/B1) |
+| 15.2 | A1 | `test/styles/overflow-containment.test.ts`; `e2e/overflow.e2e.ts` (16.8/B1) |
+| 15.3 | A2 | `test/bestiary/creature.requirement-glyph.test.ts`, `test/bestiary/creature.requirement-glyph.property.test.ts` (R2) |
+| 15.4 | A2 | `test/bestiary/creature.requirement-glyph.test.ts` (output unchanged without `requirement`), `test/bestiary/creature.requirement-glyph.property.test.ts` (R2) |
+| 15.5 | A2 | `test/bestiary/creature.glyph-size-floor.test.ts`, `test/bestiary/creature.requirement-glyph.property.test.ts` (R2) |
+| 15.6 | A3 (three call sites: `.seal__text`, `.seal__reason` of a skipped Criterion, `.specimen__promise`) | `test/text/inline-code.test.ts`, `test/text/InlineCode.test.tsx`, `test/screens/criterion-text.test.tsx` |
+| 15.7 | A3 | `test/text/inline-code.test.ts` |
+| 15.8 | A3 | `test/text/inline-code.test.ts`, `test/text/InlineCode.test.tsx` |
+| 15.9 | A4 | `test/plain-view/state-cell.test.ts`, `test/screens/PlainView.killed-details.test.tsx` |
+| 15.10 | A4 | `test/styles/layout-rules.test.ts` (extended — not sealed, see note below) |
+| 15.11 | A4 (one CSS rule, no component change) | `test/app/ScreenFrame.current-page.test.tsx` (new). The three sealed tests that expect a link to `#/plain` on every screen pass unchanged |
+| 15.12 | A5 | `test/static/favicon.test.ts`; `test/build/build-output.test.ts` (extended — not sealed) |
+| 15.13 | Property R1 | `test/text/inline-code.property.test.ts` |
+| 16.1 | Part B, "`test:browser` script" / CI job | `test/package.test.ts` is sealed and needs no new assertion; the exact version pin is a `package.json` fact checked by the existing 12.4 test once `@playwright/test` is added as a devDependency |
+| 16.2 | Part B, "Exclusion from `npm run check`" | `test/static/no-playwright-in-check.test.ts` |
+| 16.3 | Part B, "`tech.md` row and ADR" | none (a documentation criterion; checked by review, not a test) |
+| 16.4 | Part B, "Playwright configuration" (port, host, `reuseExistingServer: false`, timeout) and "Request-origin guard" | `playwright.config.ts`; `e2e/helpers/origin-guard.ts`, exercised inside every `.e2e.ts` file that navigates |
+| 16.5 | Part B, "CI job" (the `upload-artifact` SHA is resolved at task time: newest release at least 14 days old, version in a comment) | none (CI YAML; no unit test covers workflow YAML content in this repository today) |
+| 16.6 | Part B, project layout / fixtures | `test/static/no-absolute-paths-in-e2e.test.ts` (new — scans `e2e/`, `playwright.config.ts` and `tsconfig.e2e.json` for absolute paths other than `/proj`/`/srv`) |
+| 16.7 | Part B, project layout | code-review convention, restated in each `.e2e.ts` file's test names; no separate test file (a test-naming rule cannot test itself meaningfully beyond what `grep` over `e2e/*.e2e.ts` could do — left as a lint-by-reading item, consistent with how `no-fake-tests.md`'s own naming rule has no dedicated checker today) |
+| 16.8 | Part B, "Route list helper" (eight or nine routes, the named route once) and "Seen-to-fail checks" | `e2e/overflow.e2e.ts` |
+| 16.9 | Part B, "Reduced-motion emulation" | `e2e/reduced-motion.e2e.ts` |
+| 16.10 | Part B, "Fixtures" / "B3 number-allowlist algorithm" (token rule, masking, table of every value with digits) | `e2e/prime-fixture.e2e.ts` |
+| 16.11 | Part B, "Static B4 test" (`.css`, `.ts`, `.tsx`; exempt `tokens.css` and the `COLOR_TOKENS` span) | `test/styles/no-raw-colour.test.ts` |
+| 16.12 | Part B, "collectors" and "Seen-to-fail checks" (favicon) | `e2e/console-and-network.e2e.ts` |
+| 16.13 | Part B, "Screenshots" | `e2e/screenshots.e2e.ts` |
+
+15.10's extension to `test/styles/layout-rules.test.ts` and 15.12's extension to
+`test/build/build-output.test.ts` are listed as "extended, not sealed" because both files already
+exist and are not on the sealed-test list surfaced during the requirements phase (A2's table above
+is the complete list of sealed tests this amendment interacts with); they may be edited directly,
+unlike the sealed files in A2's table.
+
 ## Error Handling
 
 - **Parsing boundary.** Every file read from disk or network is untrusted JSON. `loader/parse.ts` never calls a schema's `.parse()` — only `.safeParse()` — and converts a failed parse into a `LoadError` naming the file and, for schema failures, up to 10 field paths plus a count of any remaining failures (Requirement 1.8). A `JSON.parse` syntax error becomes a `LoadError` naming the file and the parse failure (Requirement 1.7). Neither path ever throws past `loader/parse.ts`; `App.tsx` therefore does not need a top-level error boundary to stay usable, though one is added anyway as defense in depth for a programming bug, per Requirement 12.14 ("no untrusted file crashes the Viewer").
@@ -551,3 +1645,17 @@ For any species, seed, state and mutant, and for any size from the `CREATURE_SIZ
 **Requirements 13 and 14.** The visual checks are the four files described under "Static and DOM checks" and property V12 (`test/bestiary/with-size.property.test.ts`). The demo script has its own tests under `scripts/`: `scripts/demo.test.ts` checks `planDemo` (step order, relative paths, output directories, the history copy before the "after" measure, the exclusions of the copy, removal of the copy, no step writes a report file) without running the engine. The full demo run is slow (two engine runs) and is done once, by hand, in task 14.3.
 
 **Property-based testing is appropriate here**: the modules under test (`creature`, `speciesOf`, `deriveState`, `computeHeadlineCounts`/`computeCoverageView`, the loader's recognise/parse pipeline, the hunt timeline builder, `sortRows`, `escapeXml`) are all pure functions over a large, structured input space (arbitrary mutant data, arbitrary malformed JSON, arbitrary sort columns), exactly the profile PBT is suited to. Library: **fast-check**, already a dependency pattern established in `packages/engine` (`devDependencies.fast-check`); `apps/viewer` adds the same dependency, pinned exact per Requirement 12.4. No PBT is used for anything DOM-measurement-related (focus rings, computed font size, scroll width) or for the Vite/GitHub Pages build configuration itself — those stay as unit/example tests and build-config assertions, consistent with "PBT is not appropriate for UI rendering/layout or configuration validation."
+
+**Requirements 15 and 16 addendum.** `src/text/inline-code.ts`'s `splitInlineCode` joins the same
+pure-function-over-a-large-input-space profile (Property R1, above) and gets one fast-check test,
+`test/text/inline-code.property.test.ts`, at the shared `numRuns: 100` minimum. `creature()`'s two
+new optional inputs (A2) are covered by a new property file,
+`test/bestiary/creature.requirement-glyph.property.test.ts` (Property R2), which generates
+arbitrary `requirement` strings (including `undefined`) and arbitrary `renderSize` values
+(including `undefined` and values on both sides of the 200 px floor) and asserts well-formed XML
+with one root `<svg>`, the glyph rule of R2, and that a call without the new inputs equals the
+four-argument output. The sealed property files keep their generators and are not edited. The
+Browser_Suite (Part B) runs no property-based test: 16.8 to 16.13 vary over a fixed, small
+enumeration (the route list, two widths) supplied by `buildRouteList`, not a generated input space,
+so each is an `it.each` parameterised example test inside Playwright.
+The static colour scanner (16.11) has its own example self-checks on sample texts.
