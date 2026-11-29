@@ -8,6 +8,7 @@
     "build": "npm run build -w trick-or-test && tsc --noEmit && vite build",
     "preview": "npm run build -w trick-or-test && vite preview",
     "test": "npm run build -w trick-or-test && vitest run",
+    "test:browser": "npm run build && tsc -p tsconfig.e2e.json --noEmit && playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -18,6 +19,7 @@
     "trick-or-test": "0.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.8",

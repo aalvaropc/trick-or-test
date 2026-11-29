@@ -8,6 +8,7 @@ import {
   subscribeReducedMotion,
 } from "../app/use-reduced-motion.js";
 import { Creature } from "../bestiary/Creature.js";
+import { CriterionText } from "../text/InlineCode.js";
 import {
   buildSpecimenView,
   type OutcomeView,
@@ -72,7 +73,9 @@ function Details({ view }: { view: SpecimenView }) {
           <p>
             <span className="specimen__criterion-id">{criterion.id}</span>
           </p>
-          <blockquote className="specimen__promise">{criterion.text}</blockquote>
+          <blockquote className="specimen__promise">
+            <CriterionText text={criterion.text} />
+          </blockquote>
         </section>
       )}
 

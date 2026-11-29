@@ -268,6 +268,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2.5rem;
+  min-width: 0;
 }
 
 .specimen__plate {
@@ -307,6 +308,10 @@
   align-content: start;
 }
 
+/* Grid items default to min-width: auto, so a wide pre would keep the column wide. */
+.specimen__section {
+  min-width: 0;
+}
 .specimen__section h2 {
   margin: 0 0 0.75rem;
   font-family: var(--font-data);
@@ -330,14 +335,17 @@
   border: 1px solid var(--rule);
   background: var(--plate);
   overflow-x: auto;
+  min-width: 0;
 }
 
 .specimen__line {
   display: flex;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .specimen__line pre {
+  max-width: 100%;
   margin: 0;
   white-space: pre;
   overflow-wrap: normal;
@@ -498,6 +506,10 @@
   border-bottom: 1px solid var(--rule);
   text-align: left;
   vertical-align: top;
+}
+
+.table-scroll td {
+  white-space: nowrap;
 }
 
 .table-scroll th {

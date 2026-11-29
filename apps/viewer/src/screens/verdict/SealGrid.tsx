@@ -3,6 +3,7 @@ import { CreatureLink } from "../../bestiary/CreatureLink.js";
 import { computeCoverageView, type SealEntry } from "../../bestiary/coverage.js";
 import { CREATURE_SIZES } from "../../bestiary/creature-sizes.js";
 import type { RunModel } from "../../loader/run-model.js";
+import { CriterionText } from "../../text/InlineCode.js";
 
 const COLOUR = {
   closed: "var(--verdigris)",
@@ -93,7 +94,9 @@ function SealBody({ entry }: { entry: SealEntry }) {
       return (
         <>
           <p className="seal__label">skipped</p>
-          <p className="seal__reason">{entry.reason}</p>
+          <p className="seal__reason">
+            <CriterionText text={entry.reason} />
+          </p>
         </>
       );
     case "unrecognised":
@@ -132,7 +135,11 @@ export function SealGrid({ model }: { model: RunModel }) {
             <SealDrawing kind={kind} />
             <div className="seal__body">
               <h3 className="seal__criterion">{entry.criterion}</h3>
-              {entry.text === undefined ? null : <p className="seal__text">{entry.text}</p>}
+              {entry.text === undefined ? null : (
+                <p className="seal__text">
+                  <CriterionText text={entry.text} />
+                </p>
+              )}
               <SealBody entry={entry} />
             </div>
           </li>

@@ -9,6 +9,9 @@ coverage/
 .trickortest/
 examples/**/reports/
 packages/**/reports/
+apps/viewer/e2e-screenshots/
+apps/viewer/test-results/
+apps/viewer/playwright-report/
 
 # environment and editor noise
 .env

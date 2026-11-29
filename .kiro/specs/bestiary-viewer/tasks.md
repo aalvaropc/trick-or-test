@@ -143,7 +143,7 @@ Conventions for every task:
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 12.11_
     - _Validation: `npm test -w trick-or-test-viewer -- test/loader/fetch-demo-run.test.ts` passes_
 
-- [ ] 4. Bestiary: species, state, run model, counts, coverage, creature generator
+- [x] 4. Bestiary: species, state, run model, counts, coverage, creature generator
   - [x] 4.1 Implement `bestiary/species.ts`
     - Implement `speciesOf(mutatorName, isSpecMutant)` with one mapping table that has the same mutator-name entries as the table in `.kiro/steering/bestiary.md`. A Spec_Mutant is always Oathbreaker. An unknown name is Unclassified and never throws.
     - Example tests in `test/bestiary/species.test.ts`: the table parsed from `bestiary.md` matches the code table row for row (4.1), Spec_Mutant gives Oathbreaker (4.2), unknown name gives Unclassified (4.3).
@@ -253,7 +253,7 @@ Conventions for every task:
     - _Requirements: 5.14, 10.9, 12.9_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/escape.property.test.ts` passes_
 
-- [ ] 5. Plain view logic
+- [x] 5. Plain view logic
   - [x] 5.1 Implement `plain-view/columns.ts` and the row builder
     - Create `src/plain-view/columns.ts` with the column definitions (id, label, accessor, comparator) for mutant id, species, state label, status, Criterion id, file and line, and Kill_Class. Add `buildRows(runModel)` returning one `PlainRow` per Mutant, with the state label `"not counted"` for any not-counted or unrecognised-status Mutant (the row stays in the table).
     - Example tests in `test/plain-view/columns.test.ts`: one row per Mutant (9.2), columns present (9.2), `not counted` label for unrecognised status and for Ignored without Ghost (4.8, 9.6), state counts per state equal the headline counts on the fixture (4.11).
@@ -278,7 +278,7 @@ Conventions for every task:
     - _Requirements: 4.11, 6.1, 6.15, 6.16, 9.2, 9.8_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/counts.property.test.ts` passes_
 
-- [ ] 6. Router logic
+- [x] 6. Router logic
   - [x] 6.1 Implement `router/routes.ts`
     - Implement the `Route` union and the pure `parseHashRoute(hash)`: `#/demo/before` and `#/demo/after`, `#/mutant/<id>` (decode the id safely), `#/hunt`, `#/plain`, `#/verdict`, and landing for `""`, `#/` and anything unknown. No `react` import. The `useSyncExternalStore` hook goes in `src/app/` in task 8.7, so `router/` stays free of React.
     - Example tests in `test/router/routes.test.ts`: each known route, unknown route gives landing (11.7), demo routes are known (2.7), mutant id with special characters (11.4), hash-only routing (11.3).
@@ -289,7 +289,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes_
 
-- [ ] 8. Components and shared UI
+- [x] 8. Components and shared UI
   - [x] 8.1 Add the design tokens and base styles
     - Create `src/styles/tokens.css` defining `--ink`, `--bone`, `--amber`, `--verdigris`, `--mist` and `--ember` on `:root` with the exact values from `bestiary.md`. Create `src/styles/base.css` with the font stacks (`"IM Fell English", Georgia, serif` for titles, species names and the headline; `"JetBrains Mono", ui-monospace, monospace` with `font-variant-numeric: tabular-nums` for data and code), a base font size of at least 14px, a focus ring of at least 2px with 3:1 contrast, and no gradient, glow or box shadow. Import both from `main.tsx`.
     - Example tests in `test/styles/tokens.test.ts` parse the CSS and `bestiary.md`: token values match (10.1), no `gradient(`, `box-shadow` or `text-shadow` in any CSS (10.9), font stacks (10.2, 10.12), no `font-size` below 14px (10.4), focus outline width at least 2px (10.6).
@@ -344,7 +344,7 @@ Conventions for every task:
     - _Requirements: 1.7, 1.8, 1.10, 1.11, 1.13, 1.14, 2.3, 2.4, 12.14_
     - _Validation: `npm test -w trick-or-test-viewer -- test/app/LoadErrorView.test.tsx` passes_
 
-- [ ] 9. Screens
+- [x] 9. Screens
   - [x] 9.1 Implement the drop zone
     - Create `src/screens/landing/DropZone.tsx`: a drop target and a file picker control that is reachable by Tab and opens the picker on Enter or Space. It reads files through `readFiles`, runs `recognise`, `parseFile`, `joinRun` and `buildRunModel`, and shows errors with `LoadErrorView`. On success it sets the Run in the context and opens `#/verdict`. On any error it keeps the previous Run unchanged. A thrown error shows an error and keeps the app running.
     - Example tests in `test/screens/landing/DropZone.test.tsx` with the fixtures: drop of a valid report opens the Verdict route (1.2), report plus verdict plus history together (1.3), plain report (1.5), invalid file after a valid one keeps the earlier Run (1.7, 1.8, 1.9), ignored-entry note (1.10), keyboard opens the picker (3.5), no network call (1.1).
@@ -438,7 +438,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes_
 
-- [ ] 11. Build for GitHub Pages
+- [x] 11. Build for GitHub Pages
   - [x] 11.1 Add the production build test
     - Add `test/build/build-output.test.ts` that runs Vite's JS `build()` into a temporary directory under `/tmp` and asserts: `index.html` references assets under `/trick-or-test/` (12.3), the `.woff2` files of both fonts are emitted and no URL points to a font CDN or another origin (10.3, 12.11), the OFL text of both fonts is in the bundle (10.3), and `public/fonts/` does not exist (12.16). The build must succeed when `public/demo/` does not exist.
     - _Requirements: 10.3, 12.3, 12.11, 12.16_
@@ -458,7 +458,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes_
 
-- [ ] 13. Visual design of the screens
+- [x] 13. Visual design of the screens
   - Conventions for this task and the next. Committed tests are sealed, so every test below goes in a new file, next to the old one. The changes of titles (13.1) and fetch names (14.1) alter behaviour that some sealed tests assert (for example a heading named "Landing", or a stub keyed by `report.json`). Run `npm test -w trick-or-test-viewer` before and after each subtask. When a sealed test fails only because the spec changed the behaviour it checks, do not edit it: follow `.kiro/steering/no-fake-tests.md` (call `flag_test_conflict` if available, and tell the user), finish the subtask with the new tests, and list the sealed tests in the report.
   - Take every value from Requirement 13 and only write it into `src/styles/`. Use no dependency, gradient, glow, filter or image. Class names in source are string literals.
 
@@ -510,7 +510,7 @@ Conventions for every task:
     - _Requirements: 13.4, 13.18, 13.21, 13.22, 13.23, 13.24, 13.25, 10.4, 10.9_
     - _Validation: `npm test -w trick-or-test-viewer -- test/styles test/ui/creature-sizes.test.tsx` passes_
 
-- [ ] 14. Demo runs
+- [x] 14. Demo runs
   - [x] 14.1 Read the engine's file names in the viewer
     - Change the file table of `src/loader/fetch-demo-run.ts` to `mutation-report.json`, `verdict.json`, `history.jsonl`. The error messages name the file that failed, as before.
     - Example tests in new file `test/loader/fetch-demo-run.names.test.ts`: the three requested URLs end in the engine's names under `demo/before/` and `demo/after/`, with the base path (14.1); no request is made for `report.json` (14.1); a missing or invalid `mutation-report.json` error names that file and keeps Landing (14.1, 2.3, 2.4). Follow the sealed-test convention at the top of task 13 for the old tests that stub `report.json`.
@@ -538,9 +538,170 @@ Conventions for every task:
   - Open the built viewer (`npm run preview -w trick-or-test-viewer`) with the committed demo runs and the real `reports/` files. At 1280 px and at 375 px, on `#/`, `#/demo/before`, `#/demo/after`, a specimen route, `#/hunt` and `#/plain`, check that `document.documentElement.scrollWidth` equals `clientWidth` (the Plain view table scrolls inside its own container), that the Verdict page is a few thousand pixels tall at most, and that no creature is wider than its container. Report the measured values to the user. This check is manual evidence, not a test.
   - _Validation: `npm run check` passes_
 
+- [x] 16. Defects found on the public site (Requirement 15)
+  - Conventions for this group. Committed tests are sealed, so every test below goes in a NEW file. Write each new test first and see it fail, then make the smallest change. One task is one commit, made with `git commit --author="$(git config user.name) (Kiro) <$(git config user.email)>"`. Edit files only with the file editing tools.
+  - Sealed tests named by the design amendment (A2, A4): `test/bestiary/creature.glyph.test.ts`, `test/bestiary/glyph.test.ts`, `test/bestiary/creature.glyph.property.test.ts`, `test/bestiary/escape.property.test.ts`, `test/bestiary/with-size.property.test.ts`, `test/app/ScreenFrame.test.tsx`, `test/app/ScreenFrame.design.test.tsx`, `test/screens/PlainView.test.tsx`, `test/ui/cross-cutting.test.tsx`, `test/plain-view/columns.test.ts`. Never edit them. After each task in this group run `npm test -w trick-or-test-viewer`. If a sealed test fails, STOP: do not commit the breaking change, report the file and the test name to the user, and wait for the decision (`.kiro/steering/no-fake-tests.md`).
+  - No task in this group is expected to break a sealed test. The one task that could is 16.3 (the size floor of 15.5), if a sealed test renders a creature at a place below 200 px and looks for a glyph. If any sealed test fails, STOP as described above.
+
+  - [x] 16.1 Contain wide code blocks inside their own box (A1)
+    - Write `test/styles/overflow-containment.test.ts` first. It parses the style sheets with the helpers of `test/styles/css-source.ts` and asserts that `.specimen__details`, `.specimen__line` and `.specimen__change` have `min-width: 0`, that `.specimen__change` has `overflow-x: auto`, and that `.specimen__line pre` has `max-width: 100%`. It also asserts that every flex or grid container in the list of the design (`.specimen`, `.specimen__change`, `.specimen__line`, `.specimen__details`, `.seal__body`, `.who-killed`, `.verdict__seals`) is either covered by `.app > *`, `.grid > *` or `.flex > *`, or has its own `min-width: 0`.
+    - Add the rules to the Specimen section of `src/styles/screens.css`. Change no component.
+    - Test names start with `15.1` or `15.2`.
+    - _Requirements: 15.1, 15.2_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/styles/overflow-containment.test.ts` passes_
+
+  - [x] 16.2 Draw the requirement id as the Oathbreaker glyph (A2, non-breaking part)
+    - Write `test/bestiary/creature.requirement-glyph.test.ts` first, with names starting `15.3` or `15.4`: an Oathbreaker `CreatureMutant` with `requirement: "7.4"` has the glyph `7.4` (escaped), whatever `glyphFor` finds in the code text; the same mutant without `requirement` and every other species keep their current output byte for byte.
+    - Add the optional field `requirement?: string | undefined` to `CreatureMutant` in `src/bestiary/creature.ts`. When the species is Oathbreaker and `requirement` is defined, draw it as the glyph through `escapeXml`. In every other case call `glyphFor` exactly as before. Do not change `glyphFor` or the signature of `creature()`.
+    - Add `requirement: m.requirement` next to `file`, `original` and `replacement` at every place that builds a `CreatureMutant` (`Specimen.tsx`, `CreatureLink.tsx`, and the SealGrid, StraysStrip and SpeciesLegend components).
+    - Do not change what happens when `requirement` is absent (this is how 15.4 is satisfied: behaviour stays as 5.11 and 5.15 define), and do not pass a size to the generator. The size floor belongs to 16.3.
+    - Sealed tests that must stay green: `creature.glyph.test.ts`, `glyph.test.ts`, `creature.glyph.property.test.ts`, `escape.property.test.ts`, `with-size.property.test.ts`. If one fails, STOP and report it.
+    - _Requirements: 15.3, 15.4_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.requirement-glyph.test.ts` passes, and `npm test -w trick-or-test-viewer` shows no sealed test failing_
+
+  - [x] 16.3 Omit the glyph below 14 CSS pixels (A2, size floor) and write Property R2
+    - Depends on 16.2 (the `requirement` field).
+    - Write two new files first. `test/bestiary/creature.glyph-size-floor.test.ts` (names start `15.5`): with `renderSize` 199 no `data-glyph` element, with 200 the glyph is present, one test for each place of `CREATURE_SIZES` below 200 (no glyph) and one for `specimenPlate` (glyph present). `test/bestiary/creature.requirement-glyph.property.test.ts` (header `// Feature: bestiary-viewer, Property R2: Glyph presence follows the size floor`, one `fc.assert(fc.property(...))`): for any species, seed, state, mutant (including a missing file, line, original or replacement), `requirement` (including `undefined`) and `renderSize` (including `undefined` and values on both sides of 200), `creature()` never throws and returns well-formed XML with one root `<svg>`. A `data-glyph` element is present if and only if `renderSize` is `undefined` or at least 200. When present, its text is the escaped `requirement` for an Oathbreaker with a `requirement`, and otherwise the text that the four-argument call returns. Without `requirement` and without `renderSize` the output equals the four-argument output byte for byte (this also guards 15.4).
+    - Implement in `src/bestiary/creature.ts` only the optional fifth parameter `renderSize` and the omission rule `(14 * renderSize) / VIEW_BOX.width < 14` (equivalent to `renderSize < 200`). Do not add any rule that removes the glyph of an Oathbreaker without `requirement`; that behaviour stays as 5.11 and 5.15 define. Pass `CREATURE_SIZES[place]` as `renderSize` from `Creature.tsx`, alongside the existing `withSize` call.
+    - Sealed tests that must stay green: `creature.glyph.test.ts`, `glyph.test.ts`, `creature.glyph.property.test.ts`, `escape.property.test.ts`, `with-size.property.test.ts`, `test/ui/creature-sizes.test.tsx`. If a sealed test fails because of the size floor, STOP: do not commit, do not edit the sealed file, report the file and the test name to the user.
+    - _Requirements: 15.5_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph-size-floor.test.ts test/bestiary/creature.requirement-glyph.property.test.ts` passes, and `npm test -w trick-or-test-viewer` shows no sealed test failing_
+
+  - [x] 16.4 Split a Criterion_Text into text and inline code (A3, pure function)
+    - Write `test/text/inline-code.test.ts` first, with names starting `15.6`, `15.7` or `15.8`: a Backtick_Run becomes a `code` part without its backticks; text outside stays a `text` part; a lone backtick, an unclosed backtick and two adjacent backticks stay literal text; markdown and HTML inside and outside a run are not interpreted; empty text gives no parts.
+    - Create `src/text/inline-code.ts` (no `react` import) with `TextPart`, `splitInlineCode(text)` using the rule `/`([^`]+)`/g`, and `joinInlineCode(parts)`. It never throws.
+    - _Requirements: 15.6, 15.7, 15.8_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/text/inline-code.test.ts` passes_
+
+  - [x] 16.5 Write property test for the inline-code round trip
+    - **Property R1: Backtick splitting round-trips**
+    - File: `test/text/inline-code.property.test.ts`, header `// Feature: bestiary-viewer, Property R1: Backtick splitting round-trips`, one `fc.assert(fc.property(...))` over arbitrary strings (with a generator biased toward backticks): `joinInlineCode(splitInlineCode(text))` equals `text`. The test name starts with `15.13`.
+    - _Requirements: 15.13_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/text/inline-code.property.test.ts` passes_
+
+  - [x] 16.6 Show inline code in every Criterion_Text (A3, component and call sites)
+    - Write `test/text/InlineCode.test.tsx` and `test/screens/criterion-text.test.tsx` first (names start `15.6` to `15.8`): `<CriterionText>` renders a `<code>` element per Backtick_Run and text elsewhere, never through `dangerouslySetInnerHTML`; a Seal row (`.seal__text`), the reason of a skipped Seal (`.seal__reason`) and the Specimen promise each render a Criterion_Text with backticks as `code` elements and no visible backtick delimiters; a text with `<b>` shows the characters literally.
+    - Create `src/text/InlineCode.tsx` (`CriterionText`). Use it at three call sites in place of the raw string: `src/screens/verdict/SealGrid.tsx` `.seal__text` (`entry.text`), `src/screens/verdict/SealGrid.tsx` `.seal__reason` in the skipped case (`entry.reason`), and `src/screens/Specimen.tsx` `.specimen__promise`. The `.seal__reason` of the unrecognised case shows a status string, not a Criterion_Text, and stays plain. No other screen shows a Criterion_Text. The static check of task 1.6 and 8.4 must still find `dangerouslySetInnerHTML` in exactly one file.
+    - Sealed tests that read `.textContent` of these elements must still pass. If a sealed test fails, STOP and report the file and the test name.
+    - _Requirements: 15.6, 15.7, 15.8_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/text test/screens/criterion-text.test.tsx` passes_
+
+  - [x] 16.7 Plain view: killed state cell with details, and no-break cells (A4, non-breaking part)
+    - Write the new tests first: `test/plain-view/state-cell.test.ts` (names start `15.9`: a killed Mutant with N names gives `killed by N tests`, with one name `killed by 1 test`, with no name just `killed`, other states unchanged) and `test/screens/PlainView.killed-details.test.tsx` (the cell has a `details` element that is closed when the screen opens and holds the N names; a killed Mutant without names has no `details`). Add `15.10` tests to a new file `test/styles/plain-nowrap.test.ts`: the rule `.table-scroll td { white-space: nowrap }` exists.
+    - Create `src/plain-view/state-cell.ts` (pure, `stateCellView`). In `PlainView.tsx` change only the state `<td>` and read the killing test names from `m.verdictEntry?.killingTests`. Do not change `PlainRow`, `stateLabel` or `columns.ts`. Add the nowrap rule to `src/styles/screens.css`.
+    - Sealed tests that must stay green: `test/screens/PlainView.test.tsx`, `test/plain-view/columns.test.ts`. If one fails, STOP and report the file and the test name; never edit it.
+    - _Requirements: 15.9, 15.10_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/plain-view/state-cell.test.ts test/screens/PlainView.killed-details.test.tsx test/styles/plain-nowrap.test.ts` passes_
+
+  - [x] 16.8 Mark the Plain view navigation entry as the current page (A4)
+    - Write `test/app/ScreenFrame.current-page.test.tsx` first (names start `15.11`): on the Plain_View the entry named "Plain view" is a link with `href="#/plain"` and `aria-current="page"`, and no other nav entry has `aria-current`; on every other screen the same entry is a link to `#/plain` without `aria-current`; the style sheet holds the rule `.page__nav a[aria-current="page"]` with a `font-weight` of 600 or more and a `text-decoration-thickness` (jsdom does not lay out, so the test reads the rule with the helpers of `test/styles/css-source.ts`).
+    - `src/app/ScreenFrame.tsx` already renders the link with `aria-current` while `screen === "plain"`, so change no component. Add one rule to `src/styles/layout.css` next to `.page__nav`, using tokens only: `.page__nav a[aria-current="page"]` with `color: var(--bone)`, `font-weight: 700`, `text-decoration-thickness: 3px` and `text-underline-offset: 0.3em`. The cues other than colour are the weight and the thicker, lower underline.
+    - The entry stays a link on every screen, so the sealed tests `test/app/ScreenFrame.test.tsx`, `test/app/ScreenFrame.design.test.tsx` and `test/ui/cross-cutting.test.tsx` pass unchanged. If any sealed test fails, STOP: do not commit, do not edit it, report the file and the test name.
+    - _Requirements: 15.11_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/app/ScreenFrame.current-page.test.tsx` passes, and `npm test -w trick-or-test-viewer` shows no sealed test failing_
+
+  - [x] 16.9 Ship an SVG favicon (A5)
+    - Write the new tests first: `test/static/favicon.test.ts` (names start `15.12`: `src/assets/favicon.svg` exists, is well-formed XML with one root `<svg>`, has no gradient, filter or `url(#` reference, and every colour literal is one of the six token values of `bestiary.md`) and `test/build/favicon-output.test.ts` (a Vite build into a directory under `.trickortest/`: the built `index.html` has exactly one `<link rel="icon" type="image/svg+xml">`, its `href` starts with `/trick-or-test/assets/` and ends with `.svg`, the output holds that file with the same bytes as the source, and the built `index.html` holds no `data:` URI; remove the directory afterwards).
+    - Create `apps/viewer/src/assets/favicon.svg` with the file editing tool, add `<link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />` to `apps/viewer/index.html`, and in `apps/viewer/vite.config.ts` set `build.assetsInlineLimit` to a function that returns `false` for the favicon file and `undefined` for every other file, so the favicon is never inlined as a `data:` URI (12.3 and 12.11 stay unchanged). Do not edit `test/build/build-output.test.ts`: it is committed, so it is sealed.
+    - _Requirements: 15.12_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/static/favicon.test.ts test/build/favicon-output.test.ts` passes_
+  - [x] 16.10 Let the Specimen sections shrink inside the details grid
+    - Write `test/styles/specimen-section-shrink.test.ts` first, with the helpers of `test/styles/css-source.ts`. A test name starts with `15.1`: the style sheet gives `.specimen__section` a `min-width` of 0. See it fail.
+    - Add the rule `.specimen__section { min-width: 0; }` to the Specimen section of `apps/viewer/src/styles/screens.css`. Change no component. The reason: `.specimen__details` is a grid whose items, the `section.specimen__section` elements, have `min-width: auto`, so the column cannot be narrower than the widest `pre` (A1).
+    - _Requirements: 15.1, 15.2_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/styles/specimen-section-shrink.test.ts` passes_
+
+- [x] 17. Browser tests (Requirement 16)
+  - Playwright tasks (17.3, 17.4, 17.5, 17.7, 17.8) all use the fixed port 4173 with `--strictPort` and `reuseExistingServer: false`, so run only one at a time. Tasks 17.3 and 17.7 also edit a source file temporarily (red-green step), so the waves put every Playwright task in its own wave. The red-green steps use the file editing tools only, and never `git checkout`, `git restore`, `git stash` or `git reset`; `git diff` is used only to read.
+  - Conventions for this group. The Browser_Suite lives in `apps/viewer/e2e/`, uses the suffix `.e2e.ts`, runs only through `npm run test:browser -w trick-or-test-viewer` and never as part of `npm run check`. Every test name starts with the criterion id and ends with its check label in parentheses where it has one, for example `16.8 no horizontal overflow (B1)`. No file contains an absolute machine path; when a test needs one it uses a path under `/proj` or `/srv`. One task is one commit with the `(Kiro)` author suffix. Edit files only with the file editing tools. Sealed viewer tests are never edited; if one fails, STOP and report the file and the test name.
+
+  - [x] 17.1 Add Playwright, its configuration, the script, the tech.md row and the decision record
+    - Confirm the version first with `npm view @playwright/test@1.65.1 version time.modified engines`, and confirm it is more than 14 days old on the day it is added. Add `@playwright/test` as a `devDependency` of `apps/viewer/package.json` at the exact version `1.65.1`, and run `npm install` so `package-lock.json` updates. The commit body states the reason: jsdom cannot measure layout, computed animation or network requests, and the Browser_Suite fills that gap in Chromium only.
+    - Write `test/static/no-playwright-in-check.test.ts` first (names start `16.2`): the root `check` script and the root `vitest.config.ts` projects do not mention `playwright` or `e2e`, and `apps/viewer/vitest.config.ts` does not include `e2e/`.
+    - Create `apps/viewer/playwright.config.ts`: Chromium project, `testDir: "./e2e"`, `baseURL` `http://127.0.0.1:4173`, and `webServer` with `command` `npm run preview -w trick-or-test-viewer -- --host 127.0.0.1 --port 4173 --strictPort`, `url` `http://127.0.0.1:4173`, `reuseExistingServer: false` (always, locally and in CI, so a stale server is never reused) and `timeout: 180_000` (the preview script builds the engine and the viewer first). Playwright cannot choose a free port at config time, so the config states the fixed port and these reasons in a comment. `--host 127.0.0.1` keeps the listening address equal to the `url`, and `--strictPort` makes a busy port a hard error.
+    - Create `apps/viewer/tsconfig.e2e.json` (extends `../../tsconfig.base.json`, `strict`, `noEmit`, `lib` with `es2024` and `dom`, `types: ["node"]`, includes `e2e` and `playwright.config.ts`). Do not add it to the root references or to `apps/viewer/tsconfig.json`, so `e2e/` stays out of `npm run typecheck` and `npm run check`.
+    - Add the script `"test:browser": "npm run build && tsc -p tsconfig.e2e.json --noEmit && playwright test"`: the viewer `build` (which builds the engine first), then the type-check of the Browser_Suite (Playwright does not type-check), then the tests. `test/package.test.ts` inspects only `dev`, `build`, `preview` and `test`, so it is unaffected.
+    - Add `apps/viewer/e2e-screenshots/`, `apps/viewer/test-results/` and `apps/viewer/playwright-report/` to `.gitignore`. Add the `npm run test:browser -w trick-or-test-viewer` row to the commands table of `.kiro/steering/tech.md`. Add the decision record `docs/decisions/0006-playwright-for-browser-level-viewer-checks.md` (MADR 4) with the options Playwright, Cypress, Puppeteer with hand-written assertions, and manual checks only.
+    - Check that `test/package.test.ts` (sealed) still passes with the new script.
+    - _Requirements: 16.1, 16.2, 16.3, 16.4_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/static/no-playwright-in-check.test.ts test/package.test.ts` passes, and `npm run lint` passes_
+
+  - [x] 17.2 Add the e2e helpers
+    - Depends on 17.1.
+    - Write the checks first. `test/static/no-absolute-paths-in-e2e.test.ts` (names start `16.6`) scans `e2e/`, `playwright.config.ts` and `tsconfig.e2e.json` for absolute machine paths and allows only paths under `/proj` or `/srv`.
+    - Create `e2e/helpers/routes.ts` (`buildRouteList(verdictJson)` returning the routes of 16.8: `#/`, `#/demo/before`, `#/demo/after`, `#/verdict`, `#/hunt`, `#/plain`, `#/mutant/<id>` of the first surviving and of the first killed mutant in file order from the committed `before/verdict.json`, and the named route `#/mutant/oath-7.4-negative-discount-allowed` from the constant `NAMED_MUTANT_ID`. That is nine routes, and the named route is listed once when its id equals the first surviving id, so the list never holds a duplicate), `e2e/helpers/collectors.ts` (console errors, page errors, failed requests and responses with status 400 or more) and `e2e/helpers/origin-guard.ts` (records every request to an origin other than the preview server's, so the test asserts the list is empty). Add the shared viewport list `375x812` and `1280x800`. Check each helper by importing it in the e2e files of the next tasks, and run `npx tsc -p apps/viewer/tsconfig.e2e.json --noEmit`.
+    - _Requirements: 16.4, 16.6, 16.7, 16.8, 16.12_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/static/no-absolute-paths-in-e2e.test.ts` passes, and `npx tsc -p tsconfig.e2e.json --noEmit` passes in `apps/viewer`_
+
+  - [x] 17.3 Browser check B1: no horizontal overflow
+    - Depends on 16.1 and 16.10 (the overflow rules must already be in `screens.css`) and on 17.2.
+    - Write `e2e/overflow.e2e.ts`: for each route of `buildRouteList` (including `#/mutant/oath-7.4-negative-discount-allowed` by name, once) at 375 by 812 and 1280 by 800, assert `document.documentElement.scrollWidth` is not greater than the viewport width. Also assert the route list has no duplicate and contains the named route. Routes other than `#/` and the two demo routes are opened after `#/demo/before` has loaded. Install the origin guard and assert it records no request. Test names start with `16.8` and end with `(B1)`.
+    - If a route overflows, the cause is a viewer defect: report it with the route and width, and fix it only through the matching task of group 16. Do not weaken the assertion.
+    - Red-green step, before the validation, with the file editing tools only: (1) run the test and see it pass; (2) remove from `apps/viewer/src/styles/screens.css` the rule that task 16.10 added (`.specimen__section { min-width: 0 }`) and nothing else (the rules of 16.1 may stay in place); (3) run the test and see it fail for the route `#/mutant/oath-7.4-negative-discount-allowed` (the route of 15.1) at 375 by 812, with `scrollWidth` greater than 375 (measured by hand as 485, so expect a value near it), and quote that failing line in the task summary (if it does not fail, STOP and report: the assertion is too weak); (4) put the removed rules back with the file editing tools, exactly as in step 1; (5) run `git diff -- apps/viewer/src/styles/screens.css` (read only) and confirm it shows no change against the state of step 1, then run the test again and see it pass. Use no `git checkout`, `git restore`, `git stash` or `git reset`.
+    - _Requirements: 16.4, 16.7, 16.8_
+    - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/overflow.e2e.ts` passes, after the red-green step_
+
+  - [x] 17.4 Browser check B2: reduced motion
+    - Depends on 17.2.
+    - Write `e2e/reduced-motion.e2e.ts`: emulate `prefers-reduced-motion: reduce`, and for every route of 16.8 at both sizes assert `document.getAnimations()` holds no animation with play state `running` and that no element has a computed transition duration above 0 seconds. Names start with `16.9` and end with `(B2)`.
+    - _Requirements: 16.7, 16.9_
+    - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/reduced-motion.e2e.ts` passes_
+
+  - [x] 17.5 Browser check B3: the prime-count fixture and the number allow-list
+    - Depends on 17.2.
+    - Write `e2e/fixtures/prime-fixture.ts`: `buildPrimeFixture()` returns the Mutation_Report and Verdict_File text for 7 guarded, 3 unguarded, 5 skipped and 2 unattacked Criteria, 11 surviving and 13 killed mechanical mutants (it is test data, not a generated report), plus an `expected` object with the counts, line numbers, criterion ids, metadata strings and the list of strings that may contain digits. The fixture sets recognisable metadata values that equal no count: tool versions `1.2.3`, `4.5.6`, `7.8.9`, `5.0.0`, `26.0.0` and the timestamp date `2026-01-02`. Only the date part of the timestamp is shown, never the time.
+    - Write `e2e/prime-fixture.e2e.ts`. It loads both files through the file picker with in-memory buffers, reads `page.innerText("body")` (visible text; not `textContent`) on `#/verdict` and on `#/plain`, and applies this rule. A number is a token matching `\d+(?:[.\-]\d+)*`, so a dotted criterion id such as `7.4`, a version and a date are each one token. Before tokenising, the test removes every fixture string that may contain digits (mutant ids, `file:line`, test names, criterion texts, skip reasons, file paths), longest first. Each remaining token must be in the allow-list, which is built only from the fixture (counts, line numbers, criterion ids, metadata values) and from the formulas of this spec, and never from the text of the page. The formulas are: surviving and killed Spec_Mutants (6.1, and the title of 13.6), the four who-killed group counts and their sum (6.8, 6.15), "N more" strays as `max(0, strays - 60)` (6.11), the count per Species in the legend (6.12), the state counts of the Plain_View (9.8, equal to the Verdict counts), and "killed by N tests" with N the number of killing tests (15.9).
+    - The values with digits that the two screens show, each with its source: the Verdict title and headline counts (formula 6.1); seal criterion ids (fixture); run-bar versions and date (fixture metadata); who-killed group counts (formula 6.8, 6.15); "N more" strays (formula 6.11); legend counts per Species (formula 6.12); Plain state counts (formula 9.8); Plain `file:line` and criterion id column (fixture); "killed by N tests" (formula 15.9). Values the screens do not show get no entry: the time of day, the commit, durations, percentages (bar widths are `style` values), the seed and the test count. The design notes a gap: Requirement 13.9 lists a test count in the run bar, but `runFacts` in `Verdict.tsx` does not show one and the run metadata holds no such field. If a later task makes one of these values visible, add its source to the table in the same commit; the test then fails until it does.
+    - Self-checks before the real assertion: append a text node `424242` to `document.body` with `page.evaluate`, run the same check and assert it reports exactly `424242`, then remove the node (never reload, which would discard the Run); do the same with the plausible small number `8`, which is not a fixture value, and assert it is reported too.
+    - Names start with `16.10` and end with `(B3)`.
+    - _Requirements: 16.7, 16.10_
+    - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/prime-fixture.e2e.ts` passes_
+
+  - [x] 17.6 Fail the check on a colour literal outside the tokens (B4)
+    - Write `test/styles/no-raw-colour.test.ts` first, with the pure function `findColourLiterals(fileName, text)` it tests. It scans every `.css`, `.ts` and `.tsx` file under `apps/viewer/src/` (use `listFiles` of `test/styles/css-source.ts`), with two exceptions only: the file `src/styles/tokens.css`, and the `COLOR_TOKENS` object of `src/bestiary/creature.config.ts`.
+    - Anywhere in a file, report a hexadecimal colour (`/(?<![\w&])#[0-9A-Fa-f]{3,8}\b/`, which skips routes such as `#/plain` and entities such as `&#39;`) and the functions `rgb`, `rgba`, `hsl`, `hsla`, `hwb`, `lab`, `lch`, `oklab`, `oklch` and `color` (`/(?<![\w.$-])(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(/i`). Allow `transparent`, `currentColor` and `inherit`.
+    - Report a named colour of the CSS Color Module Level 4 (write out the complete list of about 148 names, not a partial one) only where a colour value can stand: the value of a CSS declaration in a `.css` file (after the colon, up to `;` or `}`, with comments and quoted strings removed first); a string literal on the right of a style property such as `color`, `background`, `backgroundColor`, `borderColor`, `outlineColor`, `fill`, `stroke`, `caretColor`, `accentColor` and the other `*Color` properties in `.ts` and `.tsx`; and an SVG paint attribute with a literal value (`fill`, `stroke`, `stop-color`, `flood-color`, `lighting-color`), in JSX or in SVG markup inside a string. A word in a sentence, a test name, a comment or an `aria-label` is not reported.
+    - Exempt span: in `creature.config.ts` only, find the declaration with `/export const COLOR_TOKENS\b[^=]*=\s*\{/`, walk forward counting `{` and `}` to the matching brace, and blank the span (keeping newlines so line numbers stay right). Three guards: the declaration must be found exactly once (otherwise fail with the message that the exempt object moved); the span must match `^\{\s*(?:[a-z]+:\s*"#[0-9A-Fa-f]{6}",?\s*){6}\}$`, exactly six name and six-digit hexadecimal entries; and no other file or span is skipped. The committed test "5.12 the colour tokens equal the values in bestiary.md" already ties those six values to the tokens.
+    - Self-checks on sample texts, in the same file: `.x { color: #ff00ff; }`, `.x { color: red; }`, `<path fill="red" />` and `{ color: 'rgb(0 0 0)' }` are each reported; `var(--bone)`, `transparent`, `currentColor`, `inherit`, the sentence "All tests are green" in the text of a component and `<a href="#/plain">Plain view</a>` are not reported; a sample config with two `COLOR_TOKENS` declarations, and one with a seventh entry, fail the guards. Test names start with `16.11` and end with `(B4)`.
+    - If the scan finds a literal in existing sources, move the value into `src/styles/tokens.css` as a token and use `var(...)`. Do not edit a sealed test; if a sealed test then fails, STOP and report it.
+    - `src/assets/favicon.svg` is an `.svg` file, not a `.css`, `.ts` or `.tsx` file, so the scan never reads it; its colours are checked by task 16.9.
+    - _Requirements: 16.11_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/styles/no-raw-colour.test.ts` passes_
+
+  - [x] 17.7 Browser check B5: clean console and network
+    - Depends on 16.9 (the favicon link must already be in `index.html`) and on 17.2.
+    - Write `e2e/console-and-network.e2e.ts`: for every route of 16.8 (including the named route) at both sizes, assert that the page logs no console error, raises no page error, has no request that ends in a failure and receives no response with status 400 or more. Names start with `16.12` and end with `(B5)`.
+    - If another file fails to load, the cause is a viewer defect: report it and fix it in the matching task, do not filter the assertion.
+    - The test also asserts two more things (criterion 16.12). (a) No response to a request whose resource type is not `document` has a `content-type` starting with `text/html`, because the preview server answers a missing file under the base path with the index page and status 200. The recorder for (a) goes in a new helper file, `e2e/helpers/fallback-guard.ts`; `e2e/helpers/collectors.ts` is not edited. (b) The page holds exactly one `link[rel="icon"]`, and a request for its `href` gets status 200 with a `content-type` starting with `image/`. Failure messages name the URL.
+    - Red step A (the icon link), with the file editing tools only: (1) run the test and see it pass; (2) remove the one `<link rel="icon" …>` line from `apps/viewer/index.html` and nothing else; (3) run the test and see it fail on assertion (b), and quote the failing line in the task summary (headless Chromium makes no `/favicon.ico` request, so the status check cannot see this defect); (4) put the line back exactly; `git diff --stat -- apps/viewer/index.html` must be empty.
+    - Red step B (a missing file behind the index fallback), with the file editing tools only: (1) add `<link rel="preload" as="image" href="/trick-or-test/missing-on-purpose.png" />` below the icon link in `apps/viewer/index.html`; (2) run the test and see it fail on assertion (a), naming `missing-on-purpose.png`; quote the failing line and say whether the old status check (responses with status 400 or more) reported the file (expected: it did not, because `vite preview` answers 200 with the index page); (3) remove the line; `git diff --stat -- apps/viewer/index.html` must be empty. If either red step passes, STOP and report. Use no `git checkout`, `git restore`, `git stash` or `git reset`.
+    - _Requirements: 16.7, 16.12_
+    - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/console-and-network.e2e.ts` passes, after red steps A and B_
+
+  - [x] 17.8 Browser check B6: reference screenshots
+    - Depends on 17.2.
+    - Write `e2e/screenshots.e2e.ts`: write one full-page screenshot per route of 16.8 and per width (375 and 1280) into `apps/viewer/e2e-screenshots/`, and assert each file exists and is not empty. Compare no pixels. The folder is git-ignored (task 17.1) and no screenshot is committed. Names start with `16.13` and end with `(B6)`.
+    - _Requirements: 16.7, 16.13_
+    - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/screenshots.e2e.ts` passes, and `git status` shows no screenshot_
+
+  - [x] 17.9 Add the Browser_Suite job to CI
+    - Add one job `browser` to `.github/workflows/ci.yml` as in the design: Node.js 26 only, `npm ci`, `npx playwright install --with-deps chromium`, `npm run test:browser -w trick-or-test-viewer`, and an upload of `apps/viewer/e2e-screenshots/` as an artifact with `if: always()`. Reuse the commit SHAs of `actions/checkout` and `actions/setup-node` already pinned in this file.
+    - `actions/upload-artifact` is not pinned in any workflow. At task time take its newest release that is at least 14 days old (the age rule of criterion 12.4), resolve that tag to its commit SHA (for example with `gh api repos/actions/upload-artifact/releases`, then the tag's commit), check that the SHA exists in the action's repository, and pin it with the version in a comment. Do not write a SHA from memory. If the lookup is not possible, STOP and report it.
+    - Every action in the job is pinned to a commit SHA, `persist-credentials: false` is set on checkout, and the zizmor job of the workflow must still pass on the file.
+    - _Requirements: 16.5_
+    - _Validation: `npm run lint` passes, and every `uses:` line of the new job holds a 40-character SHA_
+
+- [x] 18. Final checkpoint - Requirements 15 and 16
+  - Run `npm run check` and `npm run test:browser -w trick-or-test-viewer` from the repository root and report both results.
+  - Report any sealed-test failure that is still open. The only one that can remain is a failure caused by the size floor of task 16.3; give the file, the test name and the decision the user made or still owes. Do not edit a sealed test to make the run pass.
+  - The two checks that the notes of Requirement 16 leave to the later spec `bestiary-story` (the finding inside the first screen, and the distinct species silhouettes at 12 by 12 cells) have no task here.
+  - Ensure all tests pass, ask the user if questions arise.
+  - _Validation: `npm run check` passes and `npm run test:browser -w trick-or-test-viewer` passes_
+
 ## Notes
 
 - Every task is required, including all example, property and component tests. No task is optional.
+- Tasks 16 to 18 were added for Requirements 15 and 16 and the design amendment (A1 to A5 and Part B). Property R1 is in 16.5 and Property R2 in 16.3. The tests of these tasks are in new files. No task is a known sealed-test conflict; if a sealed test fails (most plausibly from the size floor of 16.3), the task stops and reports it. Property R2 is checked in 16.3. The Playwright tasks of group 17 sit in separate waves because they share port 4173, and 17.3 and 17.7 edit a file temporarily.
 - Each criterion of requirements 1 to 12 is cited by at least one task, and requirements 13 and 14 are covered by tasks 13 and 14. Properties V1 to V12 each have exactly one task: V1 in 4.15, V2 in 4.16, V3 in 4.17, V4 in 4.2, V5 in 4.4, V6 in 5.4, V7 in 4.8, V8 in 3.4, V9 in 3.7, V10 in 5.3, V11 in 4.18, V12 in 13.3.
 - The design lists `use-hash-route.ts` under `router/`. This plan keeps the pure `parseHashRoute` in `router/routes.ts` and puts the React hook in `src/app/use-hash-route.ts`, so no non-`.tsx` file under `router/` imports `react`.
 - The design also notes a root `tsconfig.json` project reference. Task 1.2 adds it only when `tsc -b` accepts the viewer's `noEmit` project. The root `typecheck` script already builds the engine first and then runs the viewer's `typecheck`.
@@ -576,7 +737,16 @@ Conventions for every task:
     { "id": 19, "tasks": ["11.1", "11.2", "11.3"] },
     { "id": 20, "tasks": ["13.1", "13.2", "14.1", "14.2"] },
     { "id": 21, "tasks": ["13.3", "13.4", "13.5", "13.6", "13.7", "14.3"] },
-    { "id": 22, "tasks": ["13.8", "14.4"] }
+    { "id": 22, "tasks": ["13.8", "14.4"] },
+    { "id": 23, "tasks": ["16.1", "16.2", "16.4", "16.8", "16.9", "16.10", "17.1"] },
+    { "id": 24, "tasks": ["16.3", "16.5", "16.6", "16.7", "17.2"] },
+    { "id": 25, "tasks": ["17.6"] },
+    { "id": 26, "tasks": ["17.3"] },
+    { "id": 27, "tasks": ["17.4"] },
+    { "id": 28, "tasks": ["17.5"] },
+    { "id": 29, "tasks": ["17.7"] },
+    { "id": 30, "tasks": ["17.8"] },
+    { "id": 31, "tasks": ["17.9"] }
   ]
 }
 ```

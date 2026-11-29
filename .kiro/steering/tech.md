@@ -37,6 +37,7 @@ Decisions behind this stack are recorded in `docs/decisions/`. Do not change a c
 | `npm run dev -w trick-or-test-viewer` | Builds the engine first, then starts the viewer dev server |
 | `npm run build -w trick-or-test-viewer` | Builds the engine first, then type-checks and builds the viewer |
 | `npm run preview -w trick-or-test-viewer` | Builds the engine first, then serves the built viewer locally |
+| `npm run test:browser -w trick-or-test-viewer` | Builds the viewer, type-checks `e2e/`, then runs the Playwright Browser_Suite in Chromium on port 4173. Never part of `npm run check` |
 
 Workspaces add their own scripts (for example `attack`, `measure`, `dev`) when their spec creates them; add the matching row here in the same commit.
 

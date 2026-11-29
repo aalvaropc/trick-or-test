@@ -144,6 +144,39 @@ jobs:
       - name: Build viewer
         run: npm run build -w trick-or-test-viewer
 
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the Browser_Suite
+        run: npm run test:browser -w trick-or-test-viewer
+
+      - name: Upload Reference_Screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reference-screenshots
+          path: apps/viewer/e2e-screenshots/
+          retention-days: 14
+
   workflows:
     name: Workflow security lint
     runs-on: ubuntu-latest

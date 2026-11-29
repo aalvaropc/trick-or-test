@@ -868,6 +868,234 @@
         "chatSessionId": "sess_9f45643d-d237-47dc-82a8-53dd9d77c05b",
         "timestamp": 1795668875800
       }
+    ],
+    "16.1 Contain wide code blocks inside their own box (A1)": [
+      {
+        "executionId": "211f28ca-d7d9-49df-b51a-1201a6467da3",
+        "chatSessionId": "sess_8f78159d-1e79-4ee8-9df3-072e98907cb6",
+        "timestamp": 1795853483421
+      }
+    ],
+    "16.2 Draw the requirement id as the Oathbreaker glyph (A2, non-breaking part)": [
+      {
+        "executionId": "f57460dd-f769-4155-aea8-a149ffab7601",
+        "chatSessionId": "sess_2de660e1-907a-4aad-be25-0d13b4897a38",
+        "timestamp": 1795853684612
+      }
+    ],
+    "16.3 Omit the glyph below 14 CSS pixels (A2, size floor) and write Property R2": [
+      {
+        "executionId": "1d3a5fee-fb63-4372-a737-141e3479f9e0",
+        "chatSessionId": "sess_d3da324d-64c0-40cc-9a56-871ff7be97ff",
+        "timestamp": 1795853861248
+      }
+    ],
+    "16.4 Split a Criterion_Text into text and inline code (A3, pure function)": [
+      {
+        "executionId": "6ca72c9a-5a5a-494a-8798-e8e1ea745c0e",
+        "chatSessionId": "sess_99910c4b-4e8c-4403-bb90-4928fac103b7",
+        "timestamp": 1795854117101
+      }
+    ],
+    "16.5 Write property test for the inline-code round trip": [
+      {
+        "executionId": "45819fc5-6a7d-48ff-bb98-7f59a402cd1b",
+        "chatSessionId": "sess_670793cf-bfbb-488a-bc60-bf434842a3c4",
+        "timestamp": 1795854284297
+      }
+    ],
+    "16.6 Show inline code in every Criterion_Text (A3, component and call sites)": [
+      {
+        "executionId": "076f5941-8765-404f-8c3f-73a3e86f16dd",
+        "chatSessionId": "sess_bf3261f5-8ad9-4c5b-908c-939a81dbd6a8",
+        "timestamp": 1795854484788
+      }
+    ],
+    "16.7 Plain view: killed state cell with details, and no-break cells (A4, non-breaking part)": [
+      {
+        "executionId": "199d36c5-d89d-4289-808c-9798e86cdc69",
+        "chatSessionId": "sess_8db962c7-032f-48b4-b212-6a0c80ae7377",
+        "timestamp": 1795854683097
+      }
+    ],
+    "16.8 Mark the Plain view navigation entry as the current page (A4)": [
+      {
+        "executionId": "3eca9461-9afc-4df0-bfe6-7a99fcf9312d",
+        "chatSessionId": "sess_1a1003cc-2a14-4fdb-9ccd-bc6f5b4b39f0",
+        "timestamp": 1795854915918
+      }
+    ],
+    "16.9 Ship an SVG favicon (A5)": [
+      {
+        "executionId": "562c492f-42a5-44b7-8545-a6b0fbfd4290",
+        "chatSessionId": "sess_c9466aa2-7208-4ba0-b305-8204537142ce",
+        "timestamp": 1795855111704
+      }
+    ],
+    "17.1 Add Playwright, its configuration, the script, the tech.md row and the decision record": [
+      {
+        "executionId": "aafdcd61-978f-454f-89f7-698e5ef63a66",
+        "chatSessionId": "sess_2a5246a6-ae87-40be-99ce-cb3ea5bda011",
+        "timestamp": 1795855585198
+      }
+    ],
+    "17.2 Add the e2e helpers": [
+      {
+        "executionId": "ba71e248-50cc-4dc4-8dba-eedc1d4fab74",
+        "chatSessionId": "sess_5bc72252-0c4f-439f-8f2b-7129a9718603",
+        "timestamp": 1795855831122
+      },
+      {
+        "executionId": "6d0a1239-0425-4da8-bb8a-ddf84b8601e5",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981357969
+      },
+      {
+        "executionId": "6d0a1239-0425-4da8-bb8a-ddf84b8601e5",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981411377
+      }
+    ],
+    "17.3 Browser check B1: no horizontal overflow": [
+      {
+        "executionId": "12429b7e-b8a2-4671-9eb1-b6f3c8f35284",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981500643
+      },
+      {
+        "executionId": "dcafd566-9603-497b-8846-a85226eff446",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981840382
+      },
+      {
+        "executionId": "7a9226e7-f1ad-4193-9b94-02d41d68ae78",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795982278912
+      }
+    ],
+    "17.4 Browser check B2: reduced motion": [
+      {
+        "executionId": "9ddbfb96-9153-4e26-ab70-cf17cf70988b",
+        "chatSessionId": "sess_f9b06ad8-3ff2-4c64-a02b-b5ad91994fbd",
+        "timestamp": 1795982412291
+      }
+    ],
+    "17.5 Browser check B3: the prime-count fixture and the number allow-list": [
+      {
+        "executionId": "5fbfac76-614c-4061-9d43-9187d6301827",
+        "chatSessionId": "sess_97c801ac-ae85-4451-accb-e2c3da386634",
+        "timestamp": 1795982639511
+      }
+    ],
+    "17.6 Fail the check on a colour literal outside the tokens (B4)": [
+      {
+        "executionId": "52d6dd99-bfc4-4ae7-9bac-ddfafa1a24df",
+        "chatSessionId": "sess_4ad59d73-614f-4cc9-85a0-1b2e0de795d0",
+        "timestamp": 1795983044109
+      }
+    ],
+    "17.7 Browser check B5: clean console and network": [
+      {
+        "executionId": "d3727ba3-9c2b-47d8-8d94-ff8925ae88a7",
+        "chatSessionId": "sess_8ddb805b-6333-4a93-8c75-eb7b6cbe7356",
+        "timestamp": 1795983269302
+      }
+    ],
+    "17.8 Browser check B6: reference screenshots": [
+      {
+        "executionId": "cfb443d3-244e-4a3e-b033-8b7034eabfdd",
+        "chatSessionId": "sess_30b9d233-51d8-4af2-8df4-81aedd59ca67",
+        "timestamp": 1795984107280
+      }
+    ],
+    "17.9 Add the Browser_Suite job to CI": [
+      {
+        "executionId": "1d2a93eb-c11f-46aa-a264-70b79cd9f12d",
+        "chatSessionId": "sess_83f4137c-6e15-4587-a549-0cb97f1a569e",
+        "timestamp": 1795984326503
+      }
+    ],
+    "18. Final checkpoint - Requirements 15 and 16": [
+      {
+        "executionId": "8fc7f086-9bfc-4ad9-8677-3a59dbad64fe",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984551616
+      },
+      {
+        "executionId": "8fc7f086-9bfc-4ad9-8677-3a59dbad64fe",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984620565
+      }
+    ],
+    "4. Bestiary: species, state, run model, counts, coverage, creature generator": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984693378
+      }
+    ],
+    "5. Plain view logic": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984694133
+      }
+    ],
+    "6. Router logic": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984695444
+      }
+    ],
+    "8. Components and shared UI": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984696509
+      }
+    ],
+    "9. Screens": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984697270
+      }
+    ],
+    "11. Build for GitHub Pages": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984697924
+      }
+    ],
+    "13. Visual design of the screens": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984698699
+      }
+    ],
+    "14. Demo runs": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984699372
+      }
+    ],
+    "16. Defects found on the public site (Requirement 15)": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984699970
+      }
+    ],
+    "17. Browser tests (Requirement 16)": [
+      {
+        "executionId": "4114892c-a4d4-440d-a9bc-dec1f4136f2c",
+        "chatSessionId": "sess_1d3ca2cb-3d0d-4157-9c7d-1cb2d3b816d8",
+        "timestamp": 1795984700679
+      }
     ]
   }
 }
