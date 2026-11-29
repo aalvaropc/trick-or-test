@@ -972,6 +972,13 @@
         "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
         "timestamp": 1795982278912
       }
+    ],
+    "17.4 Browser check B2: reduced motion": [
+      {
+        "executionId": "9ddbfb96-9153-4e26-ab70-cf17cf70988b",
+        "chatSessionId": "sess_f9b06ad8-3ff2-4c64-a02b-b5ad91994fbd",
+        "timestamp": 1795982412291
+      }
     ]
   }
 }
