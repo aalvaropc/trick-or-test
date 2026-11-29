@@ -1000,6 +1000,13 @@
         "chatSessionId": "sess_8ddb805b-6333-4a93-8c75-eb7b6cbe7356",
         "timestamp": 1795983269302
       }
+    ],
+    "17.8 Browser check B6: reference screenshots": [
+      {
+        "executionId": "cfb443d3-244e-4a3e-b033-8b7034eabfdd",
+        "chatSessionId": "sess_30b9d233-51d8-4af2-8df4-81aedd59ca67",
+        "timestamp": 1795984107280
+      }
     ]
   }
 }

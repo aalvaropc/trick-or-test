@@ -678,7 +678,7 @@ Conventions for every task:
     - _Requirements: 16.7, 16.12_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/console-and-network.e2e.ts` passes, after red steps A and B_
 
-  - [ ] 17.8 Browser check B6: reference screenshots
+  - [x] 17.8 Browser check B6: reference screenshots
     - Depends on 17.2.
     - Write `e2e/screenshots.e2e.ts`: write one full-page screenshot per route of 16.8 and per width (375 and 1280) into `apps/viewer/e2e-screenshots/`, and assert each file exists and is not empty. Compare no pixels. The folder is git-ignored (task 17.1) and no screenshot is committed. Names start with `16.13` and end with `(B6)`.
     - _Requirements: 16.7, 16.13_
