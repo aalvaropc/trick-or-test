@@ -633,7 +633,7 @@ Conventions for every task:
     - _Requirements: 16.4, 16.6, 16.7, 16.8, 16.12_
     - _Validation: `npm test -w trick-or-test-viewer -- test/static/no-absolute-paths-in-e2e.test.ts` passes, and `npx tsc -p tsconfig.e2e.json --noEmit` passes in `apps/viewer`_
 
-  - [ ] 17.3 Browser check B1: no horizontal overflow
+  - [x] 17.3 Browser check B1: no horizontal overflow
     - Depends on 16.1 and 16.10 (the overflow rules must already be in `screens.css`) and on 17.2.
     - Write `e2e/overflow.e2e.ts`: for each route of `buildRouteList` (including `#/mutant/oath-7.4-negative-discount-allowed` by name, once) at 375 by 812 and 1280 by 800, assert `document.documentElement.scrollWidth` is not greater than the viewport width. Also assert the route list has no duplicate and contains the named route. Routes other than `#/` and the two demo routes are opened after `#/demo/before` has loaded. Install the origin guard and assert it records no request. Test names start with `16.8` and end with `(B1)`.
     - If a route overflows, the cause is a viewer defect: report it with the route and width, and fix it only through the matching task of group 16. Do not weaken the assertion.
