@@ -641,7 +641,7 @@ Conventions for every task:
     - _Requirements: 16.4, 16.7, 16.8_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/overflow.e2e.ts` passes, after the red-green step_
 
-  - [ ] 17.4 Browser check B2: reduced motion
+  - [x] 17.4 Browser check B2: reduced motion
     - Depends on 17.2.
     - Write `e2e/reduced-motion.e2e.ts`: emulate `prefers-reduced-motion: reduce`, and for every route of 16.8 at both sizes assert `document.getAnimations()` holds no animation with play state `running` and that no element has a computed transition duration above 0 seconds. Names start with `16.9` and end with `(B2)`.
     - _Requirements: 16.7, 16.9_
