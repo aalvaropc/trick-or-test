@@ -143,7 +143,7 @@ Conventions for every task:
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 12.11_
     - _Validation: `npm test -w trick-or-test-viewer -- test/loader/fetch-demo-run.test.ts` passes_
 
-- [ ] 4. Bestiary: species, state, run model, counts, coverage, creature generator
+- [x] 4. Bestiary: species, state, run model, counts, coverage, creature generator
   - [x] 4.1 Implement `bestiary/species.ts`
     - Implement `speciesOf(mutatorName, isSpecMutant)` with one mapping table that has the same mutator-name entries as the table in `.kiro/steering/bestiary.md`. A Spec_Mutant is always Oathbreaker. An unknown name is Unclassified and never throws.
     - Example tests in `test/bestiary/species.test.ts`: the table parsed from `bestiary.md` matches the code table row for row (4.1), Spec_Mutant gives Oathbreaker (4.2), unknown name gives Unclassified (4.3).
@@ -253,7 +253,7 @@ Conventions for every task:
     - _Requirements: 5.14, 10.9, 12.9_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/escape.property.test.ts` passes_
 
-- [ ] 5. Plain view logic
+- [x] 5. Plain view logic
   - [x] 5.1 Implement `plain-view/columns.ts` and the row builder
     - Create `src/plain-view/columns.ts` with the column definitions (id, label, accessor, comparator) for mutant id, species, state label, status, Criterion id, file and line, and Kill_Class. Add `buildRows(runModel)` returning one `PlainRow` per Mutant, with the state label `"not counted"` for any not-counted or unrecognised-status Mutant (the row stays in the table).
     - Example tests in `test/plain-view/columns.test.ts`: one row per Mutant (9.2), columns present (9.2), `not counted` label for unrecognised status and for Ignored without Ghost (4.8, 9.6), state counts per state equal the headline counts on the fixture (4.11).
@@ -278,7 +278,7 @@ Conventions for every task:
     - _Requirements: 4.11, 6.1, 6.15, 6.16, 9.2, 9.8_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/counts.property.test.ts` passes_
 
-- [ ] 6. Router logic
+- [x] 6. Router logic
   - [x] 6.1 Implement `router/routes.ts`
     - Implement the `Route` union and the pure `parseHashRoute(hash)`: `#/demo/before` and `#/demo/after`, `#/mutant/<id>` (decode the id safely), `#/hunt`, `#/plain`, `#/verdict`, and landing for `""`, `#/` and anything unknown. No `react` import. The `useSyncExternalStore` hook goes in `src/app/` in task 8.7, so `router/` stays free of React.
     - Example tests in `test/router/routes.test.ts`: each known route, unknown route gives landing (11.7), demo routes are known (2.7), mutant id with special characters (11.4), hash-only routing (11.3).
@@ -289,7 +289,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes_
 
-- [ ] 8. Components and shared UI
+- [x] 8. Components and shared UI
   - [x] 8.1 Add the design tokens and base styles
     - Create `src/styles/tokens.css` defining `--ink`, `--bone`, `--amber`, `--verdigris`, `--mist` and `--ember` on `:root` with the exact values from `bestiary.md`. Create `src/styles/base.css` with the font stacks (`"IM Fell English", Georgia, serif` for titles, species names and the headline; `"JetBrains Mono", ui-monospace, monospace` with `font-variant-numeric: tabular-nums` for data and code), a base font size of at least 14px, a focus ring of at least 2px with 3:1 contrast, and no gradient, glow or box shadow. Import both from `main.tsx`.
     - Example tests in `test/styles/tokens.test.ts` parse the CSS and `bestiary.md`: token values match (10.1), no `gradient(`, `box-shadow` or `text-shadow` in any CSS (10.9), font stacks (10.2, 10.12), no `font-size` below 14px (10.4), focus outline width at least 2px (10.6).
@@ -344,7 +344,7 @@ Conventions for every task:
     - _Requirements: 1.7, 1.8, 1.10, 1.11, 1.13, 1.14, 2.3, 2.4, 12.14_
     - _Validation: `npm test -w trick-or-test-viewer -- test/app/LoadErrorView.test.tsx` passes_
 
-- [ ] 9. Screens
+- [x] 9. Screens
   - [x] 9.1 Implement the drop zone
     - Create `src/screens/landing/DropZone.tsx`: a drop target and a file picker control that is reachable by Tab and opens the picker on Enter or Space. It reads files through `readFiles`, runs `recognise`, `parseFile`, `joinRun` and `buildRunModel`, and shows errors with `LoadErrorView`. On success it sets the Run in the context and opens `#/verdict`. On any error it keeps the previous Run unchanged. A thrown error shows an error and keeps the app running.
     - Example tests in `test/screens/landing/DropZone.test.tsx` with the fixtures: drop of a valid report opens the Verdict route (1.2), report plus verdict plus history together (1.3), plain report (1.5), invalid file after a valid one keeps the earlier Run (1.7, 1.8, 1.9), ignored-entry note (1.10), keyboard opens the picker (3.5), no network call (1.1).
@@ -438,7 +438,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes_
 
-- [ ] 11. Build for GitHub Pages
+- [x] 11. Build for GitHub Pages
   - [x] 11.1 Add the production build test
     - Add `test/build/build-output.test.ts` that runs Vite's JS `build()` into a temporary directory under `/tmp` and asserts: `index.html` references assets under `/trick-or-test/` (12.3), the `.woff2` files of both fonts are emitted and no URL points to a font CDN or another origin (10.3, 12.11), the OFL text of both fonts is in the bundle (10.3), and `public/fonts/` does not exist (12.16). The build must succeed when `public/demo/` does not exist.
     - _Requirements: 10.3, 12.3, 12.11, 12.16_
@@ -458,7 +458,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes_
 
-- [ ] 13. Visual design of the screens
+- [x] 13. Visual design of the screens
   - Conventions for this task and the next. Committed tests are sealed, so every test below goes in a new file, next to the old one. The changes of titles (13.1) and fetch names (14.1) alter behaviour that some sealed tests assert (for example a heading named "Landing", or a stub keyed by `report.json`). Run `npm test -w trick-or-test-viewer` before and after each subtask. When a sealed test fails only because the spec changed the behaviour it checks, do not edit it: follow `.kiro/steering/no-fake-tests.md` (call `flag_test_conflict` if available, and tell the user), finish the subtask with the new tests, and list the sealed tests in the report.
   - Take every value from Requirement 13 and only write it into `src/styles/`. Use no dependency, gradient, glow, filter or image. Class names in source are string literals.
 
@@ -510,7 +510,7 @@ Conventions for every task:
     - _Requirements: 13.4, 13.18, 13.21, 13.22, 13.23, 13.24, 13.25, 10.4, 10.9_
     - _Validation: `npm test -w trick-or-test-viewer -- test/styles test/ui/creature-sizes.test.tsx` passes_
 
-- [ ] 14. Demo runs
+- [x] 14. Demo runs
   - [x] 14.1 Read the engine's file names in the viewer
     - Change the file table of `src/loader/fetch-demo-run.ts` to `mutation-report.json`, `verdict.json`, `history.jsonl`. The error messages name the file that failed, as before.
     - Example tests in new file `test/loader/fetch-demo-run.names.test.ts`: the three requested URLs end in the engine's names under `demo/before/` and `demo/after/`, with the base path (14.1); no request is made for `report.json` (14.1); a missing or invalid `mutation-report.json` error names that file and keeps Landing (14.1, 2.3, 2.4). Follow the sealed-test convention at the top of task 13 for the old tests that stub `report.json`.
@@ -538,7 +538,7 @@ Conventions for every task:
   - Open the built viewer (`npm run preview -w trick-or-test-viewer`) with the committed demo runs and the real `reports/` files. At 1280 px and at 375 px, on `#/`, `#/demo/before`, `#/demo/after`, a specimen route, `#/hunt` and `#/plain`, check that `document.documentElement.scrollWidth` equals `clientWidth` (the Plain view table scrolls inside its own container), that the Verdict page is a few thousand pixels tall at most, and that no creature is wider than its container. Report the measured values to the user. This check is manual evidence, not a test.
   - _Validation: `npm run check` passes_
 
-- [ ] 16. Defects found on the public site (Requirement 15)
+- [x] 16. Defects found on the public site (Requirement 15)
   - Conventions for this group. Committed tests are sealed, so every test below goes in a NEW file. Write each new test first and see it fail, then make the smallest change. One task is one commit, made with `git commit --author="$(git config user.name) (Kiro) <$(git config user.email)>"`. Edit files only with the file editing tools.
   - Sealed tests named by the design amendment (A2, A4): `test/bestiary/creature.glyph.test.ts`, `test/bestiary/glyph.test.ts`, `test/bestiary/creature.glyph.property.test.ts`, `test/bestiary/escape.property.test.ts`, `test/bestiary/with-size.property.test.ts`, `test/app/ScreenFrame.test.tsx`, `test/app/ScreenFrame.design.test.tsx`, `test/screens/PlainView.test.tsx`, `test/ui/cross-cutting.test.tsx`, `test/plain-view/columns.test.ts`. Never edit them. After each task in this group run `npm test -w trick-or-test-viewer`. If a sealed test fails, STOP: do not commit the breaking change, report the file and the test name to the user, and wait for the decision (`.kiro/steering/no-fake-tests.md`).
   - No task in this group is expected to break a sealed test. The one task that could is 16.3 (the size floor of 15.5), if a sealed test renders a creature at a place below 200 px and looks for a glyph. If any sealed test fails, STOP as described above.
@@ -611,7 +611,7 @@ Conventions for every task:
     - _Requirements: 15.1, 15.2_
     - _Validation: `npm test -w trick-or-test-viewer -- test/styles/specimen-section-shrink.test.ts` passes_
 
-- [ ] 17. Browser tests (Requirement 16)
+- [x] 17. Browser tests (Requirement 16)
   - Playwright tasks (17.3, 17.4, 17.5, 17.7, 17.8) all use the fixed port 4173 with `--strictPort` and `reuseExistingServer: false`, so run only one at a time. Tasks 17.3 and 17.7 also edit a source file temporarily (red-green step), so the waves put every Playwright task in its own wave. The red-green steps use the file editing tools only, and never `git checkout`, `git restore`, `git stash` or `git reset`; `git diff` is used only to read.
   - Conventions for this group. The Browser_Suite lives in `apps/viewer/e2e/`, uses the suffix `.e2e.ts`, runs only through `npm run test:browser -w trick-or-test-viewer` and never as part of `npm run check`. Every test name starts with the criterion id and ends with its check label in parentheses where it has one, for example `16.8 no horizontal overflow (B1)`. No file contains an absolute machine path; when a test needs one it uses a path under `/proj` or `/srv`. One task is one commit with the `(Kiro)` author suffix. Edit files only with the file editing tools. Sealed viewer tests are never edited; if one fails, STOP and report the file and the test name.
 
@@ -691,7 +691,7 @@ Conventions for every task:
     - _Requirements: 16.5_
     - _Validation: `npm run lint` passes, and every `uses:` line of the new job holds a 40-character SHA_
 
-- [ ] 18. Final checkpoint - Requirements 15 and 16
+- [x] 18. Final checkpoint - Requirements 15 and 16
   - Run `npm run check` and `npm run test:browser -w trick-or-test-viewer` from the repository root and report both results.
   - Report any sealed-test failure that is still open. The only one that can remain is a failure caused by the size floor of task 16.3; give the file, the test name and the decision the user made or still owes. Do not edit a sealed test to make the run pass.
   - The two checks that the notes of Requirement 16 leave to the later spec `bestiary-story` (the finding inside the first screen, and the distinct species silhouettes at 12 by 12 cells) have no task here.
