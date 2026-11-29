@@ -986,6 +986,20 @@
         "chatSessionId": "sess_97c801ac-ae85-4451-accb-e2c3da386634",
         "timestamp": 1795982639511
       }
+    ],
+    "17.6 Fail the check on a colour literal outside the tokens (B4)": [
+      {
+        "executionId": "52d6dd99-bfc4-4ae7-9bac-ddfafa1a24df",
+        "chatSessionId": "sess_4ad59d73-614f-4cc9-85a0-1b2e0de795d0",
+        "timestamp": 1795983044109
+      }
+    ],
+    "17.7 Browser check B5: clean console and network": [
+      {
+        "executionId": "d3727ba3-9c2b-47d8-8d94-ff8925ae88a7",
+        "chatSessionId": "sess_8ddb805b-6333-4a93-8c75-eb7b6cbe7356",
+        "timestamp": 1795983269302
+      }
     ]
   }
 }

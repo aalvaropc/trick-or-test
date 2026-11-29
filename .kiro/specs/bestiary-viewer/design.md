@@ -1012,7 +1012,7 @@ ends with `.svg`, that the output holds that file with the same bytes as the sou
 built `index.html` holds no `data:` URI — satisfying 15.12's "no request that
 fails" by construction once both checks pass (the browser-level confirmation that the favicon
 request actually returns 200 is covered by B5, 16.12, which collects responses ≥ 400 on every
-route).
+route and fetches the icon link's `href` directly).
 
 ## Part B — Browser tests (Requirement 16)
 
@@ -1177,6 +1177,24 @@ url: string; status: number }[] }`, wired to `page.on("console", ...)` (filterin
 `buildRouteList`'s routes at both widths (375, 1280), navigates, waits for network idle, and
 asserts all four arrays are empty per route — 16.12 (B5). It iterates every route that
 `buildRouteList` returns (eight or nine, see the route list helper).
+
+Two further assertions close gaps that the status check cannot see. `collectors.ts` is not edited;
+the recorder for (a) lives in a new file.
+
+- **(a) No `text/html` for a non-document request.** **New file:**
+  `apps/viewer/e2e/helpers/fallback-guard.ts` records every response whose
+  `response.request().resourceType() !== "document"` and whose `content-type` header starts with
+  `text/html`, with its status and URL. The test asserts the list is empty, and the failure message
+  names each URL. Reason: `vite preview` answers a missing file under the base path with the index
+  page and status 200 (measured: `404 text/plain /favicon.ico`, `200 text/html
+  /trick-or-test/nope.png`, `200 text/html /trick-or-test/assets/nope.svg`), so a wrong path to an
+  image, font, script or style sheet passes the status check. GitHub Pages returns 404 for the same
+  request.
+- **(b) The icon link.** The test counts `link[rel="icon"]` and expects exactly 1, then fetches the
+  resolved `href` (for example with `page.request.get`) and expects status 200 and a `content-type`
+  that starts with `image/`. Reason: headless Chromium under Playwright makes no request for
+  `/favicon.ico` (measured in two runs), so removing the icon link leaves no failing response for
+  the collectors to see.
 
 ### Reduced-motion emulation and `getAnimations` (16.9, B2)
 
@@ -1497,19 +1515,30 @@ failing line of the test output, so a reader sees that the check failed for the 
 
 **B5, task 17.7 (`e2e/console-and-network.e2e.ts`), favicon.**
 
+Two measurements shape this check. Headless Chromium under Playwright makes no request for
+`/favicon.ico`, so removing the icon link produces no failing response. And `vite preview` answers a
+missing file under the base path with the index page: `404 text/plain /favicon.ico`, `200 text/html
+/trick-or-test/nope.png`, `200 text/html /trick-or-test/assets/nope.svg`. The check therefore has two
+red steps, one for assertion (b) and one for assertion (a).
+
+*Red step A (the icon link).*
+
 1. With the favicon of task 16.9 in place, run `npm run test:browser -w trick-or-test-viewer --
    e2e/console-and-network.e2e.ts` and see it pass.
-2. Remove the one `<link rel="icon" …>` line, whatever its `href` is, from `apps/viewer/index.html` and nothing else.
-3. Run the same command. Without a declared icon, Chromium asks for `/favicon.ico` at the root of the
-   preview origin. That path lies outside the `/trick-or-test/` base, so the preview server
-   answers 404, and the test must fail on the response check with a line such as
-   `404 http://127.0.0.1:4173/favicon.ico`. Quote that line in the task summary. The Playwright
-   `chromium` project runs the new headless mode, which requests the favicon. If no request for
-   `favicon.ico` appears, the check cannot see this defect: stop and report, and do not filter the
-   request out.
-4. Restore the `<link rel="icon">` line with the file editing tools, confirm with `git diff --
-   apps/viewer/index.html` that the diff against the state of step 1 is empty, and run the test
-   again to see it pass.
+2. Remove the one `<link rel="icon" …>` line from `apps/viewer/index.html` and nothing else.
+3. Run the same command. The test must fail on assertion (b), the count or the fetch of the icon
+   link. Quote the failing line in the task summary.
+4. Put the line back with the file editing tools. `git diff --stat -- apps/viewer/index.html` must
+   be empty.
+
+*Red step B (a missing file behind the index fallback).*
+
+1. Add the line `<link rel="preload" as="image" href="/trick-or-test/missing-on-purpose.png" />`
+   below the icon link in `apps/viewer/index.html`.
+2. Run the same command. The test must fail on assertion (a) and name `missing-on-purpose.png`.
+   Quote the failing line, and say whether the status check (responses with status 400 or more)
+   reported the file; it is expected not to, because the preview server answers 200.
+3. Remove the line. `git diff --stat -- apps/viewer/index.html` must be empty.
 
 The red-green steps belong to tasks 17.3 and 17.7, not to separate tasks, so each task is still one
 commit. Neither step leaves an edit behind: the commit holds the new e2e files and nothing in
