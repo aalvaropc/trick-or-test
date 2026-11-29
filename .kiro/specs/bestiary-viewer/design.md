@@ -538,30 +538,33 @@ scoped edits to non-sealed files (`ScreenFrame.tsx`, `PlainView.tsx`, `index.htm
 **Root cause.** `Specimen.tsx`'s change block renders the original and mutated source line inside
 `.specimen__change > .specimen__line > pre` (`src/screens/Specimen.tsx`, the
 `<pre data-line="original">`/`<pre data-line="mutated">` elements). `src/styles/screens.css`
-gives `.specimen__change` `overflow-x: auto` but gives `.specimen__line` `display: flex` with no
-`min-width: 0`, and `.specimen__line pre` is `white-space: pre; overflow-wrap: normal` (correct,
-so the code does not wrap mid-token) with no `overflow` or `min-width` rule of its own. A flex
-item's default `min-width` is `auto`, which for a `pre` resolves to its unwrapped content width.
-`oath-7.4-negative-discount-allowed`'s replacement line
-(`return Math.min(raw, subtotal);` inside
-`"A fixed coupon with a negative amount produces a negative discountCents..."`, from
-`apps/viewer/public/demo/before/mutation-report.json`) is short, but the **original** line it is
-read against (`examples/pricing/src/price.ts`, the clamp/coupon line this mutant replaces) is long
-enough that the unwrapped `pre` forces `.specimen__line` wider than its flex parent
-`.specimen__change`, which forces `.specimen__details` (`flex: 999 1 560px`) and in turn
-`.page__main`/`.page` wider than the viewport, because none of `.specimen__line`,
-`.specimen__details` or `.specimen__change` itself declares `min-width: 0`. `.app > *, .grid > *,
-.flex > *` in `layout.css` sets `min-width: 0` for `.app`/`.grid`/`.flex` children only;
-`.specimen__details` and `.specimen__line` are flex *items* of `.specimen` and `.specimen__change`
-(a `display: flex` sibling pair, not `.flex`), so that existing rule never reaches them. This is
-the same class of bug Requirement 13's "flex child... gets `min-width: 0`" note already names for
-`.app > *`, just not extended to the Specimen change block. Measured overflow on a 375 px viewport
-is the unwrapped line's rendered width minus 375, reported as "485 px" in the Requirement 15
-introduction; the exact number depends on the font metrics used to measure it and is not
-recomputed here.
+gives `.specimen__change` `overflow-x: auto`, and `.specimen__line pre` is `white-space: pre;
+overflow-wrap: normal` (correct, so the code does not wrap mid-token).
 
-**Fix (CSS only, no component change).** Four rules added to `src/styles/screens.css`, in the
-existing Specimen section (after `.specimen__line pre`, 13.15/13.16's block):
+Measured in a real browser (build of commit `4a114d4`, route
+`#/mutant/oath-7.4-negative-discount-allowed` opened from `#/demo/before`, viewport 375 px):
+
+- The document scroll width is 485 px.
+- `.specimen__details` is a grid. Its box is 328 px wide, but its one column is 469 px wide.
+- The grid items are the `section.specimen__section` elements. Their computed `min-width` is
+  `auto`, so the column cannot be narrower than the widest unbroken content, which is the `pre` of
+  the code change (414 px).
+- `.specimen__change` has `overflow-x: auto`, but its box is 467 px wide, so it never scrolls.
+- With `.specimen__section { min-width: 0; }` added in the browser, the document scroll width is
+  360 px, nothing is wider than the viewport, and `.specimen__change` scrolls inside its own box
+  (326 px wide, 451 px of content).
+
+The item that could not shrink is therefore a grid item, not a flex item. An earlier version of
+this section named the flex ancestors `.specimen__line`, `.specimen__details` and
+`.specimen__change`, which was the wrong element. The rules of task 16.1 stay in the style sheet
+and are not enough alone. `.app > *, .grid > *, .flex > *` in `layout.css` sets `min-width: 0` for
+`.app`/`.grid`/`.flex` children only, so it never reaches `section.specimen__section`. This is the
+same class of bug Requirement 13's "flex child... gets `min-width: 0`" note already names for
+`.app > *`, here on a grid item of the Specimen details.
+
+**Fix (CSS only, no component change).** Task 16.1 added the rules below to `src/styles/screens.css`,
+in the existing Specimen section (after `.specimen__line pre`, 13.15/13.16's block). Task 16.10 adds
+`.specimen__section { min-width: 0; }`, the rule that makes the column shrink:
 
 ```css
 .specimen__details,
@@ -577,7 +580,8 @@ existing Specimen section (after `.specimen__line pre`, 13.15/13.16's block):
 }
 ```
 
-`min-width: 0` on all three ancestors lets each flex container shrink below its content's natural
+`min-width: 0` on `.specimen__section` lets the grid column shrink below the width of the `pre`,
+and on the three ancestors lets each container shrink below its content's natural
 width; `.specimen__change`'s existing `overflow-x: auto` then takes over and scrolls the `pre`
 sideways inside its own box instead of widening the page. This matches Requirement 15.2 ("each
 Code_Block ... SHALL NOT let the width of a Code_Block widen the document") directly: `Code_Block`
@@ -587,8 +591,8 @@ Specimen witness cards (`.specimen__card code`) hold `Inline_Code`-sized tokens,
 they are addressed under A3/15.6 instead. No other screen renders a `pre` block as of this
 amendment.
 
-**Generalising past this one route.** The same three-rule pattern (`min-width: 0` on every flex
-ancestor of a scrolling box, `overflow-x: auto` on the scrolling box, `max-width: 100%` on its
+**Generalising past this one route.** The same pattern (`min-width: 0` on every flex or grid
+item that contains a scrolling box, `overflow-x: auto` on the scrolling box, `max-width: 100%` on its
 content) is the fix for 15.1's general claim ("every route ... no greater than the viewport
 width"), not just the one cited route. A grep-based static check (new file,
 `test/styles/overflow-containment.test.ts`) walks the parsed rules from
@@ -1471,19 +1475,19 @@ for that criterion in this amendment beyond recording the verification.
 
 A browser check that has never failed proves little. Two checks get a manual red-green step, run
 once by the task that writes them, after the fix tasks have landed. The fix tasks come first: task
-16.1 (the overflow rules of A1) and task 16.9 (the favicon of A5). Each red-green step edits files
+16.1 and 16.10 (the overflow rules of A1) and task 16.9 (the favicon of A5). Each red-green step edits files
 with the file editing tools only, never with a shell command. The summary of the task quotes the
 failing line of the test output, so a reader sees that the check failed for the right reason.
 
 **B1, task 17.3 (`e2e/overflow.e2e.ts`).**
 
-1. With the fix of task 16.1 in place, run `npm run test:browser -w trick-or-test-viewer --
+1. With the fixes of tasks 16.1 and 16.10 in place, run `npm run test:browser -w trick-or-test-viewer --
    e2e/overflow.e2e.ts` and see it pass.
-2. Open `apps/viewer/src/styles/screens.css` and remove the rules added by task 16.1 (the
-   `min-width: 0` group and the `.specimen__line pre` rule with `max-width: 100%`). Do not change any
-   other line.
+2. Open `apps/viewer/src/styles/screens.css` and remove the rule added by task 16.10
+   (`.specimen__section { min-width: 0 }`) and nothing else. The rules of task 16.1 may stay in place.
 3. Run the same command. The test for the route `#/mutant/oath-7.4-negative-discount-allowed` at
-   375 by 812 must fail on the width assertion, with `scrollWidth` greater than 375. Quote that
+   375 by 812 must fail on the width assertion, with `scrollWidth` greater than 375 (measured by
+   hand as 485, so expect a value near it). Quote that
    line (the test name, the received width and the expected 375) in the task summary. If the test
    does not fail, the assertion is too weak or the route does not render the long line: stop and
    report, and do not go on.
@@ -1584,8 +1588,8 @@ Testing Strategy's rule that DOM-measurement checks stay as unit, example or bro
 
 | Criterion | Design section | New test file(s) |
 | --- | --- | --- |
-| 15.1 | A1 | `test/styles/overflow-containment.test.ts`; `e2e/overflow.e2e.ts` (16.8/B1) |
-| 15.2 | A1 | `test/styles/overflow-containment.test.ts`; `e2e/overflow.e2e.ts` (16.8/B1) |
+| 15.1 | A1 | `test/styles/overflow-containment.test.ts`; `test/styles/specimen-section-shrink.test.ts`; `e2e/overflow.e2e.ts` (16.8/B1) |
+| 15.2 | A1 | `test/styles/overflow-containment.test.ts`; `test/styles/specimen-section-shrink.test.ts`; `e2e/overflow.e2e.ts` (16.8/B1) |
 | 15.3 | A2 | `test/bestiary/creature.requirement-glyph.test.ts`, `test/bestiary/creature.requirement-glyph.property.test.ts` (R2) |
 | 15.4 | A2 | `test/bestiary/creature.requirement-glyph.test.ts` (output unchanged without `requirement`), `test/bestiary/creature.requirement-glyph.property.test.ts` (R2) |
 | 15.5 | A2 | `test/bestiary/creature.glyph-size-floor.test.ts`, `test/bestiary/creature.requirement-glyph.property.test.ts` (R2) |

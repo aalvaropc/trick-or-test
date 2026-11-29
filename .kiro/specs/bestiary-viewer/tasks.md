@@ -605,6 +605,11 @@ Conventions for every task:
     - Create `apps/viewer/src/assets/favicon.svg` with the file editing tool, add `<link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />` to `apps/viewer/index.html`, and in `apps/viewer/vite.config.ts` set `build.assetsInlineLimit` to a function that returns `false` for the favicon file and `undefined` for every other file, so the favicon is never inlined as a `data:` URI (12.3 and 12.11 stay unchanged). Do not edit `test/build/build-output.test.ts`: it is committed, so it is sealed.
     - _Requirements: 15.12_
     - _Validation: `npm test -w trick-or-test-viewer -- test/static/favicon.test.ts test/build/favicon-output.test.ts` passes_
+  - [ ] 16.10 Let the Specimen sections shrink inside the details grid
+    - Write `test/styles/specimen-section-shrink.test.ts` first, with the helpers of `test/styles/css-source.ts`. A test name starts with `15.1`: the style sheet gives `.specimen__section` a `min-width` of 0. See it fail.
+    - Add the rule `.specimen__section { min-width: 0; }` to the Specimen section of `apps/viewer/src/styles/screens.css`. Change no component. The reason: `.specimen__details` is a grid whose items, the `section.specimen__section` elements, have `min-width: auto`, so the column cannot be narrower than the widest `pre` (A1).
+    - _Requirements: 15.1, 15.2_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/styles/specimen-section-shrink.test.ts` passes_
 
 - [ ] 17. Browser tests (Requirement 16)
   - Playwright tasks (17.3, 17.4, 17.5, 17.7, 17.8) all use the fixed port 4173 with `--strictPort` and `reuseExistingServer: false`, so run only one at a time. Tasks 17.3 and 17.7 also edit a source file temporarily (red-green step), so the waves put every Playwright task in its own wave. The red-green steps use the file editing tools only, and never `git checkout`, `git restore`, `git stash` or `git reset`; `git diff` is used only to read.
@@ -629,10 +634,10 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/static/no-absolute-paths-in-e2e.test.ts` passes, and `npx tsc -p tsconfig.e2e.json --noEmit` passes in `apps/viewer`_
 
   - [ ] 17.3 Browser check B1: no horizontal overflow
-    - Depends on 16.1 (the overflow rules must already be in `screens.css`) and on 17.2.
+    - Depends on 16.1 and 16.10 (the overflow rules must already be in `screens.css`) and on 17.2.
     - Write `e2e/overflow.e2e.ts`: for each route of `buildRouteList` (including `#/mutant/oath-7.4-negative-discount-allowed` by name, once) at 375 by 812 and 1280 by 800, assert `document.documentElement.scrollWidth` is not greater than the viewport width. Also assert the route list has no duplicate and contains the named route. Routes other than `#/` and the two demo routes are opened after `#/demo/before` has loaded. Install the origin guard and assert it records no request. Test names start with `16.8` and end with `(B1)`.
     - If a route overflows, the cause is a viewer defect: report it with the route and width, and fix it only through the matching task of group 16. Do not weaken the assertion.
-    - Red-green step, before the validation, with the file editing tools only: (1) run the test and see it pass; (2) remove from `apps/viewer/src/styles/screens.css` the rules that task 16.1 added (the `min-width: 0` group and the `.specimen__line pre` rule with `max-width: 100%`) and change nothing else; (3) run the test and see it fail for the route `#/mutant/oath-7.4-negative-discount-allowed` at 375 by 812, with `scrollWidth` greater than 375, and quote that failing line in the task summary (if it does not fail, STOP and report: the assertion is too weak); (4) put the removed rules back with the file editing tools, exactly as in step 1; (5) run `git diff -- apps/viewer/src/styles/screens.css` (read only) and confirm it shows no change against the state of step 1, then run the test again and see it pass. Use no `git checkout`, `git restore`, `git stash` or `git reset`.
+    - Red-green step, before the validation, with the file editing tools only: (1) run the test and see it pass; (2) remove from `apps/viewer/src/styles/screens.css` the rule that task 16.10 added (`.specimen__section { min-width: 0 }`) and nothing else (the rules of 16.1 may stay in place); (3) run the test and see it fail for the route `#/mutant/oath-7.4-negative-discount-allowed` (the route of 15.1) at 375 by 812, with `scrollWidth` greater than 375 (measured by hand as 485, so expect a value near it), and quote that failing line in the task summary (if it does not fail, STOP and report: the assertion is too weak); (4) put the removed rules back with the file editing tools, exactly as in step 1; (5) run `git diff -- apps/viewer/src/styles/screens.css` (read only) and confirm it shows no change against the state of step 1, then run the test again and see it pass. Use no `git checkout`, `git restore`, `git stash` or `git reset`.
     - _Requirements: 16.4, 16.7, 16.8_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/overflow.e2e.ts` passes, after the red-green step_
 
@@ -731,7 +736,7 @@ Conventions for every task:
     { "id": 20, "tasks": ["13.1", "13.2", "14.1", "14.2"] },
     { "id": 21, "tasks": ["13.3", "13.4", "13.5", "13.6", "13.7", "14.3"] },
     { "id": 22, "tasks": ["13.8", "14.4"] },
-    { "id": 23, "tasks": ["16.1", "16.2", "16.4", "16.8", "16.9", "17.1"] },
+    { "id": 23, "tasks": ["16.1", "16.2", "16.4", "16.8", "16.9", "16.10", "17.1"] },
     { "id": 24, "tasks": ["16.3", "16.5", "16.6", "16.7", "17.2"] },
     { "id": 25, "tasks": ["17.6"] },
     { "id": 26, "tasks": ["17.3"] },

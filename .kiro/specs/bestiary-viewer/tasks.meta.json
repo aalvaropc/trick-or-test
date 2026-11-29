@@ -944,6 +944,23 @@
         "executionId": "ba71e248-50cc-4dc4-8dba-eedc1d4fab74",
         "chatSessionId": "sess_5bc72252-0c4f-439f-8f2b-7129a9718603",
         "timestamp": 1795855831122
+      },
+      {
+        "executionId": "6d0a1239-0425-4da8-bb8a-ddf84b8601e5",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981357969
+      },
+      {
+        "executionId": "6d0a1239-0425-4da8-bb8a-ddf84b8601e5",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981411377
+      }
+    ],
+    "17.3 Browser check B1: no horizontal overflow": [
+      {
+        "executionId": "12429b7e-b8a2-4671-9eb1-b6f3c8f35284",
+        "chatSessionId": "sess_cae4eaf3-4b40-4e80-b600-2361bead3ce1",
+        "timestamp": 1795981500643
       }
     ]
   }
