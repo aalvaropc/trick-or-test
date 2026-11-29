@@ -684,7 +684,7 @@ Conventions for every task:
     - _Requirements: 16.7, 16.13_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- e2e/screenshots.e2e.ts` passes, and `git status` shows no screenshot_
 
-  - [ ] 17.9 Add the Browser_Suite job to CI
+  - [x] 17.9 Add the Browser_Suite job to CI
     - Add one job `browser` to `.github/workflows/ci.yml` as in the design: Node.js 26 only, `npm ci`, `npx playwright install --with-deps chromium`, `npm run test:browser -w trick-or-test-viewer`, and an upload of `apps/viewer/e2e-screenshots/` as an artifact with `if: always()`. Reuse the commit SHAs of `actions/checkout` and `actions/setup-node` already pinned in this file.
     - `actions/upload-artifact` is not pinned in any workflow. At task time take its newest release that is at least 14 days old (the age rule of criterion 12.4), resolve that tag to its commit SHA (for example with `gh api repos/actions/upload-artifact/releases`, then the tag's commit), check that the SHA exists in the action's repository, and pin it with the version in a comment. Do not write a SHA from memory. If the lookup is not possible, STOP and report it.
     - Every action in the job is pinned to a commit SHA, `persist-credentials: false` is set on checkout, and the zizmor job of the workflow must still pass on the file.
