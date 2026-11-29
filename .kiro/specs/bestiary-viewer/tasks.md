@@ -621,7 +621,7 @@ Conventions for every task:
     - _Requirements: 16.1, 16.2, 16.3, 16.4_
     - _Validation: `npm test -w trick-or-test-viewer -- test/static/no-playwright-in-check.test.ts test/package.test.ts` passes, and `npm run lint` passes_
 
-  - [ ] 17.2 Add the e2e helpers
+  - [x] 17.2 Add the e2e helpers
     - Depends on 17.1.
     - Write the checks first. `test/static/no-absolute-paths-in-e2e.test.ts` (names start `16.6`) scans `e2e/`, `playwright.config.ts` and `tsconfig.e2e.json` for absolute machine paths and allows only paths under `/proj` or `/srv`.
     - Create `e2e/helpers/routes.ts` (`buildRouteList(verdictJson)` returning the routes of 16.8: `#/`, `#/demo/before`, `#/demo/after`, `#/verdict`, `#/hunt`, `#/plain`, `#/mutant/<id>` of the first surviving and of the first killed mutant in file order from the committed `before/verdict.json`, and the named route `#/mutant/oath-7.4-negative-discount-allowed` from the constant `NAMED_MUTANT_ID`. That is nine routes, and the named route is listed once when its id equals the first surviving id, so the list never holds a duplicate), `e2e/helpers/collectors.ts` (console errors, page errors, failed requests and responses with status 400 or more) and `e2e/helpers/origin-guard.ts` (records every request to an origin other than the preview server's, so the test asserts the list is empty). Add the shared viewport list `375x812` and `1280x800`. Check each helper by importing it in the e2e files of the next tasks, and run `npx tsc -p apps/viewer/tsconfig.e2e.json --noEmit`.

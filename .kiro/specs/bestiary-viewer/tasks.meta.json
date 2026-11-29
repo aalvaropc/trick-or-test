@@ -924,6 +924,27 @@
         "chatSessionId": "sess_1a1003cc-2a14-4fdb-9ccd-bc6f5b4b39f0",
         "timestamp": 1795854915918
       }
+    ],
+    "16.9 Ship an SVG favicon (A5)": [
+      {
+        "executionId": "562c492f-42a5-44b7-8545-a6b0fbfd4290",
+        "chatSessionId": "sess_c9466aa2-7208-4ba0-b305-8204537142ce",
+        "timestamp": 1795855111704
+      }
+    ],
+    "17.1 Add Playwright, its configuration, the script, the tech.md row and the decision record": [
+      {
+        "executionId": "aafdcd61-978f-454f-89f7-698e5ef63a66",
+        "chatSessionId": "sess_2a5246a6-ae87-40be-99ce-cb3ea5bda011",
+        "timestamp": 1795855585198
+      }
+    ],
+    "17.2 Add the e2e helpers": [
+      {
+        "executionId": "ba71e248-50cc-4dc4-8dba-eedc1d4fab74",
+        "chatSessionId": "sess_5bc72252-0c4f-439f-8f2b-7129a9718603",
+        "timestamp": 1795855831122
+      }
     ]
   }
 }
