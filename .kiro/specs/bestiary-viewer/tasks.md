@@ -668,7 +668,7 @@ Conventions for every task:
     - _Requirements: 16.11_
     - _Validation: `npm test -w trick-or-test-viewer -- test/styles/no-raw-colour.test.ts` passes_
 
-  - [-] 17.7 Browser check B5: clean console and network
+  - [x] 17.7 Browser check B5: clean console and network
     - Depends on 16.9 (the favicon link must already be in `index.html`) and on 17.2.
     - Write `e2e/console-and-network.e2e.ts`: for every route of 16.8 (including the named route) at both sizes, assert that the page logs no console error, raises no page error, has no request that ends in a failure and receives no response with status 400 or more. Names start with `16.12` and end with `(B5)`.
     - If another file fails to load, the cause is a viewer defect: report it and fix it in the matching task, do not filter the assertion.
