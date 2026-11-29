@@ -979,6 +979,13 @@
         "chatSessionId": "sess_f9b06ad8-3ff2-4c64-a02b-b5ad91994fbd",
         "timestamp": 1795982412291
       }
+    ],
+    "17.5 Browser check B3: the prime-count fixture and the number allow-list": [
+      {
+        "executionId": "5fbfac76-614c-4061-9d43-9187d6301827",
+        "chatSessionId": "sess_97c801ac-ae85-4451-accb-e2c3da386634",
+        "timestamp": 1795982639511
+      }
     ]
   }
 }
