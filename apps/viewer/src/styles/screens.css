@@ -308,6 +308,10 @@
   align-content: start;
 }
 
+/* Grid items default to min-width: auto, so a wide pre would keep the column wide. */
+.specimen__section {
+  min-width: 0;
+}
 .specimen__section h2 {
   margin: 0 0 0.75rem;
   font-family: var(--font-data);

@@ -605,7 +605,7 @@ Conventions for every task:
     - Create `apps/viewer/src/assets/favicon.svg` with the file editing tool, add `<link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />` to `apps/viewer/index.html`, and in `apps/viewer/vite.config.ts` set `build.assetsInlineLimit` to a function that returns `false` for the favicon file and `undefined` for every other file, so the favicon is never inlined as a `data:` URI (12.3 and 12.11 stay unchanged). Do not edit `test/build/build-output.test.ts`: it is committed, so it is sealed.
     - _Requirements: 15.12_
     - _Validation: `npm test -w trick-or-test-viewer -- test/static/favicon.test.ts test/build/favicon-output.test.ts` passes_
-  - [ ] 16.10 Let the Specimen sections shrink inside the details grid
+  - [x] 16.10 Let the Specimen sections shrink inside the details grid
     - Write `test/styles/specimen-section-shrink.test.ts` first, with the helpers of `test/styles/css-source.ts`. A test name starts with `15.1`: the style sheet gives `.specimen__section` a `min-width` of 0. See it fail.
     - Add the rule `.specimen__section { min-width: 0; }` to the Specimen section of `apps/viewer/src/styles/screens.css`. Change no component. The reason: `.specimen__details` is a grid whose items, the `section.specimen__section` elements, have `min-width: auto`, so the column cannot be narrower than the widest `pre` (A1).
     - _Requirements: 15.1, 15.2_
