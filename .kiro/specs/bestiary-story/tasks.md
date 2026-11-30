@@ -28,7 +28,7 @@ Conventions for every task:
 ## Tasks
 
 - [ ] 1. Group 1 start: retire the superseded Landing tests
-  - [ ] 1.1 Delete the four retired Landing test files and nothing else
+  - [x] 1.1 Delete the four retired Landing test files and nothing else
     - Delete `apps/viewer/test/screens/Landing.test.tsx`, `apps/viewer/test/screens/Landing.design.test.tsx`, `apps/viewer/test/app/screen-title.test.ts` and `apps/viewer/test/ui/creature-sizes.test.tsx` with the file delete tool. Change no other file, and rewrite no test in this commit.
     - The commit holds only these four deletions. Its subject is `test(viewer): retire Landing tests superseded by the Replay`. Its body names each file and the bestiary-viewer criteria it guarded:
       - `Landing.test.tsx`: bestiary-viewer 2.1, 2.3, 2.4, 2.9, 3.1, 3.2, 3.3, 3.4, 3.6, 10.3
