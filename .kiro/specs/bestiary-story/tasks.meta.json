@@ -1,11 +1,30 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1796079184432
+    }
+  },
   "executionHistory": {
     "1.1 Delete the four retired Landing test files and nothing else": [
       {
         "executionId": "76de9f0d-a78d-41bb-91a6-6ed64edd0ff5",
         "chatSessionId": "sess_60691cf1-c82f-4d9a-af14-ddedefec3870",
         "timestamp": 1796078802150
+      }
+    ],
+    "2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests": [
+      {
+        "executionId": "1e4b7f15-c730-49aa-a5ca-fe4bb7bf62d4",
+        "chatSessionId": "sess_54a7ff14-02e7-4534-abcd-7a39af0cdc79",
+        "timestamp": 1796079016789
+      }
+    ],
+    "3.1 Implement `screens/landing-select-star.ts` with its property test": [
+      {
+        "executionId": "48249155-c5c4-42df-a7be-47feeffbe6bc",
+        "chatSessionId": "sess_0e0bbf31-61af-4dd7-a585-d3b94edaf009",
+        "timestamp": 1796079341905
       }
     ]
   }

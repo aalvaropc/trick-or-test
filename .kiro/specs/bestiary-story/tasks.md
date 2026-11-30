@@ -40,7 +40,7 @@ Conventions for every task:
     - _Validation: `npm run check` passes with this commit applied_
 
 - [ ] 2. Closed-eye creature
-  - [ ] 2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests
+  - [x] 2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests
     - Example tests first in `apps/viewer/test/bestiary/creature.closed-eye.test.ts`: `4.1 absent or false option is byte-identical to the five-argument call` for every species and state; `4.2 closed eyes keep the body stroke and fill, the eye count and the eye positions, use no lit-eye colour and no colour outside the tokens`; `4.5 the option is ignored for every state except survivor`; `4.6 the closed-eye survivor differs from the open-eyed survivor` for every species.
     - Property tests first in `apps/viewer/test/bestiary/creature.closed-eye.property.test.ts`, one property each and each with its header:
       - **Property 1: Closed-eye survivor keeps the topology.** For all species and seeds, the element-kind sequence outside the eyes and the body-curve count equal those of the open-eyed survivor. **Validates: Requirements 4.4**
@@ -52,7 +52,7 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.closed-eye.test.ts test/bestiary/creature.closed-eye.property.test.ts` passes_
 
 - [ ] 3. Pure core of the Replay (no `react` import)
-  - [ ] 3.1 Implement `screens/landing-select-star.ts` with its property test
+  - [x] 3.1 Implement `screens/landing-select-star.ts` with its property test
     - Example tests first in `apps/viewer/test/screens/landing/select-star.test.ts`: `1.1 the Star is the one id surviving in before and killed in after`; `1.1 a Timeout in after counts as killed`; `1.1 a ghost is neither surviving nor killed`; `1.2 zero candidates is not ok`; `1.2 two candidates is not ok and none is picked`; `3.13 M equal to 0 is not ok`; `3.13 an empty baselineTests is not ok`; `3.13 a requirement number missing from the before requirements list is not ok`; `3.13 a location that names no line is not ok`; `3.2 the numbers N, M, K, A and B are counted from the two runs`.
     - Property test in `apps/viewer/test/screens/landing/select-star.property.test.ts`. **Property 8: A ghost is never the Star.** For any pair of generated Verdict objects, `selectStar` never returns a mutant that is a ghost in either file, and returns `ok: false` when zero or more than one mutant qualifies. **Validates: Requirements 1.1, 1.2**
     - Implement `selectStar(before, after)` returning `{ ok: true, star, numbers } | { ok: false }` as in the design. It is the single gate for criteria 1.1, 1.2, 2.10 and 3.13. Import types from `trick-or-test/report` only.
