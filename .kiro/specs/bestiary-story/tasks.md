@@ -11,9 +11,11 @@ Conventions for every task:
 - Work in the order of the numbers. Write the tests of a task first (they fail for the right reason), then make the smallest change that passes them, then run the task's `_Validation:` command and `npm run check`. A task is done only when both pass.
 - A property test is written in the task that writes the code it checks, in its own `*.property.test.ts` file, and is required, never optional.
 - One commit per task, made after the task is marked `[x]` in this file. The three spec documents (`requirements.md`, `design.md`, `tasks.md`) are never staged or committed by any task: stage only the files the task names. Checkpoints (tasks 8 and 12) change no tracked file and make no commit.
-- Commit with the agent author suffix and a Conventional Commit message in the imperative, scope `viewer`, `deps`, `docs` or `repo`:
-  `git commit --author="$(git config user.name) (Kiro) <$(git config user.email)>" -m "<subject>" -m "<body>"`.
-  Never use `--no-verify`. Add no attribution trailer.
+- Commit with the agent author suffix and a Conventional Commit message in the imperative, scope `viewer`, `deps`, `docs` or `repo`. Write the command as one chain, with every path written out:
+
+  `git add <path> <path> && git commit --author="$(git config user.name) (Kiro) <$(git config user.email)>" -m "<subject>" -m "<body>"`.
+
+  Use no shell variable for the paths (no `F="..."`, no `$F`). Remove a scratch file in a command of its own, before the commit, never in the same command. Never use `--no-verify`. Add no attribution trailer.
 - Create and edit every file with the file editing tools, never through shell commands. Use the shell only to run commands.
 - Scratch files, probes and captured output go under `.trickortest/` and are removed when the task ends.
 - No absolute machine path in code, tests, docs or commit messages.
@@ -59,7 +61,7 @@ Conventions for every task:
     - _Requirements: 1.1, 1.2, 2.10, 3.2, 3.13_
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/landing/select-star.test.ts test/screens/landing/select-star.property.test.ts` passes_
 
-  - [ ] 3.2 Implement the Step texts in `screens/landing-text.ts` with its property test
+  - [x] 3.2 Implement the Step texts in `screens/landing-text.ts` with its property test
     - Example tests first in `apps/viewer/test/screens/landing/step-text.test.ts`: `2.1 the headline prints N as a plain integer on its second line`; `3.2 the heading and line of each Step`; `3.2 the Broken heading reads We planted one bug. when the story entry is absent`; `3.3 K equal to 0 reads all pass while it is in place`; `3.3 M equal to 1 reads 1 of 1 new test catches the bug`; `3.3 K equal to 1 and M greater than 1 reads catches`; `3.3 the default heading for K=3 and M=8`; `3.4 survived 1 test and survived N tests`; `3.4 killed by 1 new test and killed by K new tests`; `3.4 the Broken caption under the creature`.
     - Property test in `apps/viewer/test/screens/landing/step-text.property.test.ts`. **Property 7: Step text pluralises over every count.** For all non-negative N, M and K, the singular form is used if and only if the count is 1, the Caught heading follows the first matching rule of criterion 3.3, and every printed number is one of N, M, K, A, B. **Validates: Requirements 2.1, 3.2, 3.3, 3.4**
     - Create `apps/viewer/src/screens/landing-text.ts` with `headline`, `stepHeading`, `stepLine` and `underCreature` as in the design. `stepHeading(step, n, story)` always returns a `string`, never `undefined`: for Broken with a story entry it returns the entry's `brokenHeading`, for Broken without one the fixed text "We planted one bug.", and the other two Steps do not read the story. The Broken line (`stepLine`) is the same with or without the entry.

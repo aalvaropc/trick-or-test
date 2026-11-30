@@ -1,4 +1,10 @@
-import type { Numbers } from "./landing-select-star.js";
+import type { RunModel } from "../loader/run-model.js";
+import type { Numbers, Star } from "./landing-select-star.js";
+
+/** Structural shape of a MarkGroup of landing-marks.ts: only the label is read here. */
+type LabelledGroup = { label: string };
+/** Structural shape of a ClaimingTest of landing-claims.ts. */
+type ClaimedIds = { testId: string; ids: readonly string[] };
 
 export type Step = "broken" | "unnoticed" | "caught";
 
@@ -49,4 +55,59 @@ export function underCreature(
     label: `${criterionId} guarded`,
     sub: n.killed === 1 ? "killed by 1 new test" : `killed by ${n.killed} new tests`,
   };
+}
+
+const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
+
+/** Criterion 3.9, first line under the marks. Caught has none: its label is `newTestsLabel`. */
+export function marksCaption(step: Step, criterionId: string, _n: Numbers): string {
+  if (step === "broken") return "Not run yet.";
+  if (step === "unnoticed")
+    return `The ringed test is annotated for ${criterionId}. It passed too.`;
+  return "";
+}
+
+/** Criterion 3.9, Caught. One file gives its whole file name, several files give the count only. */
+export function newTestsLabel(groups: readonly LabelledGroup[], n: Numbers): string {
+  const count = `${n.newTests} ${plural(n.newTests, "new test", "new tests")}`;
+  const [only] = groups;
+  return groups.length === 1 && only !== undefined ? `${only.label}.test.ts · ${count}` : count;
+}
+
+/** Criterion 3.9. The cross is named on Caught only. */
+export function legend(step: Step, criterionId: string): string {
+  const base = `Diamond: property test. Square: example test. Ring: annotated for ${criterionId}.`;
+  return step === "caught" ? `${base} Cross: fails with the bug in place.` : base;
+}
+
+/** Criterion 3.15, without the story part. */
+export function testsLabel(n: Numbers): string {
+  return `${n.baseline} ${plural(n.baseline, "test", "tests")}`;
+}
+
+/** Criterion 3.16. */
+export function plateCaption(species: string, criterionId: string): string {
+  return `${species} · planted for promise ${criterionId}`;
+}
+
+/** Criterion 3.5. */
+export function promiseLabel(star: Star): string {
+  return `The promise · Requirement ${star.requirement.requirement}, ${star.requirement.title}`;
+}
+
+/** Criterion 3.10. The spec name segment is left out when the run does not hold one. */
+export function footer(before: RunModel): string {
+  const metadata: { specName?: string; gitCommit?: string } = before.verdict?.metadata ?? {};
+  const parts = ["Replay of two recorded runs"];
+  if (metadata.specName !== undefined) parts.push(metadata.specName);
+  parts.push(`commit ${(metadata.gitCommit ?? "").slice(0, 7)}`);
+  return parts.join(" · ");
+}
+
+/** Criteria 5.4 to 5.6: one sentence for each claiming test, none when there is no claiming test. */
+export function whyNobodyNoticed(tests: readonly ClaimedIds[]): string[] {
+  return tests.map(
+    (t) =>
+      `1 test is annotated “Validates: Requirements ${t.ids.join(", ")}”. It passed with the bug in place.`,
+  );
 }
