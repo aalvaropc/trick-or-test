@@ -3,6 +3,7 @@ import { ScreenFrame } from "../app/ScreenFrame.js";
 import { computeCoverageView } from "../bestiary/coverage.js";
 import { buildTimeline } from "../hunt/timeline.js";
 import type { RunModel } from "../loader/run-model.js";
+import { ChecksBlock } from "./verdict/ChecksBlock.js";
 import { chooseCard } from "./verdict/card.js";
 import { Figures } from "./verdict/Figures.js";
 import { buildFigures } from "./verdict/figures.js";
@@ -10,10 +11,10 @@ import { verdictHeadline } from "./verdict/headline-text.js";
 import { Lead } from "./verdict/Lead.js";
 import { leadSentences } from "./verdict/lead.js";
 import { PromiseCard } from "./verdict/PromiseCard.js";
+import { PromisesBlock } from "./verdict/PromisesBlock.js";
 import { plantedCounts } from "./verdict/planted.js";
 import { RunLine } from "./verdict/RunLine.js";
 import { runLineParts } from "./verdict/run-line.js";
-import { SealGrid } from "./verdict/SealGrid.js";
 import { SpeciesLegend } from "./verdict/SpeciesLegend.js";
 
 const NO_VERDICT_TITLE = "Mutants that survived the tests";
@@ -66,9 +67,8 @@ export function Verdict() {
                   <Figures entries={buildFigures(run)} />
                 </div>
               </div>
-              <div className="verdict__seals">
-                <SealGrid model={run} />
-              </div>
+              <ChecksBlock model={run} />
+              <PromisesBlock model={run} />
             </>
           )}
           <SpeciesLegend model={run} />

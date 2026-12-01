@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { CreatureLink } from "../../bestiary/CreatureLink.js";
 import { computeCoverageView, type SealEntry } from "../../bestiary/coverage.js";
 import { CREATURE_SIZES } from "../../bestiary/creature-sizes.js";
 import type { RunModel } from "../../loader/run-model.js";
 import { CriterionText } from "../../text/InlineCode.js";
+import { groupPromises, statusWord } from "./promise-groups.js";
 
 const COLOUR = {
   closed: "var(--verdigris)",
@@ -70,49 +71,49 @@ export function SealDrawing({ kind }: { kind: Kind }) {
 
 function SealBody({ entry }: { entry: SealEntry }) {
   switch (entry.status) {
-    case "guarded":
-      return <p className="seal__label">guarded</p>;
-    case "unguarded":
-      return (
-        <>
-          <p className="seal__label">unguarded</p>
-          <ul className="seal__survivors">
-            {entry.survivors.map((m) => (
-              <li key={m.id}>
-                <CreatureLink
-                  mutantId={m.id}
-                  species={m.species}
-                  state="survivor"
-                  mutant={m}
-                  place="sealCreature"
-                />
-              </li>
-            ))}
-          </ul>
-        </>
-      );
-    case "unattacked":
-      return <p className="seal__label">no mutant bred</p>;
     case "skipped":
       return (
         <>
-          <p className="seal__label">skipped</p>
+          <p className="seal__set-aside">Set aside.</p>
           <p className="seal__reason">
             <CriterionText text={entry.reason} />
           </p>
         </>
       );
     case "unrecognised":
-      return (
-        <>
-          <p className="seal__label">unrecognised status</p>
-          <p className="seal__reason">{entry.rawStatus}</p>
-        </>
-      );
+      return <p className="seal__reason">{entry.rawStatus}</p>;
+    default:
+      return null;
   }
 }
 
-const KIND: Record<SealEntry["status"], { data: string; kind: Kind }> = {
+function SealAside({ entry }: { entry: SealEntry }) {
+  return (
+    <div className="seal__aside">
+      <p className="seal__label" data-status={entry.status}>
+        {statusWord(entry)}
+      </p>
+      {entry.status === "unguarded" ? (
+        <ul className="seal__survivors">
+          {entry.survivors.map((m) => (
+            <li key={m.id}>
+              <CreatureLink
+                mutantId={m.id}
+                species={m.species}
+                state="survivor"
+                mutant={m}
+                place="sealCreature"
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/** The seal kind and the `data-seal` value of each coverage status. */
+export const SEAL_KIND: Record<SealEntry["status"], { data: string; kind: Kind }> = {
   guarded: { data: "closed", kind: "closed" },
   unguarded: { data: "cracked", kind: "cracked" },
   unattacked: { data: "empty", kind: "empty" },
@@ -120,34 +121,62 @@ const KIND: Record<SealEntry["status"], { data: string; kind: Kind }> = {
   unrecognised: { data: "unrecognised", kind: "unrecognised" },
 };
 
-/** One seal per coverage list entry (6.2 to 6.7, 6.16). */
+function countClass(word: string): string | undefined {
+  return word === "unguarded" ? "promise-group__unguarded" : undefined;
+}
+
+/** One details per promise group, one row per coverage list entry (16.8 to 16.14). */
 export function SealGrid({ model }: { model: RunModel }) {
-  const entries = computeCoverageView(model);
+  const groups = groupPromises(computeCoverageView(model), model.verdict?.requirements);
   return (
-    <ul className="seal-grid grid">
-      {entries.map((entry, index) => {
-        const { data, kind } = KIND[entry.status];
-        return (
-          <li
-            // biome-ignore lint/suspicious/noArrayIndexKey: coverage ids may repeat; position is stable
-            key={`${entry.criterion}-${index}`}
-            className="seal"
-            data-testid={`seal-${entry.criterion}`}
-            data-seal={data}
-          >
-            <SealDrawing kind={kind} />
-            <div className="seal__body">
-              <h3 className="seal__criterion">{entry.criterion}</h3>
-              {entry.text === undefined ? null : (
-                <p className="seal__text">
-                  <CriterionText text={entry.text} />
-                </p>
-              )}
-              <SealBody entry={entry} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="seal-grid">
+      {groups.map((group) => (
+        <details key={group.number} className="promise-group" open={group.open}>
+          <summary>
+            <span className="promise-group__number">{group.number}</span>
+            {group.title === undefined ? null : (
+              <span className="promise-group__title">{group.title}</span>
+            )}
+            <span className="promise-group__seals" aria-hidden="true">
+              {group.rows.map((row, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: coverage ids may repeat; position is stable
+                <SealDrawing key={`${row.criterion}-${index}`} kind={SEAL_KIND[row.status].kind} />
+              ))}
+            </span>
+            <span className="promise-group__counts">
+              {group.counts.map((c, index) => (
+                <Fragment key={c.word}>
+                  {index > 0 ? " · " : null}
+                  <span className={countClass(c.word)}>{`${c.count} ${c.word}`}</span>
+                </Fragment>
+              ))}
+            </span>
+          </summary>
+          <ul className="promise-group__rows">
+            {group.rows.map((entry, index) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: coverage ids may repeat; position is stable
+                key={`${entry.criterion}-${index}`}
+                className="seal"
+                data-testid={`seal-${entry.criterion}`}
+                data-seal={SEAL_KIND[entry.status].data}
+              >
+                <SealDrawing kind={SEAL_KIND[entry.status].kind} />
+                <h3 className="seal__criterion">{entry.criterion}</h3>
+                <div className="seal__body">
+                  {entry.text === undefined ? null : (
+                    <p className="seal__text">
+                      <CriterionText text={entry.text} />
+                    </p>
+                  )}
+                  <SealBody entry={entry} />
+                </div>
+                <SealAside entry={entry} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
   );
 }
