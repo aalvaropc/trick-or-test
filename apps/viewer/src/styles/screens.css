@@ -931,3 +931,32 @@
 .coverage__code code {
   display: block;
 }
+
+.built,
+.built__entry {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.built__title,
+.built__opening,
+.built__description {
+  margin: 0;
+}
+
+.built__title {
+  font-family: var(--font-display);
+}
+
+.built__opening,
+.built__description {
+  color: var(--bone-dim);
+}
+
+.built__entries {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
