@@ -933,9 +933,25 @@
 }
 
 .built,
-.built__entry {
+.built__entry,
+.load-run {
   display: grid;
   gap: 0.75rem;
+}
+
+.load-run__title,
+.load-run__sentence,
+.load-run__privacy,
+.load-run__files {
+  margin: 0;
+}
+
+.load-run__title {
+  font-family: var(--font-display);
+}
+
+.load-run__privacy {
+  color: var(--mist);
 }
 
 .built__title,
