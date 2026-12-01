@@ -1,4 +1,5 @@
 import type { RunModel } from "../loader/run-model.js";
+import type { ScoreView } from "./landing-coverage.js";
 import type { Numbers, Star } from "./landing-select-star.js";
 
 /** Structural shape of a MarkGroup of landing-marks.ts: only the label is read here. */
@@ -102,6 +103,29 @@ export function footer(before: RunModel): string {
   if (metadata.specName !== undefined) parts.push(metadata.specName);
   parts.push(`commit ${(metadata.gitCommit ?? "").slice(0, 7)}`);
   return parts.join(" · ");
+}
+
+const promisesGuarded = (g: number): string => {
+  if (g === 1) return "One more promise guarded.";
+  if (g > 1) return `${g} more promises guarded.`;
+  return "No more promises guarded.";
+};
+
+/** Criteria 6.1 and 6.2. */
+export function coverageHeading(g: ScoreView, n: Numbers): string {
+  const tail = promisesGuarded(n.guardedAfter - n.guardedBefore);
+  return `${g.same ? "Same score." : "The score moved."} ${tail}`;
+}
+
+/** Criteria 6.1 and 6.2. `newTestsPhrase` comes from landing-marks.ts and is not rebuilt here. */
+export function coverageLine(g: ScoreView, n: Numbers, newTestsPhrase: string): string {
+  const base = `${newTestsPhrase} Promises guarded ${n.guardedBefore} → ${n.guardedAfter}.`;
+  return g.same ? `${base} The mutation score did not move.` : base;
+}
+
+/** Criterion 6.8, where P is the Promise count. */
+export function coverageCaption(promiseCount: number): string {
+  return `${promiseCount} promises, grouped by requirement, one seal each. Filled: its planted bug was caught. Cracked: it survived. Barred: set aside, with the reason written down.`;
 }
 
 /** Criteria 5.4 to 5.6: one sentence for each claiming test, none when there is no claiming test. */
