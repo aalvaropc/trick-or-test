@@ -22,11 +22,13 @@ const APP_NAME = "Trick or Test";
 export function ScreenFrame({
   screen,
   title,
+  eyebrow,
   intro,
   children,
 }: {
   screen: ScreenId;
-  title: string;
+  title: ReactNode;
+  eyebrow?: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
 }) {
@@ -41,6 +43,7 @@ export function ScreenFrame({
     <div className="page" data-screen={screen}>
       <header className="page__header">
         <p className="page__mark">{APP_NAME}</p>
+        {eyebrow}
         <h1 className="page__title">{title}</h1>
         <nav className="page__nav" aria-label="Screens">
           <a href="#/plain" aria-current={screen === "plain" ? "page" : undefined}>

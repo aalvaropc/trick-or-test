@@ -26,6 +26,24 @@
   color: var(--mist);
 }
 
+.landing__eyebrow {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--mist);
+}
+
+.landing__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.landing__provenance {
+  margin: 0;
+  color: var(--mist);
+}
+
 /* Verdict: headline, seals, who killed them, strays, legend (13.9 to 13.14, 13.20) */
 .run-bar {
   display: flex;
