@@ -336,7 +336,7 @@
 
 .replay__plate-caption {
   margin-top: 12px;
-  color: var(--mist);
+  color: var(--bone);
   font-family: var(--font-data);
   font-size: var(--text-small);
   text-align: center;
@@ -835,6 +835,8 @@
 
   .replay .replay__toggle {
     padding: 0 4px;
+    line-height: 1.2;
+    align-self: stretch;
     text-align: center;
   }
 
@@ -866,6 +868,7 @@
   color: var(--ember);
 }
 .replay .replay__line {
+  margin-top: 8px;
   color: var(--bone-dim);
   line-height: 1.15;
 }
@@ -904,7 +907,13 @@
   line-height: 1.26;
 }
 
+.replay__promise-label {
+  margin: 0;
+  line-height: 1.4;
+}
+
 .replay__codebox {
+  margin: 10px 0;
   padding: 10px 12px 12px;
   border: 1px solid var(--rule);
   border-radius: 4px;
@@ -1004,6 +1013,19 @@
 
 .replay__footer p {
   margin: 0;
+}
+
+.replay__footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.replay__footer p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
 }
 
 .replay__marks-panel {
@@ -1209,6 +1231,39 @@
   text-align: left;
 }
 
+.witness__table thead th:first-child {
+  text-align: left;
+}
+
+.witness__table th:first-child,
+.witness__table th[scope="row"] {
+  padding-left: 0;
+}
+
+.witness__table th,
+.witness__table td,
+.witness__table code {
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .witness__table th,
+  .witness__table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .witness__table th:first-child,
+  .witness__table th[scope="row"] {
+    padding-left: 0;
+  }
+
+  .witness__panel {
+    padding: 20px 14px;
+    overflow-x: auto;
+  }
+}
+
 .witness__differs {
   width: 1%;
   white-space: nowrap;
@@ -1242,6 +1297,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-size: var(--text-small);
+  letter-spacing: -0.01em;
 }
 
 .witness__answers {
@@ -1264,6 +1321,7 @@
 
 .coverage__fact {
   display: grid;
+  align-content: start;
   gap: 0.5rem;
   min-width: 0;
 }
@@ -1401,11 +1459,13 @@
 }
 
 .coverage__code {
-  overflow-x: auto;
+  overflow: visible;
   margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--rule);
-  background: var(--panel);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: var(--font-data);
   font-size: var(--text-small);
 }
