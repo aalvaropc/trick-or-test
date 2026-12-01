@@ -492,7 +492,7 @@ Width available to the promise and marks row: viewport − 96 (page padding) −
 
 ### Seal drawings (12.37)
 
-- Scope: only the `switch` in `SealDrawing`, in `apps/viewer/src/screens/verdict/SealGrid.tsx`. `Kind`, the `COLOUR` table, `className="seal__drawing"`, `viewBox`, `width` and `height` (`CREATURE_SIZES.sealDrawing`), `aria-hidden`, `focusable` and every `data-seal` value stay. Colours come from `COLOUR` only, because `no-raw-colour.test.ts` scans the source for literal colours. The `unrecognised` colour becomes bone in group 2 (9.6), outside this change. The Verdict draws the same new Seals, which is intended.
+- Scope: only the `switch` in `SealDrawing`, in `apps/viewer/src/screens/verdict/SealGrid.tsx`. `Kind`, the `COLOUR` table, `className="seal__drawing"`, `viewBox`, `width` and `height` (`CREATURE_SIZES.sealDrawing`), `aria-hidden`, `focusable` and every `data-seal` value stay. Colours come from `COLOUR` only, because `no-raw-colour.test.ts` scans the source for literal colours. `unrecognised` keeps the diamond path with stroke 3 of today, its colour comes from the `COLOUR` table, 12.37 does not fix that colour, and criterion 9.6 (task 11.1 in group 2) changes it from amber to bone. The Verdict draws the same new Seals, which is intended.
 - Shapes in the `0 0 64 64` box, all centred at (32, 32):
   - `closed`: one `circle`, r 27, filled, no stroke.
   - `cracked`: one `circle`, r 27, stroke 5, no fill, and one `path` through (35.6, 5), (24.8, 24.8), (39.2, 35.6), (26.6, 59), stroke 5, round caps and joins.
