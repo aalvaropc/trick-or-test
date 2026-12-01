@@ -1,10 +1,8 @@
 import type { VerdictWitness } from "trick-or-test/report";
 
-// Task 4.1 moves these link types to `loader/story.ts`.
-export type LineLink = { text: string; path: string; line: number; lineText: string };
-export type PathLink = { text: string; path: string };
-export type CommitLink = { text: string; commit: string };
-export type LinkEntry = LineLink | PathLink | CommitLink;
+import type { LinkEntry } from "../loader/story.js";
+
+export type { CommitLink, LineLink, LinkEntry, PathLink } from "../loader/story.js";
 
 export type HoleValues = { witness?: VerdictWitness; promises: number; line?: number };
 export type RepoRef = { address: string; branch: string };
