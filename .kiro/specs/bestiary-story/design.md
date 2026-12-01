@@ -285,23 +285,65 @@ Fact 1 draws "D of T, before and after." and its Fixed line only when the counts
 
 ## Typography and colour
 
-**Typography (Requirement 8).** `@fontsource/ibm-plex-sans` 5.3.0 goes in `apps/viewer` `dependencies`, with the reason in the commit body. The release must be at least 14 days old at install time. Group 2 imports `latin-400.css` and `latin-600.css` in `fonts.ts`, adds `--font-prose: "IBM Plex Sans", system-ui, sans-serif` to `tokens.css`, adds `ibmPlexSansLicence` (package `LICENSE?raw`) to `licences.ts` and a third heading and `<pre>` to `FontLicences.tsx`. Prose rules of the new blocks use `--font-prose`. Numerals, Code_Blocks and labels stay on `--font-data`, and titles on `--font-display`. The fallback is plain CSS `font-family` fallback. Group 1 leaves "Font licences" as it is. Group 2 changes its sentence to the one in criterion 8.4, naming three families.
+### Typography (Requirement 8)
 
-`package-lock.json` changes only through `npm install` (allowed by requirement 10.10).
+**Package and files.** `@fontsource/ibm-plex-sans` 5.3.0 goes in `apps/viewer` `dependencies`. The registry shows it published on 2026-07-19, so the 14-day rule holds; task 10.1 re-checks at install time. `package-lock.json` changes only through `npm install` (requirement 10.10). Edits:
 
-**Colour (Requirement 9).** Edits in group 2:
+| File | Change |
+| --- | --- |
+| `src/fonts/fonts.ts` | two imports, `@fontsource/ibm-plex-sans/latin-400.css` and `.../latin-600.css` |
+| `src/fonts/licences.ts` | export `ibmPlexSansLicence` from `@fontsource/ibm-plex-sans/LICENSE?raw` |
+| `src/app/FontLicences.tsx` | the sentence of 8.4 as a `<p>` after the `<summary>` (no sentence exists today), a third `<h2>` "IBM Plex Sans", and the third licence text (see "Third licence markup") |
+| `src/styles/tokens.css` | `--font-prose: "IBM Plex Sans", system-ui, sans-serif` on `:root` |
+| `src/styles/screens.css`, `src/styles/layout.css` | the prose rules below |
+
+`base.css` does not change. It holds `--font-display` and `--font-data` and the two literal stacks that `tokens.test.ts` 10.2 reads with `toContain`. The third property lives in `tokens.css`, so the three stacks sit in two files; requirement 8.2 does not fix the file, and `tokens.design.test.ts` reads only the names it lists. `FontLicences` and `DropZone` are used only by the Landing, so their rules need no further scoping than the shared `.button`.
+
+**Where the prose face goes (all on the Landing).** Every rule is written under `.page[data-screen="landing"]`, never as a bare class, so no other screen changes its face. The existing single-class rules that set `font-family: var(--font-data)` stay untouched, because the scoped selectors out-rank them. The `.landing__intro` rule goes in `layout.css`, next to the other scoped header rules. The rest go in one block at the end of `screens.css`. No rule uses the `font` shorthand (`cross-cutting.test.tsx` 10.4 scans for it).
+
+| Face | Elements (class names checked against the sources) |
+| --- | --- |
+| IBM Plex Sans 400 (`var(--font-prose)`) | `.landing__intro`, `.replay__line`, `.replay__story`, `.replay__caption`, `.replay__legend`, `.witness__opening`, `.witness__note`, `.witness__why-paragraph`, `.coverage__line`, `.coverage__caption`, `.coverage__fact-line`, `.built__opening`, `.built__description`, `.load-run__sentence`, `.load-run__privacy`, `.load-run__files`, `.drop-zone > p`, `.landing__provenance`, `.landing__end-row summary`, `.landing__end-row details > p` |
+| IBM Plex Sans 600 | `.replay__main` (600 on every Step: Broken, Unnoticed and Caught; the owner decided this, and the colour rules of 12.5 are unchanged), `.built__entry a` (600 already set), `.file-picker .button` ("Choose files", new weight 600) |
+| IBM Plex Sans, bold step | `.replay__line` on Caught keeps `font-weight: 700` as declared. The sealed `landing-promise-marks.e2e.ts` reads it as at least 700, and with faces 400 and 600 only, the browser draws it with the 600 face and adds no synthetic bold. No file for weight 700 is requested. |
+| JetBrains Mono, as today | `.landing__eyebrow`, `.page__nav`, `.replay__toggle`, `.replay__promise-label`, `.replay__tests-label`, `.replay__new-label`, `.replay__group-label`, `.replay__source`, `.replay__code`, `.replay__criterion-id`, `.replay__plate-caption`, `.replay__under-label`, `.replay__under-sub`, `.replay__footer`, `.landing__fallback`, `.witness__label`, `.witness__subtitle`, `.witness__links`, `.witness__table`, `.witness__code`, `.coverage__row-label`, `.coverage__requirement`, `.coverage__code`, every Inline_Code inside a prose paragraph (the file names of `.load-run__files`), the licence texts |
+| IM Fell English, as today | the `<h1>`, `.replay__heading`, `.replay__criterion-text`, `.witness__title`, `.witness__claim`, `.coverage__heading`, `.coverage__fact-heading`, `.built__title`, `.load-run__title`, the `<h2>` of Font licences |
+
+`.witness__note` and `.coverage__caption` were mono and mist; only their face changes. `.drop-zone > p` covers the prompt and the "ignored" status line; the error view inside the zone keeps its face because it names files. A rule never sets a weight other than 400 or 600, except the one declared 700 above.
+
+**Third licence markup.** `demo-links.test.tsx` 8.4 (sealed, group 1) counts exactly two `<pre>` inside the `<details>` that holds "Font licences". The third text is therefore a `<code className="font-licences__text">` with `display: block; white-space: pre; overflow-x: auto; margin: 1em 0` in `screens.css`, mono through `base.css` `code`. The two older texts stay `<pre>`. All three carry `data-licence="<family-slug>"`, which the new `font-licences.test.tsx` counts. `cross-cutting.test.tsx` 10.10 removes `pre` and `code` before it scans for long sentences, so a `<code>` licence text passes that scan, and any other element would not.
+
+**Fallback (8.6).** The stack ends in `system-ui, sans-serif`. With the font blocked, the prose stays visible in the fallback face. `test/styles/prose-font.test.ts` reads the declaration; the browser test below blocks the files.
+
+### Colour (Requirement 9)
+
+Edits in group 2:
 
 | Place | Change |
 | --- | --- |
-| `bestiary/creature.config.ts` `LIT_EYE_COLOR` | `COLOR_TOKENS.amber` to `COLOR_TOKENS.ember`. The `amber` entry of the table stays. |
-| `styles/base.css` `a` | colour bone, underlined at rest; `a:hover` underline 2 px (`text-decoration-thickness`), no colour change |
-| `styles/base.css` `:focus-visible` | outline colour bone, width unchanged |
-| `styles/controls.css` `.drop-zone[data-dragging="true"]` | border bone |
-| `styles/layout.css` `.seal[data-seal="unrecognised"]`, `screen/verdict/SealGrid.tsx` | bone |
-| `styles/screens.css` `.table-scroll th button:hover` | bone |
-| `screens/Hunt.tsx` doc comment | reworded, so it does not name the token |
+| `src/bestiary/creature.config.ts` `LIT_EYE_COLOR` | `COLOR_TOKENS.amber` to `COLOR_TOKENS.ember`. The `amber` entry of the table stays. |
+| `src/styles/base.css` `a` | `color: var(--bone)` and `text-decoration-line: underline` |
+| `src/styles/base.css` `a:hover` | drops `color`; adds `text-decoration-thickness: 2px` (a longhand, never the `text-decoration` shorthand) |
+| `src/styles/base.css` `:focus-visible` | outline colour bone, width and offset unchanged |
+| `src/styles/controls.css` `.drop-zone[data-dragging="true"]` | border bone |
+| `src/styles/layout.css` `.seal[data-seal="unrecognised"]` and `src/screens/verdict/SealGrid.tsx` `COLOUR.unrecognised` | bone |
+| `src/styles/screens.css` `.table-scroll th button:hover` | `color: var(--bone)` and `text-decoration: underline` (see below) |
+| `src/screens/Hunt.tsx` doc comment | reworded, so it does not name the token |
 
-`.hunt__blocked` keeps `var(--amber)`. A new test `test/styles/amber-only-lock-log.test.ts` reads the sources with comments stripped and checks that the TypeScript colour table keeps `amber`, that no other TypeScript line reads it, and that `var(--amber)` appears in `src/styles/` only inside rules whose selector starts with `.hunt__blocked`. The amendment of `bestiary.md` ("amber marks the Lock_Log only") is its own task and commit.
+`.hunt__blocked` keeps `var(--amber)`. A new test `test/styles/amber-only-lock-log.test.ts` reads the sources with comments stripped and checks that the TypeScript colour table keeps `amber`, that no other TypeScript line reads it, and that `var(--amber)` appears in `src/styles/` only inside rules whose selector starts with `.hunt__blocked`.
+
+**Links (9.3 with 12.38 f).** The underline stays because the decoration is declared on the `<a>` itself, and a decorating box passes it to its in-flow children. This holds for an `inline-flex` link: the text is an anonymous flex item. Only an atomic inline descendant would stop the propagation, and none of these links has one. So `.replay__footer a`, `.page[data-screen="landing"] .page__nav a`, `.witness__links a` and `.built__entry a` keep `display: inline-flex; min-height: 44px` and need no inner element. The 3 px thickness of `.page__nav a[aria-current="page"]` out-ranks the hover rule and stays (`ScreenFrame.current-page.test.tsx` 15.11 reads that rule).
+
+**`.button` links and `.creature-link`.** Nothing of theirs depends on the amber of `a`.
+
+- `.button` sets `text-decoration: none` at (0,1,0), which beats `a { text-decoration-line }` at (0,0,1), so a link styled as a button is never underlined, at rest or on hover. The hover rule adds only a thickness, which has no effect without a line. `.button:hover` and `.button--primary:hover` already set `color`, so removing `color` from `a:hover` changes nothing for them.
+- `.creature-link` sets no colour on itself. Its label is mist and its underline takes the colour of the `<a>`, which changes from amber to bone. On hover the underline gets thicker, which replaces the old amber-to-bone change. No rule is added or changed.
+
+**Plain_View column headers (9.7).** The header buttons are already bone, so a bone hover would show no change. The hover rule therefore also underlines the label, the same cue as a link. No test reads this rule (`plain-nowrap.test.ts` and `layout-rules.test.ts` do not).
+
+**Lit eyes (9.2).** `creature.closed-eye.test.ts` (l.14, l.62) and `creature.closed-eye.property.test.ts` (l.87) check that a closed-eye survivor holds no `#F2B544`. They still pass after the change but no longer guard the lit-eye colour. `amber-only-lock-log.test.ts` adds the guard by constant: the closed-eye survivor holds no `LIT_EYE_COLOR`, and each open-eye `eye` fill is `LIT_EYE_COLOR`, which is ember.
+
+**Steering.** The amendment of `.kiro/steering/bestiary.md` is its own task and commit that changes only that file. It changes the `--amber` row to "Blocked attempts in the Lock_Log only" and keeps the row prefix `` | `--amber` | `#F2B544` | ``, which `tokens.test.ts` parses. The same commit updates the Type section: IBM Plex Sans for running prose on the Landing, weights 400 and 600, and "All three" in place of "Both" for the licences.
 
 ## Test retirement map
 
@@ -315,7 +357,7 @@ Group 1 deletes four files in one deletions-only commit (criterion 11.1). Group 
 | 3.3 files never leave the browser | `landing/privacy-statement.test.tsx`, as `6.9 …` |
 | 2.1 two demo links | `landing/demo-links.test.tsx`, as `3.12 …` |
 | 2.3, 2.4, 2.9 error names the file, both links stay | `error-views.test.tsx`, as `2.10 …` and `3.12 …` |
-| 10.3 both font licences | `fonts/font-licences.test.tsx`, as `8.4 …` (three licences) |
+| 10.3 both font licences | `fonts/font-licences.test.tsx`, as `8.4 …` (three licences, counted by `[data-licence]`). The sealed `landing/demo-links.test.tsx` 8.4 (two `<pre>` in the details) stays unedited and keeps passing because the third text is a `<code>` (see "Third licence markup"). |
 | `Landing.design.test.tsx` 13.6 h1 reads the title | Covered by the sealed `ScreenFrame.design.test.tsx`; the new h1 text by `landing/Replay.test.tsx` as `2.1 …` |
 | 13.7 two demo links in `.landing__demos` | `demo-links.test.tsx`, as `3.12 …` (the class is kept) |
 | 13.7 intro paragraph | Dropped. No criterion states it. |
@@ -575,6 +617,11 @@ New files, one per task, never editing a file an earlier task created:
 | 12.34 | `landing-replay-layout.e2e.ts` · "12.34 no route is wider than its viewport at 375, 768 and 1280" (already covered by the sealed `landing-overflow.e2e.ts`; the new test only re-checks after this task's edits) |
 | 12.35 | not newly tested: 12.35 is a scope statement ("this requirement changes the Landing_Screen only"), checked by the existing sealed non-Landing design tests (`Verdict.design.test.tsx`, `Hunt.design.test.tsx`, `Specimen.design.test.tsx`, `PlainView.design.test.tsx`, `ScreenFrame.design.test.tsx`) staying green, not by a new e2e test |
 | 12.37 | `test/ui/seal-drawing.test.tsx` · "12.37 each Seal kind draws the stated circle, path and dash numbers, the five differ without colour, and no shape uses opacity, gradient or filter". The unit test alone checks 12.37, because the shapes are SVG markup; there is no browser test for it. |
+| 8.2 | `landing-prose-font.e2e.ts` · "8.2 the prose elements use IBM Plex Sans and every other element keeps its face"; `test/styles/prose-font.test.ts` |
+| 8.3, 8.5 | `landing-prose-font.e2e.ts` · "8.5 the faces of weight 400 and 600 load from the page's own origin and no other weight is requested"; `test/fonts/font-licences.test.tsx` |
+| 8.4 | `test/fonts/font-licences.test.tsx` (unit); the sealed `landing/demo-links.test.tsx` 8.4 stays green |
+| 8.6 | `landing-prose-font.e2e.ts` · "8.6 with the IBM Plex Sans files blocked the prose stays visible and no route is wider than its viewport" |
+| 9.3 | `landing-links.e2e.ts`; `test/styles/amber-only-lock-log.test.ts` |
 | 12.36 | not newly tested in the browser: 12.36 is a constraint on *how* the change is made (DOM order, no `CREATURE_SIZES` edit, no new animation, sealed tests passing), checked by the committed Vitest suite (`class-rules.test.ts`, `creature-sizes-table.test.ts`, `block-order.test.tsx`, `Replay.design.test.tsx`) continuing to pass, not by a dedicated e2e assertion |
 
 ### Blocked by a committed test
@@ -613,12 +660,39 @@ New unit tests, all in `npm run check`:
 | `screens/landing/heading-parts.test.ts` | 12.15: `stepHeadingParts` joins to `stepHeading` on every Step, and only Unnoticed has an emphasis part |
 | `screens/landing/*.test.ts(x)` | select-star, text, diff, marks, witness, claims, coverage, holes, links, Replay (steps, live region, no key listener, plate size), block order, fallback, facts 1 to 3 and each branch of 3.3, 6.1, 6.2, 6.11, 6.12 |
 | `bestiary/creature.closed-eye.test.ts` | 4.2 |
-| `styles/amber-only-lock-log.test.ts` | 9.1 |
-| `fonts/font-licences.test.tsx` | 8.3, 8.4, 8.5 |
+| `styles/amber-only-lock-log.test.ts` | 9.1 to 9.7: sources read with comments stripped; links bone and underlined, hover thickness 2 px and no `text-decoration` shorthand in `a:hover`; the lit-eye guard by constant (closed-eye survivor holds no `LIT_EYE_COLOR`) |
+| `fonts/font-licences.test.tsx` | 8.1 (exact dependency version 5.3.0), 8.3 (only weights 400 and 600 imported), 8.4 (three `[data-licence]` texts, the three headings, the sentence), 8.5 (no remote URL, no `public/fonts`) |
+| `styles/prose-font.test.ts` | 8.2 (each class of the prose table gets `var(--font-prose)` under `.page[data-screen="landing"]`; no bare-class prose rule; the mono and display classes keep their families; `layout.css` and `screens.css` only), 8.6 (the stack ends in `sans-serif`), 10.5, 10.6 |
 
 Property tests: Properties 1 to 4 in `bestiary/creature.closed-eye.property.test.ts`; 5, 6, 7, 8, 9, 10 and 11 in one file each under `screens/landing/`; 12 in `landing/coverage.property.test.ts`; 13 in `landing/marks.phrase.property.test.ts`; 14 in `landing/promise-line.property.test.ts`.
 
-Browser_Suite (Playwright, not part of `npm run check`) adds `landing-fit.e2e.ts` (1280×800 and 375×812 fit), `landing-numbers.e2e.ts` (every number on the page is explained by the two runs and the story, with a decoy self-check), `landing-steps.e2e.ts` (toggles, main button, live region, focus, reduced motion) and `landing-overflow.e2e.ts` (no overflow at 375, 768 and 1280 in each Step). The story-file scenarios are no longer browser tests.
+Browser_Suite (Playwright, not part of `npm run check`) adds `landing-fit.e2e.ts` (1280×800 and 375×812 fit), `landing-numbers.e2e.ts` (every number on the page is explained by the two runs and the story, with a decoy self-check), `landing-steps.e2e.ts` (toggles, main button, live region, focus, reduced motion) and `landing-overflow.e2e.ts` (no overflow at 375, 768 and 1280 in each Step). The story-file scenarios are no longer browser tests. Group 2 adds `landing-prose-font.e2e.ts` and `landing-links.e2e.ts`, described below.
+
+### Browser tests of group 2
+
+`e2e/landing-prose-font.e2e.ts` (task 10.2), with the helpers of the other Landing files (`installOriginGuard`, `open`, `css`):
+
+- `8.2 the prose elements use IBM Plex Sans and every other element keeps its face`, at 1280x800 and at 375x812. It reads the computed first family (quotes removed) and weight of each element of the table above. Plex elements: family `IBM Plex Sans`, weight 400, with the exceptions of the table (`.replay__main` 600, `.built__entry a` 600, `.file-picker .button` 600). Mono and display elements: family `JetBrains Mono` or `IM Fell English`. Most elements are read on Unnoticed. `.replay__new-label`, the Caught `.replay__line` (computed weight 700) and the Caught `.replay__main` (600) are read after a click to Caught. The sentence and the third licence text are read after the `summary` is opened.
+- `8.5 the faces of weight 400 and 600 load from the page's own origin and no other weight is requested`, at the two widths, each on a fresh page with the request listener installed before `goto`. After the three Steps and the opened details it asserts: the requests to `ibm-plex-sans` files are exactly two `.woff2` files, `latin-400` and `latin-600`, both status 200, both on the page origin under the base path `/trick-or-test/assets/`; the guard of foreign origins is empty; `document.fonts` holds exactly two faces of the family, weights 400 and 600, both `loaded`; no file name holds another weight.
+- `8.6 with the IBM Plex Sans files blocked the prose stays visible and no route is wider than its viewport`: the two files are aborted with `page.route`, then every Plex element of the table is visible with a non-empty box, `document.fonts.check` for the family is false, and `scrollWidth` is at most the viewport width at 375 and 1280.
+
+`e2e/landing-links.e2e.ts` (task 11.1): the links of 12.38 f (`.replay__footer a`, `.page__nav a`, `.witness__links a`, `.built__entry a`) have computed colour bone and `text-decoration-line` underline at rest, a computed `text-decoration-thickness` of 2px while hovered, and keep `min-height` 44px. Paint is not measured; the rule is in the sheet and the owner sees it in the screenshots.
+
+**Measures that the new face could move.** IBM Plex Sans is narrower than JetBrains Mono (about 0.5 em against 0.6 em per character), and every line height of the prose elements is unitless, so text can only wrap less and boxes can only get shorter or stay equal. Task 10.2 runs the whole suite. The sealed measures that read a prose element:
+
+| Measure (sealed test) | Effect | Margin before the change |
+| --- | --- | --- |
+| 12.8 side by side at 1265 and 1280 px | none: the row is decided by flex bases 400 + 280 + 28 and `min-width: 0` | 13 px at 1265 (721 available), 28 px at 1280 |
+| 12.13 and 12.38 h plate bottom at most 776 px (1280x800), controls band and plate above 812 px (375x812) | up or equal, through the lede `.landing__intro` | about 14 px at 1280 (762 against 776) |
+| 12.14 Replay at most 760 px, 12.33 page at most 4000 px and 6800 px | shorter or equal | not recorded in any document; task 10.2 prints the figures before and after in its commit body |
+| 12.20 legend does not move (0.5 px) | `.replay__caption` is two lines, 44.8 px, in a 46 px floor; Plex is two lines or fewer | 1.2 px |
+| 12.38 d heading zone 96 px | worst case 28 px heading, 8 px, one line: 90 px; Plex is equal or shorter | 6 px |
+| 12.38 g the three links on one row | none: the links stay mono | 5 px (775 against 780) |
+| 12.30 centre of the title and sentence against the drop zone, under 2 px | none: it holds by grid construction, whatever the content | 0 px |
+| 12.31 provenance line and details tops within 2 px, 12.32 gaps | none: they measure edges and margins | not content-dependent |
+| 12.34, 10.9 no overflow | cannot grow | not content-dependent |
+
+Inline_Code inside a prose paragraph (`.load-run__files`) can shift a line box by at most about 2 px; no test reads that height. If a sealed measure fails, task 10.2 stops, names the test and the measured value, does not edit the test, and moves that element out of the Plex list for the owner to decide. It never weakens the rule silently.
 
 ## Transferred size
 
@@ -640,9 +714,13 @@ Measured on the working tree at commit `dd3d369` with `vite build` and `gzipSync
 
 The story is part of the JS bundle, and the page requests no story file. The `landing-after` set in `.trickortest/measure-transfer.mjs` holds the shell, both Demo_Runs and the IBM Plex Sans files.
 
-After group 2 is complete, rebuild, run the script in `landing-after` mode and fill in the table below with the measured figures. Until then it stays empty.
+After group 2 is complete, rebuild, run the script in `landing-after` mode and fill in the table below with the measured figures. Until then it stays empty. The script's shell set takes every `.woff2` of `assets/`, so the two IBM Plex Sans files are counted without a change to the script. The new Landing loads both Demo_Runs and the old one loaded one, so task 13.1 also runs `landing-before` mode on the new build and fills a second table with the same files as the "Before" table, for a like-for-like comparison.
 
 | File the `#/` route loads after this spec | Raw bytes | Gzip bytes |
+| --- | --- | --- |
+| _(not yet measured)_ | | |
+
+| Same files as the "Before" table, on the new build | Raw bytes | Gzip bytes |
 | --- | --- | --- |
 | _(not yet measured)_ | | |
 
@@ -658,4 +736,37 @@ After group 2 is complete, rebuild, run the script in `landing-after` mode and f
 - 7.10 Built inside Kiro, Load your own run, end of page: `e2e/landing-end-layout.e2e.ts`, `Landing.tsx` (the `.landing__end-row` wrapper), `styles/screens.css`, `styles/layout.css`. `BuiltInKiro.tsx` and `LoadYourOwnRun.tsx` are not changed.
 - 7.11 Seal drawings: `test/ui/seal-drawing.test.tsx` and `screens/verdict/SealGrid.tsx` (the `switch` of `SealDrawing` only). No browser test.
 
-**Group 2, typography and colour** (Requirements 8, 9): delete `font-licences.test.tsx`; add the font and its licence; apply the colour edits and the amber test; amend `.kiro/steering/bestiary.md` in its own commit that changes only that file; measure the "after" size.
+**Group 2, typography and colour** (Requirements 8, 9): the files of each commit.
+
+- 9.1: deletes `apps/viewer/test/fonts/font-licences.test.tsx` and nothing else.
+- 10.1: `apps/viewer/package.json`, `package-lock.json` (by `npm install`), `apps/viewer/src/fonts/fonts.ts`, `apps/viewer/src/fonts/licences.ts`, `apps/viewer/src/app/FontLicences.tsx`, `apps/viewer/src/styles/tokens.css`, `apps/viewer/src/styles/screens.css` (only the `.font-licences__text` rule, which `class-rules.test.ts` needs), `apps/viewer/test/fonts/font-licences.test.tsx`.
+- 10.2: `apps/viewer/src/styles/screens.css`, `apps/viewer/src/styles/layout.css`, `apps/viewer/test/styles/prose-font.test.ts`, `apps/viewer/e2e/landing-prose-font.e2e.ts`. No component changes.
+- 11.1: `apps/viewer/src/bestiary/creature.config.ts`, `apps/viewer/src/styles/base.css`, `controls.css`, `layout.css`, `screens.css`, `apps/viewer/src/screens/verdict/SealGrid.tsx`, `apps/viewer/src/screens/Hunt.tsx` (comment), `apps/viewer/test/styles/amber-only-lock-log.test.ts`, `apps/viewer/e2e/landing-links.e2e.ts`.
+- 11.2: `.kiro/steering/bestiary.md` only.
+- 13.1: `.kiro/specs/bestiary-story/design.md` in the working tree, no commit.
+
+### Group 2 audit against the committed tests
+
+| Edit | Test (file, line) | Finding | Resolution |
+| --- | --- | --- | --- |
+| 10.1 third licence as `<pre>` | `test/screens/landing/demo-links.test.tsx` l.177 to 184 (`querySelectorAll("pre")` has length 2) | would fail | the third text is a `<code data-licence>`; test untouched |
+| 10.1 third licence as plain element | `test/ui/cross-cutting.test.tsx` l.199 to 200 (10.10 scans every element but `pre`, `code`, `svg`, `script`, `style` for sentences over 20 words) | would fail | `<code>` is excluded from the scan |
+| 10.1 new sentence and third heading | `demo-links.test.tsx` l.183 to 184 (`getByText("IM Fell English")`, `getByText("JetBrains Mono")`) | none: the match is on the whole text of one element | the sentence is a separate `<p>` |
+| 10.1 dependency | `test/package.test.ts` l.24 to 28 and l.38 to 42 | none: exact version, `public/fonts` absent | kept |
+| 10.1 stylesheet imports | `test/build/build-output.test.ts` l.57 to 80 | none: the `im-fell-english-` and `jetbrains-mono-` files stay, the licence marker count is at least 2, every `url()` is under `/trick-or-test/assets/` | kept; the task runs this file |
+| 10.1 `--font-prose` | `test/styles/tokens.test.ts` l.87 to 93, `tokens.design.test.ts`, `layout-rules.test.ts` l.11 to 17 | none: `base.css` is read only with `toContain`; `tokens.css` is read only for the names the tests list; `:root` values that are not lengths are never converted | kept |
+| 10.2 prose rules | `landing-promise-marks.e2e.ts` l.127 to 134 (Caught `.replay__line` weight at least 700) | a 600 weight would fail | the declared 700 stays; the 600 face draws it |
+| 10.2 `.replay__main` | `landing-replay-layout.e2e.ts` l.204 (weight `600` on Broken and Unnoticed, inside the non-Caught branch; no sealed test reads the weight on Caught) | none | kept; Caught now also draws 600 |
+| 10.2 | `landing-witness-layout.e2e.ts` l.186 (`.witness__opening` weight 400), `landing-end-layout.e2e.ts` l.83 (`.built__entry a` 600) | none | kept |
+| 10.2 | e2e tests that read a mono or display family (`landing-header` l.92 and l.155, `landing-replay-layout` l.373 and l.505, `landing-promise-marks` l.114, l.151, l.201, l.238, `landing-witness-layout` l.64, l.90, l.122, l.202, l.208, l.225, `landing-coverage-layout` l.77, l.166, l.218, l.227, `landing-end-layout` l.121 and l.231) | none: none of those elements is in the Plex list | kept |
+| 10.2 | `test/styles/class-rules.test.ts`, `layout-rules.test.ts` l.122 (14 px), `cross-cutting.test.tsx` l.237 (`font:` shorthand) | none | no new class except `.font-licences__text`, no size, no shorthand |
+| 11.1 `LIT_EYE_COLOR` | `test/bestiary/creature.states.test.ts` l.28 and `creature.config.test.ts` l.83 | none: they read the constant | kept |
+| 11.1 `LIT_EYE_COLOR` | `creature.closed-eye.test.ts` l.14, l.15, l.62 and `creature.closed-eye.property.test.ts` l.87 (literal `#F2B544`) | still pass, no longer guard anything | guard by constant in `amber-only-lock-log.test.ts` |
+| 11.1 focus ring | `tokens.test.ts` l.114 to 125 (2 px, token `bone`, `amber` or `verdigris`) | none | bone is allowed |
+| 11.1 `a` colour | `ScreenFrame.current-page.test.tsx` l.42 to 50 | none: it reads `a[aria-current="page"]` only | the 3 px thickness stays |
+| 11.1 drop zone and seal | `landing/drop-zone.test.tsx` l.71 to 78 (`data-dragging` attribute), `seal-drawing.test.tsx` (unrecognised colour comes from the table) | none | kept |
+| 11.1 Hunt | `hunt-blocked-colour.test.ts`, `Hunt.blocked.test.tsx`, `Hunt.design.test.tsx` | none: `.hunt__blocked` is untouched | kept |
+| 11.2 `bestiary.md` | `tokens.test.ts` l.38 to 46 (row regex ``| `--name` | `#hex` ``) | would fail if the row prefix changed | only the "Use" cell changes |
+| 13.1 | none read `design.md` | none | kept |
+
+Only `font-licences.test.tsx` is retired. No other committed test is edited.
