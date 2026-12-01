@@ -393,8 +393,8 @@ Conventions for every task:
     - _Requirements: 8.5, 10.1, 10.10_
     - _Validation: `npm run check` passes, and both tables hold no blank row_
 
-- [ ] 14. Group 3 start: retire the tests of the old Verdict and the old bar
-  - [ ] 14.1 Delete the fourteen retired test files and nothing else
+- [x] 14. Group 3 start: retire the tests of the old Verdict and the old bar
+  - [x] 14.1 Delete the fourteen retired test files and nothing else
     - Start from the updated main branch once the owner has merged Group 2. Delete these files under `apps/viewer` with the file delete tool, and change no other file, rewrite no test in this commit: `test/screens/Verdict.test.tsx`, `test/screens/Verdict.design.test.tsx`, `test/screens/verdict/SealGrid.test.tsx`, `test/screens/verdict/StraysStrip.test.tsx`, `test/screens/verdict/StraysStrip.design.test.tsx`, `test/screens/verdict/WhoKilledPanel.test.tsx`, `test/screens/verdict/WhoKilledPanel.design.test.tsx`, `test/screens/verdict/SpeciesLegend.test.tsx`, `test/screens/verdict/SpeciesLegend.design.test.tsx`, `test/app/ScreenFrame.current-page.test.tsx`, `test/styles/inline-style.test.ts`, `test/styles/overflow-containment.test.ts`, `test/styles/layout-rules.test.ts` and `e2e/prime-fixture.e2e.ts`. No other test file is deleted or edited, and `e2e/fixtures/prime-fixture.ts` stays.
     - The commit holds only these fourteen deletions. Its subject is `test(viewer): retire the tests of the old Verdict and the old bar`. Its body names each file and the bestiary-viewer criteria it guarded:
       - `Verdict.test.tsx` and `Verdict.design.test.tsx`: 6.1, 6.8, 6.10 to 6.12, 13.9 to 13.14, 13.20
@@ -412,7 +412,7 @@ Conventions for every task:
     - _Validation: `npm run check` passes with this commit applied_
 
 - [ ] 15. Pure core of the Verdict (no `react` import)
-  - [ ] 15.1 Implement the planted counts, the headline, the run line, the Lead and the Figures, with their property tests
+  - [x] 15.1 Implement the planted counts, the headline, the run line, the Lead and the Figures, with their property tests
     - Rules shared by tasks 15.1 to 19.1, which this task and each of the others follow:
       - Group 3 is Requirements 13 to 21 and one pull request. The three spec documents are never staged. Stage only the files the task names, with the chain of the conventions and the scope `viewer`.
       - Every commit leaves `npm run check` green. The sealed `test/ui/creature-sizes-table.test.ts` requires the Verdict to draw a Seal (`sealDrawing`), a survivor in `.seal__survivors` (`sealCreature`) and a drawing inside `.species-legend` (`speciesLegend`). So the old `SealGrid` and `SpeciesLegend` stay drawn by the Verdict until tasks 17.3 and 17.5 replace them, and the three old components are deleted only in task 17.5.
@@ -439,7 +439,7 @@ Conventions for every task:
     - _Requirements: 14.1, 14.2, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 14.12, 14.13, 18.10_
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/verdict/planted.test.ts test/screens/verdict/headline-text.test.ts test/screens/verdict/run-line.test.ts test/screens/verdict/lead.test.ts test/screens/verdict/figures.test.ts test/screens/verdict/headline-text.property.test.ts test/screens/verdict/figures.sum.property.test.ts test/screens/verdict/figures.percent.property.test.ts test/screens/verdict/run-line.time.property.test.ts` passes_
 
-  - [ ] 15.2 Implement the card choice and its view, and the state words, with the card property test
+  - [x] 15.2 Implement the card choice and its view, and the state words, with the card property test
     - Example tests first in `apps/viewer/test/screens/verdict/card.test.ts`: `15.1 case 1 names the first unguarded promise in coverage order that has a bug that got through, and its first survivor`; `15.1 case 1 takes the first planted bug in the dark when the promise has no survivor`; `15.1 an unguarded promise with no bug that got through is skipped`; `15.1 case 2 needs two timeline entries and a newly killed planted bug of a guarded promise`; `15.1 case 2 takes the first in coverage order and, on a tie, in newlyKilledIds order`; `15.1 case 3 gives no card`; `15.2 one more and M more unguarded promises read as specified`; `15.3 case 2 carries the line Guarded since the previous run.`; `15.4 the view holds each part and omits a part whose source is absent`; `15.4 the description is read from the Mutation_Report entry of the mutant id`; `15.4 the proof keeps only the rows that differ, or two texts when the view is not a table`; `15.4 Requirement n alone when the list holds no title`; `15.4 K of N reads the killing tests over the baseline tests`; `15.6 the tone of K of N is bad at 0 and good otherwise`; `15.8 no value of the card comes from outside the open Run`.
     - Example test first in `apps/viewer/test/screens/verdict/state-words.test.ts`: `15.4 the state words equal the text CreatureLink draws for survivor, in the dark and killed`, by rendering `CreatureLink` and comparing the visible label.
     - Property test first in `apps/viewer/test/screens/verdict/card.property.test.ts`, **Property 20: The card names the first promise that has a bug that got through.** For any coverage list, mutants and timeline, `chooseCard` returns case 1 if and only if some unguarded promise has a survivor or a planted bug in the dark, names the first such promise in coverage order and its first survivor (or, with none, its first planted bug in the dark); otherwise it returns case 2 if and only if no promise is unguarded and the last of two or more timeline entries newly killed a planted bug of a guarded promise; otherwise it returns nothing. **Validates: Requirements 15.1, 15.7**
