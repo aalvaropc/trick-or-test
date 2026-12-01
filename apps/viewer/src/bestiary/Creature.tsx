@@ -16,6 +16,7 @@ export type CreatureProps = {
   state: CreatureState;
   mutant: CreatureMutant;
   place: CreaturePlace;
+  closedEyeSurvivor?: boolean | undefined;
 };
 
 /** Length of the erase animation; keep equal to the duration in styles/motion.css (10.8). */
@@ -28,7 +29,14 @@ let animationRunning = false;
  * Draws one creature. The only markup injected is the string returned by
  * `creature()` in this render, which escapes every value it embeds.
  */
-export function Creature({ species, seed, state, mutant, place }: CreatureProps) {
+export function Creature({
+  species,
+  seed,
+  state,
+  mutant,
+  place,
+  closedEyeSurvivor,
+}: CreatureProps) {
   const reduced = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotion,
@@ -54,13 +62,15 @@ export function Creature({ species, seed, state, mutant, place }: CreatureProps)
     };
   }, [state, reduced]);
 
+  const options = { closedEyeSurvivor };
+
   return (
     <span
       className={erasing && !reduced ? "creature creature--erasing" : "creature"}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: the only value is the escaped string from creature() (12.9)
       dangerouslySetInnerHTML={{
         __html: withSize(
-          creature(species, seed, state, mutant, CREATURE_SIZES[place]),
+          creature(species, seed, state, mutant, CREATURE_SIZES[place], options),
           CREATURE_SIZES[place],
         ),
       }}

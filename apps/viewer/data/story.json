@@ -1,0 +1,77 @@
+{
+  "oath-7.4-negative-discount-allowed": {
+    "repositoryAddress": "https://github.com/aalvaropc/trick-or-test",
+    "repositoryBranch": "main",
+    "brokenHeading": "We removed one guard.",
+    "plainWords": "In plain words: no amount on the receipt is ever negative.",
+    "removed": "Removed: the guard that keeps a discount from going below zero.",
+    "testsSuffix": ", written by Kiro",
+    "testsCommit": {
+      "text": "see the commit",
+      "commit": "51dfc4dbdaa604a607a1530bcfb582e00bd6eccf"
+    },
+    "oneInputOpening": "A fixed coupon of {{input.0.coupon.amountCents}} cents. The spec says the total is {{spec.totalCents}}. With the bug it is {{bug.totalCents}}.",
+    "noticed": {
+      "paragraph": "Kiro wrote the code, the test and the annotation. The test checks that no field is negative. Its coupons come from a generator that starts at zero:",
+      "sourceLink": {
+        "text": "test/helpers/arbitraries.ts, line {{line}}",
+        "path": "examples/pricing/test/helpers/arbitraries.ts",
+        "line": 37,
+        "lineText": "amountCents: fc.integer({ min: 0, max: 10_000_000 }),"
+      },
+      "emphasis": "min: 0",
+      "followUp": "Another test does run a coupon of {{input.0.coupon.amountCents}}. It only checks that no validation error is thrown.",
+      "testLink": {
+        "text": "test/validation.test.ts, line {{line}}",
+        "path": "examples/pricing/test/validation.test.ts",
+        "line": 194,
+        "lineText": "{ kind: 'fixed', amountCents: -100, minSubtotalCents: 0 },"
+      },
+      "commitLink": {
+        "text": "the commit Kiro made",
+        "commit": "51dfc4dbdaa604a607a1530bcfb582e00bd6eccf"
+      }
+    },
+    "neitherRemovesGuard": "Neither removes the guard.",
+    "builtInKiro": {
+      "opening": "Kiro wrote the spec, the code, the tests, the planted bugs and this page. The process is in the repository.",
+      "entries": [
+        {
+          "link": {
+            "text": "The example's spec",
+            "path": ".kiro/specs/cart-pricing/requirements.md"
+          },
+          "description": "{{promises}} promises, written as acceptance criteria"
+        },
+        {
+          "link": {
+            "text": "The engine's spec",
+            "path": ".kiro/specs/mutant-engine/requirements.md"
+          },
+          "description": "plants the bugs and runs the tests against each one"
+        },
+        {
+          "link": {
+            "text": "This page's spec",
+            "path": ".kiro/specs/bestiary-viewer/tasks.md"
+          },
+          "description": "every screen, one commit per task"
+        },
+        {
+          "link": {
+            "text": "The steering",
+            "path": ".kiro/steering/no-fake-tests.md"
+          },
+          "description": "the rules Kiro follows here, such as never changing a committed test"
+        },
+        {
+          "link": {
+            "text": "The hook",
+            "path": ".kiro/hooks/quality-gate.json"
+          },
+          "description": "runs lint, type-check and tests when the agent finishes a turn"
+        }
+      ]
+    }
+  }
+}

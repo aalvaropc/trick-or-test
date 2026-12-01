@@ -1,0 +1,280 @@
+{
+  "pbtResults": {
+    "2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1796079184432
+    }
+  },
+  "executionHistory": {
+    "1.1 Delete the four retired Landing test files and nothing else": [
+      {
+        "executionId": "76de9f0d-a78d-41bb-91a6-6ed64edd0ff5",
+        "chatSessionId": "sess_60691cf1-c82f-4d9a-af14-ddedefec3870",
+        "timestamp": 1796078802150
+      }
+    ],
+    "2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests": [
+      {
+        "executionId": "1e4b7f15-c730-49aa-a5ca-fe4bb7bf62d4",
+        "chatSessionId": "sess_54a7ff14-02e7-4534-abcd-7a39af0cdc79",
+        "timestamp": 1796079016789
+      }
+    ],
+    "3.1 Implement `screens/landing-select-star.ts` with its property test": [
+      {
+        "executionId": "48249155-c5c4-42df-a7be-47feeffbe6bc",
+        "chatSessionId": "sess_0e0bbf31-61af-4dd7-a585-d3b94edaf009",
+        "timestamp": 1796079341905
+      }
+    ],
+    "3.2 Implement the Step texts in `screens/landing-text.ts` with its property test": [
+      {
+        "executionId": "cc51a675-9904-48cd-88dd-d4425d824bfc",
+        "chatSessionId": "sess_569cd02b-6ec9-4881-a368-83409d38ab00",
+        "timestamp": 1796080069794
+      }
+    ],
+    "3.3 Add the promise, plate, label and footer texts to `screens/landing-text.ts`": [
+      {
+        "executionId": "fd907947-6838-4aca-ad25-958b72c4e119",
+        "chatSessionId": "sess_7f991a7c-9f19-41c5-81f2-21b28f041f51",
+        "timestamp": 1796080901388
+      }
+    ],
+    "3.4 Implement `screens/landing-diff.ts` with its property test": [
+      {
+        "executionId": "56356d19-f451-4d10-92d7-8cab5ff39e6e",
+        "chatSessionId": "sess_96220859-b4d9-4a09-8a79-10831533e04f",
+        "timestamp": 1796081315464
+      }
+    ],
+    "3.5 Implement `screens/landing-marks.ts` with its property tests": [
+      {
+        "executionId": "64924c09-25f3-4999-912c-dd116a97a6f1",
+        "chatSessionId": "sess_b4f8ff1b-fdc7-47f6-8f10-9116d85991f1",
+        "timestamp": 1796081525680
+      }
+    ],
+    "3.6 Implement `screens/landing-witness.ts` and `screens/landing-claims.ts` with the witness property test": [
+      {
+        "executionId": "f3c4241c-3ee9-43fc-8318-aecb1fd7780a",
+        "chatSessionId": "sess_a635d592-59b1-4ee4-a57f-c7b5c8898847",
+        "timestamp": 1796096671448
+      }
+    ],
+    "3.7 Implement `screens/landing-coverage.ts` and the coverage texts, with the strykerCounts property test": [
+      {
+        "executionId": "fcb219fa-8f38-4d78-873e-ee50509a3c02",
+        "chatSessionId": "sess_200d7c40-7a61-4bad-9480-af3d8926b942",
+        "timestamp": 1796096869150
+      }
+    ],
+    "3.8 Implement `screens/landing-story.ts` (holes and links) with its property tests": [
+      {
+        "executionId": "1aad904a-dfa9-414c-8999-6115a6bae76b",
+        "chatSessionId": "sess_54ec80a7-9590-4edc-b7a8-b5e0c442cf26",
+        "timestamp": 1796097106269
+      }
+    ],
+    "4.1 Create `apps/viewer/data/story.json` and `src/loader/story.ts`": [
+      {
+        "executionId": "d366b7f8-9ade-43eb-a0c4-9b462f529347",
+        "chatSessionId": "sess_61987993-d691-4caf-9626-e1de2e3adaaa",
+        "timestamp": 1796097345412
+      }
+    ],
+    "4.2 Test the link targets of the Story_File against the working tree": [
+      {
+        "executionId": "4fc36b47-f06b-4494-9fdf-684df15ef468",
+        "chatSessionId": "sess_a240b324-ff88-4179-8e93-a6a6dcf8b496",
+        "timestamp": 1796097650119
+      }
+    ],
+    "5.1 Rewrite the screen title tests, one file per screen": [
+      {
+        "executionId": "92de2ace-2129-4be4-afd2-70fe66c0ada5",
+        "chatSessionId": "sess_c6f44912-8a5c-420e-8f8a-bf0aa2144c94",
+        "timestamp": 1796097813846
+      }
+    ],
+    "5.2 Rewrite the creature size table tests": [
+      {
+        "executionId": "3a38da92-41e9-4adf-be22-bfae51fb04a8",
+        "chatSessionId": "sess_f51d963b-c45d-40a7-9439-077d59240f0d",
+        "timestamp": 1796097973331
+      }
+    ],
+    "6.1 Implement `screens/landing/CreaturePlate.tsx`": [
+      {
+        "executionId": "cfde2a5e-559a-45f1-8965-3c171811218f",
+        "chatSessionId": "sess_cc58e00a-d9e3-40ca-a84c-d0e4f71c6459",
+        "timestamp": 1796098137574
+      }
+    ],
+    "3.9 Strike exactly the characters the bug removes": [
+      {
+        "executionId": "81265053-97f3-48f4-8907-de51c8a5daef",
+        "chatSessionId": "sess_10703d16-a00c-479f-b79c-8d1739536bc3",
+        "timestamp": 1796098789835
+      }
+    ],
+    "6.2 Implement `Replay.tsx`, `PromiseBlock.tsx` and `MarksPanel.tsx`": [
+      {
+        "executionId": "0859e9d6-b45d-415b-bee1-1aec63b1de07",
+        "chatSessionId": "sess_f7164777-724d-4d08-b350-c93d00f1e40b",
+        "timestamp": 1796099059340
+      }
+    ],
+    "6.3 Implement `WitnessBlock.tsx`": [
+      {
+        "executionId": "c94bafcb-05ab-422b-b5ad-c431651188d9",
+        "chatSessionId": "sess_6899e650-97fb-4d0b-95bd-4f9a23d7028c",
+        "timestamp": 1796099486807
+      }
+    ],
+    "6.4 Implement `CoverageBlock.tsx` with the three facts": [
+      {
+        "executionId": "ed6e8540-d5ca-4e85-a29f-01982fb041a4",
+        "chatSessionId": "sess_d50a5d81-600b-46b3-b261-c1aecb576d3b",
+        "timestamp": 1796099825579
+      }
+    ],
+    "6.5 Implement `BuiltInKiro.tsx`": [
+      {
+        "executionId": "b1359e1c-ea85-4901-b8e8-d19626261a7b",
+        "chatSessionId": "sess_efc85883-3bfc-46c4-96a6-6a67c23e1961",
+        "timestamp": 1796100167290
+      }
+    ],
+    "6.6 Implement the \"Load your own run.\" block": [
+      {
+        "executionId": "2b5b1d28-6e93-4010-8e93-ce9cb31e578a",
+        "chatSessionId": "sess_a308bf01-b015-47ed-bc83-3b2eeb7b97e3",
+        "timestamp": 1796100400907
+      }
+    ],
+    "6.7 Rewrite `Landing.tsx` and add `FallbackHeadline.tsx`": [
+      {
+        "executionId": "9df4ec98-39e6-4124-942e-de741b6b9a49",
+        "chatSessionId": "sess_7ea6985b-a4df-4a35-91e3-05f56ea87489",
+        "timestamp": 1796100629741
+      },
+      {
+        "executionId": "58905194-3097-4835-9696-48be4202018a",
+        "chatSessionId": "sess_7ea6985b-a4df-4a35-91e3-05f56ea87489",
+        "timestamp": 1796100895139
+      }
+    ],
+    "6.8 Test the block order, the Landing creature size and the story prop": [
+      {
+        "executionId": "d0df8473-1629-4c08-a97a-82edf6933aa1",
+        "chatSessionId": "sess_b0d8b454-78e0-453e-a177-bb2010e95b81",
+        "timestamp": 1796101169940
+      }
+    ],
+    "7.1 Added test 1: the first screen fits at 1280x800 and 375x812": [
+      {
+        "executionId": "ed4ad252-9ba7-4a48-a485-c1cf88398cd1",
+        "chatSessionId": "sess_f1b07d59-f415-4818-8d5c-2d7571184978",
+        "timestamp": 1796101460678
+      }
+    ],
+    "7.2 Added test 2: every number is explained by the runs and the story": [
+      {
+        "executionId": "adcb088a-e237-4d68-8f21-efe0e40b113a",
+        "chatSessionId": "sess_4810b36e-b81f-4450-a53f-c58e8defb27a",
+        "timestamp": 1796101685931
+      }
+    ],
+    "7.3 Added test 3: the three steps": [
+      {
+        "executionId": "0c68d507-6e43-4a8a-9a04-fd3f9ecc6e66",
+        "chatSessionId": "sess_e62fa876-66dd-4a21-b2c0-4af3767d30cd",
+        "timestamp": 1796102023193
+      }
+    ],
+    "7.4 Added test 4: no horizontal overflow in every Step at 375, 768 and 1280": [
+      {
+        "executionId": "b1eef1d6-62a3-4bb3-b326-fec765885241",
+        "chatSessionId": "sess_78d6a73e-e5f5-42cf-b801-790bd3b2bd14",
+        "timestamp": 1796102258182
+      }
+    ],
+    "7.5 Composition (a): the header and the page padding": [
+      {
+        "executionId": "be40d7fa-de44-4ec2-bb7b-4581d5dabac3",
+        "chatSessionId": "sess_af8fc41b-38de-435e-99cd-9f7269f62378",
+        "timestamp": 1796104620370
+      }
+    ],
+    "7.6 Composition (b): the Replay panel, bands, two columns, plate and first screen": [
+      {
+        "executionId": "8e469e5c-a352-4935-8517-a391377a8fb2",
+        "chatSessionId": "sess_fa6e771c-3e60-408c-9296-46333880b936",
+        "timestamp": 1796129019534
+      }
+    ],
+    "7.7 Composition (c): the Step heading, the promise and the marks": [
+      {
+        "executionId": "666f7c8c-c34e-4ee1-9202-80abae2aabd6",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796130163962
+      },
+      {
+        "executionId": "666f7c8c-c34e-4ee1-9202-80abae2aabd6",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796130286744
+      },
+      {
+        "executionId": "d4f88600-c847-4364-83b2-d6668e0ec590",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796131498718
+      },
+      {
+        "executionId": "d4f88600-c847-4364-83b2-d6668e0ec590",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796131594561
+      },
+      {
+        "executionId": "9c7c26f9-7ca0-4a00-acab-1fe36923c41b",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796132715299
+      }
+    ],
+    "7.8 Composition (d): \"One input, two answers.\"": [
+      {
+        "executionId": "97f32253-83df-4f9a-a473-dc45ce2fc65e",
+        "chatSessionId": "sess_084e6099-899e-4ccb-bd69-689b3eb0fdf1",
+        "timestamp": 1796133415637
+      }
+    ],
+    "7.9 Composition (e): the coverage rows and the three facts": [
+      {
+        "executionId": "a4b67642-9104-4f05-8038-c69a6908b647",
+        "chatSessionId": "sess_96756a67-fd6f-42ec-a612-5089fae0e115",
+        "timestamp": 1796133842017
+      }
+    ],
+    "7.10 Composition (f): \"Built inside Kiro.\", \"Load your own run.\", the end of the page and the two page heights": [
+      {
+        "executionId": "cfffc089-a2cb-4e7a-ac17-c46c1198c51a",
+        "chatSessionId": "sess_da71eb5c-567a-4f84-acb9-0e30724da7b9",
+        "timestamp": 1796134283594
+      }
+    ],
+    "7.11 Redraw the Seals so that they read at 20 px": [
+      {
+        "executionId": "b450ac44-cb6c-414e-ab48-55fd7547a0f8",
+        "chatSessionId": "sess_f79cb5e8-7ba8-467d-8677-39038dd737b0",
+        "timestamp": 1796134815764
+      }
+    ],
+    "7.12 Finish the spacing of the Landing": [
+      {
+        "executionId": "b3c09211-7d5e-44d5-b988-6456070436ca",
+        "chatSessionId": "sess_71c50f0c-ae19-46ae-8b40-94292cf4cfaf",
+        "timestamp": 1796136035326
+      }
+    ]
+  }
+}

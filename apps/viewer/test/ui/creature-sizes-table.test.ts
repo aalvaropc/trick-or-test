@@ -1,5 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
-import { useEffect } from "react";
+import { createElement, type ReactNode, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RunProvider, useRun } from "../../src/app/run-context.js";
 import { CREATURE_SIZES, type CreaturePlace } from "../../src/bestiary/creature-sizes.js";
@@ -8,7 +8,6 @@ import { parseFile } from "../../src/loader/parse.js";
 import { buildRunModel, type RunModel } from "../../src/loader/run-model.js";
 import type { ParsedFile } from "../../src/loader/types.js";
 import { Hunt } from "../../src/screens/Hunt.js";
-import { Landing } from "../../src/screens/Landing.js";
 import { PlainView } from "../../src/screens/PlainView.js";
 import { Specimen } from "../../src/screens/Specimen.js";
 import { Verdict } from "../../src/screens/Verdict.js";
@@ -40,13 +39,8 @@ function Loader({ value }: { value: RunModel }) {
   return null;
 }
 
-const renderScreen = (screen: React.ReactNode) =>
-  render(
-    <RunProvider>
-      <Loader value={model()} />
-      {screen}
-    </RunProvider>,
-  );
+const renderScreen = (screen: ReactNode) =>
+  render(createElement(RunProvider, null, createElement(Loader, { value: model() }), screen));
 
 /** The class of the container that decides the creature size of a place (design, "Static and DOM checks"). */
 const PLACE_CONTAINERS: [string, CreaturePlace][] = [
@@ -72,22 +66,22 @@ beforeEach(() => {
     vi.fn(async () => new Response("", { status: 404 })),
   );
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-const screens: [string, () => React.ReactNode, boolean][] = [
-  ["verdict", () => <Verdict />, true],
-  ["hunt", () => <Hunt />, true],
-  ["specimen", () => <Specimen mutantId="m6" />, true],
-  ["plain view", () => <PlainView />, false],
-  ["landing", () => <Landing />, false],
+const screens: [string, () => ReactNode, boolean][] = [
+  ["verdict", () => createElement(Verdict), true],
+  ["hunt", () => createElement(Hunt), true],
+  ["specimen", () => createElement(Specimen, { mutantId: "m6" }), true],
+  ["plain view", () => createElement(PlainView), false],
 ];
 
 describe("creature sizes", () => {
   for (const [name, make, draws] of screens) {
-    it(`13.23 every svg of the ${name} screen has width and height equal to its place`, () => {
+    it(`bestiary-viewer 13.23 every svg of the ${name} screen has width and height equal to its place`, () => {
       const { container } = renderScreen(make());
       // The 14 px state mark next to each state label (10.5) is a shape icon, not a creature.
       for (const mark of container.querySelectorAll("svg.creature-link__shape")) {
@@ -107,8 +101,8 @@ describe("creature sizes", () => {
     });
   }
 
-  it("13.23 the verdict screen draws a creature in every one of its places", () => {
-    const { container } = renderScreen(<Verdict />);
+  it("bestiary-viewer 13.23 the verdict screen draws a creature in every one of its places", () => {
+    const { container } = renderScreen(createElement(Verdict));
     const sizes = new Set(
       [...container.querySelectorAll("svg:not(.creature-link__shape)")].map(expectedSize),
     );
@@ -117,7 +111,7 @@ describe("creature sizes", () => {
     expect(sizes.has(CREATURE_SIZES.speciesLegend)).toBe(true);
   });
 
-  it("13.18 the sizes table matches the requirement", () => {
+  it("bestiary-viewer 13.18 the sizes table matches the requirement", () => {
     expect(CREATURE_SIZES).toEqual({
       sealDrawing: 64,
       sealCreature: 56,

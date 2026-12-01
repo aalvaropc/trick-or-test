@@ -23,6 +23,9 @@ export type CreatureMutant = {
   requirement?: string | undefined;
 };
 
+/** Options of `creature`. `closedEyeSurvivor` draws a survivor's eyes as closed lids; other states ignore it. */
+export type CreatureOptions = { closedEyeSurvivor?: boolean | undefined };
+
 const MAX_JITTER = VIEW_BOX.width * 0.08;
 
 const num = (n: number): string => String(Math.round(n * 10) / 10);
@@ -103,6 +106,7 @@ function element(
   kindAttr: string,
   style: StateStyle,
   shadeId: string,
+  closedEyes = false,
 ): string {
   const [a, b, c, d] = descriptor.points;
   const paint =
@@ -121,6 +125,10 @@ function element(
     case "limb":
       return `<line ${paint.replace(`fill="${style.fill}"`, 'fill="none"')} x1="${num((a as Point)[0])}" y1="${num((a as Point)[1])}" x2="${num((b as Point)[0])}" y2="${num((b as Point)[1])}"/>`;
     case "eye":
+      if (style.eyes && closedEyes) {
+        const [x, y] = a as Point;
+        return `<path ${kindAttr} fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth}" d="M ${num(x - 4)} ${num(y)} Q ${num(x)} ${num(y + 5)} ${num(x + 4)} ${num(y)}"/>`;
+      }
       return style.eyes
         ? `<circle ${kindAttr} fill="${LIT_EYE_COLOR}" cx="${num((a as Point)[0])}" cy="${num((a as Point)[1])}" r="4"/>`
         : "";
@@ -146,6 +154,7 @@ export function creature(
   state: CreatureState,
   mutant: CreatureMutant,
   renderSize?: number,
+  options?: CreatureOptions,
 ): string {
   const rand = mulberry32(fnv1a32(seed));
   const moved = new Map<string, Point>();
@@ -160,9 +169,10 @@ export function creature(
   };
   const { minX, minY, width, height } = VIEW_BOX;
   const style = stateStyle(state);
+  const closedEyes = state === "survivor" && options?.closedEyeSurvivor === true;
   const shadeId = `shade-${fnv1a32(seed).toString(16)}`;
   const body = (CREATURE_CONFIG[species] ?? CREATURE_CONFIG.Unclassified)
-    .map((d) => element(d, jitter, `data-kind="${d.kind}"`, style, shadeId))
+    .map((d) => element(d, jitter, `data-kind="${d.kind}"`, style, shadeId, closedEyes))
     .join("");
   const glyphText =
     species === "Oathbreaker" && mutant.requirement !== undefined

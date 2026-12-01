@@ -16,34 +16,37 @@ const COLOUR = {
 type Kind = keyof typeof COLOUR;
 
 /** Each seal has its own shape, so status never rests on colour alone. */
-function SealDrawing({ kind }: { kind: Kind }) {
+export function SealDrawing({ kind }: { kind: Kind }) {
   const common = { stroke: COLOUR[kind], strokeWidth: 3, fill: "none" };
+  const ring = { ...common, strokeWidth: 5 };
   let shape: ReactNode;
   switch (kind) {
     case "closed":
-      shape = (
-        <>
-          <circle cx="32" cy="32" r="24" {...common} fill={COLOUR.closed} fillOpacity="0.25" />
-          <circle cx="32" cy="32" r="14" {...common} />
-        </>
-      );
+      shape = <circle cx="32" cy="32" r="27" fill={COLOUR.closed} />;
       break;
     case "cracked":
       shape = (
         <>
-          <path d="M32 8 A24 24 0 0 0 8 32 A24 24 0 0 0 32 56 L28 40 L36 30 L30 20 Z" {...common} />
+          <circle cx="32" cy="32" r="27" {...ring} />
           <path
-            d="M36 8 A24 24 0 0 1 56 32 A24 24 0 0 1 36 56 L34 40 L42 30 L36 20 Z"
-            {...common}
+            d="M35.6 5 L24.8 24.8 L39.2 35.6 L26.6 59"
+            {...ring}
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </>
       );
       break;
     case "empty":
-      shape = <circle cx="32" cy="32" r="24" {...common} strokeDasharray="5 4" />;
+      shape = <circle cx="32" cy="32" r="27" {...ring} strokeDasharray="9 6.42" />;
       break;
     case "skipped":
-      shape = <path d="M10 32 H54" {...common} />;
+      shape = (
+        <>
+          <circle cx="32" cy="32" r="27" {...ring} />
+          <path d="M18 32 L46 32" {...common} strokeWidth={6} strokeLinecap="round" />
+        </>
+      );
       break;
     case "unrecognised":
       shape = (

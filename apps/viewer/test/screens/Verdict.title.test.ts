@@ -29,53 +29,26 @@ const withStates = (run: RunModel, states: Record<string, "survivor" | "killed">
   }),
 });
 
-describe("screen titles", () => {
-  it("13.6 the Landing title is the product title", () => {
-    expect(screenTitle("landing", {})).toBe("A Bestiary of Bugs Your Tests Never Noticed");
-  });
-
-  it("13.6 the Verdict title says that 1 monster disagrees for one survivor", () => {
+describe("Verdict screen title", () => {
+  it("bestiary-viewer 13.6 the Verdict title says that 1 monster disagrees for one survivor", () => {
     expect(screenTitle("verdict", { run: load(true) })).toBe("1 monster disagrees");
   });
 
-  it("13.6 the Verdict title says that no monster disagrees for zero survivors", () => {
+  it("bestiary-viewer 13.6 the Verdict title says that no monster disagrees for zero survivors", () => {
     const run = withStates(load(true), { m6: "killed" });
     expect(screenTitle("verdict", { run })).toBe("No monster disagrees");
   });
 
-  it("13.6 the Verdict title counts two survivors", () => {
+  it("bestiary-viewer 13.6 the Verdict title counts two survivors", () => {
     const run = withStates(load(true), { m7: "survivor" });
     expect(screenTitle("verdict", { run })).toBe("2 monsters disagree");
   });
 
-  it("13.6 the Verdict title without a Verdict_File is 'Mutants that survived the tests'", () => {
+  it("bestiary-viewer 13.6 the Verdict title without a Verdict_File is 'Mutants that survived the tests'", () => {
     expect(screenTitle("verdict", { run: load(false) })).toBe("Mutants that survived the tests");
   });
 
-  it("13.6 the Verdict title without a run is 'Mutants that survived the tests'", () => {
+  it("bestiary-viewer 13.6 the Verdict title without a run is 'Mutants that survived the tests'", () => {
     expect(screenTitle("verdict", {})).toBe("Mutants that survived the tests");
-  });
-
-  it("13.6 the Specimen title names the Species of the mutant", () => {
-    expect(screenTitle("specimen", { run: load(true), mutantId: "m6" })).toBe("The Oathbreaker");
-    expect(screenTitle("specimen", { run: load(true), mutantId: "m2" })).toBe("The Borderling");
-  });
-
-  it("13.6 the Specimen title for an unknown id is 'Specimen not found'", () => {
-    expect(screenTitle("specimen", { run: load(true), mutantId: "nope" })).toBe(
-      "Specimen not found",
-    );
-  });
-
-  it("13.6 the Specimen title without a run is 'Specimen not found'", () => {
-    expect(screenTitle("specimen", { mutantId: "m6" })).toBe("Specimen not found");
-  });
-
-  it("13.6 the Hunt title is 'The hunt'", () => {
-    expect(screenTitle("hunt", {})).toBe("The hunt");
-  });
-
-  it("13.6 the Plain_View title is 'Plain view'", () => {
-    expect(screenTitle("plain", {})).toBe("Plain view");
   });
 });

@@ -16,6 +16,12 @@
   animation: erase-to-bones 600ms linear 1;
 }
 
+/* The Replay never animates between Steps (bestiary-story 2.8, 2.9). */
+.replay * {
+  transition: none;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
