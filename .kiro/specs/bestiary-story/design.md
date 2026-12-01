@@ -799,3 +799,711 @@ The `landing-before` mode of the script lists every `.woff2` of the build, so it
 | 13.1 | none read `design.md` | none | kept |
 
 Only `font-licences.test.tsx` is retired. No other committed test is edited.
+
+# Group 3: the bar of every screen and the Verdict (Requirements 13 to 21)
+
+This part of the design covers the second message of the spec. The Landing parts above do not change. Behaviour, exact texts and limits are in `requirements.md` (Requirements 13 to 21). This part records decisions, interfaces, the mapping of retired tests and the audit against committed tests.
+
+## Group 3 overview
+
+Decisions:
+
+1. **Functional core, imperative shell** (ADR 0005). Every text, count, choice and limit of the Verdict is a pure function in a new `.ts` file with no `react` import (`boundaries.test.ts` 12.8 forbids it). New `.tsx` components call them and draw.
+2. **No field is added** to `computeHeadlineCounts`, `HeadlineCounts`, `SealEntry`, `TimelineEntry`, `RunModel` or `Mutant`. New data comes from new functions that read `RunModel`, `computeCoverageView` and `buildTimeline`.
+3. **The bar is derived** from `screen` and "a Run is open" in `ScreenFrame`. No new required prop.
+4. **The Run_Origin lives in the run context**, next to the Run and never inside it (see "Run_Origin").
+5. **The DOM is in the narrow order.** The wide layout is CSS grid on the same DOM (`order` is not used for the Verdict, only grid placement).
+6. **Seals, the card creature and the stray drawings are the only `svg`.** Marks, squares, arrows and the sign of a `details` are CSS shapes (Requirement 19, criterion 4).
+7. **Every Verdict rule is scoped** under `.page[data-screen="verdict"]`, except the rules of the bar, which are scoped under the four screens of Requirement 17.
+8. **The Verdict keeps the data font for prose in this group** and sets no rule with `var(--font-prose)`. Each prose element has its own class, listed once in "Prose classes of the Verdict".
+9. **The `verdict` case of `screenTitle`, and `Verdict.title.test.ts`, stay unchanged and unused by the Verdict_Screen until the owner retires that test.**
+10. No dependency, no token, no inline style, no animation or transition is added.
+
+```mermaid
+flowchart TB
+    subgraph Shell["Shell (.tsx)"]
+        Verdict --> ScreenFrame
+        Verdict --> RunLine & RunSwitch & Lead & Figures & PromiseCard
+        Verdict --> ChecksBlock & PromisesBlock & ClaimsBlock & StraysBlock & VerdictFoot
+        PromisesBlock --> SealGrid
+        PromiseCard --> Creature
+        SealGrid --> SealDrawing & CreatureLink
+        StraysBlock --> Creature
+        ScreenFrame --> barLinks
+        App --> RunProvider
+    end
+    subgraph Core["Core (.ts, no react)"]
+        plantedCounts
+        verdictHeadline
+        runLine
+        leadSentences
+        buildFigures
+        chooseCard & cardView
+        buildChecks
+        groupPromises
+        buildClaims
+        buildStrayRows
+        footLines & runFileLinks
+        nextRunState
+    end
+    plantedCounts --> verdictHeadline & leadSentences & buildFigures
+    computeCoverageView --> groupPromises & chooseCard & leadSentences
+    buildTimeline --> chooseCard
+```
+
+## Bar and frame (Requirement 13, Requirement 17)
+
+### ScreenFrame
+
+`ScreenFrame` keeps its props `screen`, `title`, `eyebrow`, `intro` and `children`, and its exports `SCREEN_NAMES`, `ScreenId` and `ScreenFrame`. It calls `barLinks(screen, run !== undefined)` and draws the result.
+
+```ts
+// src/app/bar-links.ts (pure)
+export type BarLink = { href: string; label: string; current: boolean };
+export function barLinks(screen: ScreenId, hasRun: boolean): BarLink[];
+```
+
+| Run open | Links in order | `aria-current="page"` |
+| --- | --- | --- |
+| no | Plain view (`#/plain`) | on Plain view only when `screen` is `plain` |
+| yes | Verdict (`#/verdict`), History (`#/hunt`), Plain view (`#/plain`) | on the link of `verdict`, `hunt` or `plain` when that is the shown screen; none on `landing` and `specimen` |
+
+- "History" is the label of the link only. The code that holds `SCREEN_NAMES`, the document title and the Hunt `<h1>` is not edited, and sealed tests already fix those values, so this group adds no test for them.
+- The mark is `<p className="page__mark">` holding one `<a href="#/">Trick or Test</a>` on every screen except `landing`, where it holds plain text. The `textContent` of `p.page__mark` is "Trick or Test" in both cases.
+- The header has the children `page__mark`, `eyebrow`, `page__title`, `page__nav`, `intro`, as `ScreenFrame.tsx` draws them today. The children without `eyebrow` and `intro` stay `page__mark`, `page__title`, `page__nav` in that order. The header gains two attributes: `data-links="1"` or `data-links="3"` (the number of links of the bar) and `data-eyebrow="true"` (only when the screen passes an `eyebrow`). The style sheets read them, so no `:has()` and no wrapper is needed. An attribute does not change `kids.map(k => k.className)`, and the rule drawn by a pseudo-element is not a child, so `ScreenFrame.design.test.tsx` 13.5 (exact child class names) stays true.
+- The links of `.page__nav` stay direct children of the `nav` (`ScreenFrame.design.test.tsx` 13.19, `demo-links.test.tsx` 10.3).
+- Tab order is the DOM order: mark link, nav links, content (criterion 13.10).
+
+### Frame layout (Requirement 17)
+
+All rules are style rules scoped under `.page:is([data-screen="verdict"], [data-screen="specimen"], [data-screen="hunt"], [data-screen="plain"])`, called "the four screens" below. The Landing keeps Requirement 12.
+
+- **Header as the Landing's grid, no wrapper.** The Landing rules in `src/styles/layout.css` (`.page[data-screen="landing"] .page__header` and the rules under it) are the model: two columns `minmax(0, 1fr) auto`, rows for mark and nav, rule, eyebrow, title, intro, `grid-template-areas: "mark nav" "rule rule" "eyebrow eyebrow" "title title" "lede lede"`, `align-items: center`, `gap: 0 2rem`, `padding-bottom: 0`, `border-bottom: 0`. The four screens get the same rules, copied under the scoped selector (the base `.page__header` rule with its `border-bottom` and `padding-bottom` is not edited; the scoped rule overrides it, as the Landing's does). Grid areas change paint position only, so DOM order is untouched. `.page__mark` is `grid-area: mark`, `.page__nav` is `grid-area: nav`, `.page__title` is `grid-area: title`. The eyebrow, which has no class of its own on every screen, is placed by position: `.page__header > :not(.page__mark):not(.page__title):not(.page__nav)` is `grid-area: eyebrow`, and a later, more specific rule `.page__header > .page__title ~ :not(.page__nav)` puts the element after the title (the intro) in `lede`. Empty rows have height 0 because the row gap is 0. The Landing's own classes (`.landing__eyebrow`, `.landing__intro`) and rules are not touched.
+- **The one rule** is drawn as the Landing draws it: `.page__header::before { content: ""; grid-area: rule; border-top: 1px solid var(--rule) }`, on its own grid row. It is not a border of the `<h1>`. A screen with an eyebrow therefore has the order mark and nav, rule, eyebrow, `<h1>`, intro (17.2, 17.8). The header has no other border (17.2).
+- **Space under the rule (17.8).** The first element under the rule starts 28px under it from 768px and 16px under it below. Without an eyebrow that element is the `<h1>`: `.page__title { margin-top: 28px }` (16px below 768px). With an eyebrow (`data-eyebrow="true"`) the eyebrow takes that margin and the `<h1>` gets 12px (8px below 768px), as the Landing does with 0.75rem and 0.5rem.
+- **Row height.** The `min-height` belongs to the first grid row, not to the header, because the header also holds the title: `grid-template-rows: minmax(4rem, auto) auto auto auto auto` from 768px (64px) and `minmax(3.5rem, auto) …` below (56px), the same two values the Landing uses. `.page__mark` keeps `min-height: 44px`.
+- **375px with three links (17.1, 17.7).** Content width is 375 − 32 = 343px. The mark is about 125px, three links about 202px plus two gaps of 28px (258px), so 383px does not fit in 343px. From 480px (448px of content) it fits on one row. A rule under `@media (max-width: 479px)` for `.page__header[data-links="3"]` therefore uses `grid-template-columns: minmax(0, 1fr)`, `grid-template-rows: 44px 44px auto auto auto auto` and `grid-template-areas: "mark" "nav" "rule" "eyebrow" "title" "lede"`, with `.page__nav { justify-self: start }`. The two bar rows are 44px each, the 56px minimum does not apply to them, and the header down to the bottom edge of the rule is 44 + 44 + 1 = 89px, at most 100px. The nav keeps `flex-wrap: wrap`, so a narrower window still wraps its links inside the second row. With one link (no Run) the one-row grid applies at every width (mark 125px plus "Plain view" 84px fits in 343px), at least 56px high below 768px.
+- **Page frame.** `padding-top: 0; margin-top: 0` on `.page`, `.page__header` and the row. The unscoped `.page` rule is not touched, because `layout-rules.test.ts` 13.4 reads `base(".page")[0]` and the one narrow `.page` rule. Verdict-only side padding is a scoped rule (see "Verdict composition").
+- **Mark.** `.page__mark a`: display font, 24px, weight 400, bone, `text-transform: none`, `letter-spacing: normal`, `min-height: 44px`, `display: inline-flex`, `text-decoration-line: none`; on hover `text-decoration-line: underline; text-decoration-thickness: 2px`. This is a scoped rule, so the global rule `a` (which `amber-only-lock-log.test.ts` 9.3 reads as the only rule with that exact selector) is not changed.
+- **Nav links.** `data` font 14px, `min-height: 44px`, `display: inline-flex`, `gap` between links 28px, bone, underlined at rest, 2px on hover (inherited from the global `a` rules).
+- **Current link.** The existing rule `.page__nav a[aria-current="page"]` stays, and keeps `font-weight: 700` and `text-decoration-thickness`, because the rewritten 15.11 test reads those two declarations. A scoped rule adds `text-decoration-line: none; border-bottom: 2px solid var(--bone); box-sizing: border-box`, so the link differs from the others by weight and a line. Its height stays 44px.
+- **Landing with a Run open (17.10).** The Landing header already is this grid, with the rows `minmax(3.5rem, auto) auto auto auto auto` under 768px. Three links overflow its second column at 375px. One added rule, `@media (max-width: 479px) { .page[data-screen="landing"] .page__header[data-links="3"] { … } }`, gives it the same one-column areas and rows as above (44px, 44px, rule, eyebrow, title, lede) and `justify-self: start` on the nav. Its selector has four class-level parts, so it out-ranks the committed Landing narrow rule (three) and no Landing rule is edited. The bar is 89px down to the rule. Without a Run (`data-links="1"`) no rule applies, so the committed Landing header tests (`landing-header.e2e.ts`, `landing-finish.e2e.ts`, `demo-links.test.tsx`) read the same boxes as today; they run with no Run open.
+- No `transition` or `animation` is declared anywhere in the header (17.11).
+
+### Test map (bar)
+
+| Criterion | Test |
+| --- | --- |
+| 13.1 to 13.4, 13.7, 13.9 to 13.11 | `test/app/ScreenFrame.bar.test.tsx` (new): exhaustive over five screens and two states; `aria-current` count; mark link or text; header children; nav changes from one link to three when a Run opens, without a route change |
+| 13.1 to 13.3, 13.11 | `test/app/bar-links.test.ts` (new): the ten combinations of `barLinks` |
+| 13.5 | `test/app/ScreenFrame.bar.test.tsx`: the link to `#/hunt` reads "History". Nothing else: sealed tests already fix `SCREEN_NAMES`, the document title and the Hunt `<h1>` |
+| 13.6 | `test/app/ScreenFrame.bar.test.tsx` |
+| 13.8 | the file compiles with the five props only; a render with only those props passes |
+| 15.11 (rewritten, Requirement 20.5) | `test/app/ScreenFrame.bar.test.tsx`: `15.11 the Plain view entry is the current page on the Plain_View`, and the style rule `.page__nav a[aria-current="page"]` has weight at least 600 and `text-decoration-thickness`, plus `17.6` bottom border 2px |
+| 17.1 to 17.7, 17.10, 17.11 | `e2e/bar-layout.e2e.ts` (new, browser): on the Verdict, Specimen, Hunt and Plain view and on the Landing with a Run, at 375, 768 and 1280: the mark, the links, the row, the rule and the height down to the bottom edge of the rule. Nothing under the rule is read on the Specimen, the Hunt and the Plain view |
+| 17.8 | `e2e/bar-layout.e2e.ts`, on the Verdict only: the first element under the rule starts 28px (16px below 768px) under it |
+| 17.9 | no test. This group keeps the `<h1>` size and font, the side padding and the main area of the Specimen, the Hunt and the Plain view as they are, and the owner checks it by eye. A test of it would fix the layout of three screens that later groups rebuild (Requirement 19, criterion 16) |
+
+## Run_Origin (Requirement 21)
+
+The origin is kept in the run context, as a second value next to the Run, never in the Run_Model.
+
+```ts
+// src/app/run-state.ts (pure)
+export type RunOrigin = "before" | "after";
+export type RunState = { run: RunModel | undefined; origin: RunOrigin | undefined };
+export type RunEvent =
+  | { kind: "file-load"; result: Result<RunModel, LoadError> }
+  | { kind: "demo-load"; origin: RunOrigin; result: Result<RunModel, LoadError> };
+export function nextRunState(state: RunState, event: RunEvent): RunState;
+```
+
+- A failed load of either kind returns `state` unchanged, so the Run and the origin are kept (21.1, as Viewer-spec criterion 1.7).
+- A successful `file-load` sets `{ run, origin: undefined }`. A successful `demo-load` sets `{ run, origin }`.
+- `RunProvider` holds one `useState<RunState>` and drives it with `nextRunState`. `RunContextValue` becomes `{ run, origin, applyLoad, applyDemoLoad }`.
+  - `applyLoad(result)` keeps its one argument and its meaning. It is a `useCallback` with no dependency, so `Shell`'s effect does not restart. Its context value `run` stays the same object after a failed load (`run-context.test.tsx` 1.7 uses `toBe`).
+  - `applyDemoLoad(result, origin)` is new. `Shell` in `App.tsx` calls it in the demo effect instead of `applyLoad`, with `origin = demo`. The effect dependencies become `[demo, applyDemoLoad]`.
+- Every committed Loader and `run-context` check stays valid: `useRun()` still returns `run` and `applyLoad`; nothing reads the exact keys of the value. `buildRunModel` and the Run_Model are not touched. Nothing is written to storage or a cookie (`run-context.test.tsx` 11.9, `cross-cutting.test.tsx` 11.9).
+- `Verdict` reads `origin` from `useRun()`. A click on "after the hunt" while on the Verdict goes to `#/demo/after`. `Shell` shows the Landing notice "Opening the demo run." while the fetch runs, keeps the previous Run, then replaces the Run and the origin and moves to `#/verdict`. A failed fetch leaves the previous Run and origin in place.
+- Property test (Property 22) and example tests: `test/app/run-state.test.ts`, `test/app/run-state.property.test.ts`, and an App test `test/app/run-origin.test.tsx` (demo before, demo after, then a file drop clears the origin; a failed demo keeps it).
+- This block goes in the last task of the group, because it is the first to be cut. Without it, `origin` is `undefined`, the switch and the files line are not drawn, and Requirements 13 to 20 stand alone.
+
+## New files
+
+All pure files are under `apps/viewer/src/screens/verdict/` unless stated. Each has its own test in `apps/viewer/test/screens/verdict/` (mirror path). `.tsx` files hold no logic beyond layout.
+
+| File | Content | Criteria |
+| --- | --- | --- |
+| `src/app/bar-links.ts`, `src/app/run-state.ts` | as above | 13, 21.1, 21.2 |
+| `planted.ts` | `plantedCounts`, `isPlanted` | 14.1, 14.5, 14.9 |
+| `headline-text.ts` | `verdictHeadline` | 14.1 to 14.5 |
+| `run-line.ts` | `runLineParts`, `formatRunTime` | 14.6 |
+| `lead.ts` | `leadSentences` | 14.7, 14.8 |
+| `figures.ts` | `buildFigures`, `formatPercent` | 14.9 to 14.11 |
+| `card.ts` | `chooseCard`, `cardView` | 15 |
+| `checks.ts` | `buildChecks` | 16.1 to 16.5 |
+| `promise-groups.ts` | `groupPromises`, `statusWord`, `promiseLegend` | 16.6 to 16.13 |
+| `claims.ts` | `buildClaimRows`, `claimsHeading`, `claimsSentence`, `claimsLegend` | 16.15 to 16.19 |
+| `strays.ts` | `buildStrayRows`, `straysHeading`, `twinsSentence` | 16.20 to 16.25 |
+| `foot.ts` | `footLines`, `runFileLinks` | 16.26, 21.5 |
+| `state-words.ts` | the four state words of `CreatureLink` | 15.4, 16.24 |
+| `Verdict.tsx` (rewritten), `RunLine.tsx`, `RunSwitch.tsx`, `Lead.tsx`, `Figures.tsx`, `PromiseCard.tsx`, `ChecksBlock.tsx`, `PromisesBlock.tsx`, `SealGrid.tsx` (rewritten), `ClaimsBlock.tsx`, `StraysBlock.tsx`, `VerdictFoot.tsx` | components | all |
+
+Files that leave the Verdict with their rules and classes (Requirement 19.5): `WhoKilledPanel.tsx`, `StraysStrip.tsx`, `SpeciesLegend.tsx`. `Headline.tsx` stays and is not drawn by the Verdict (see "Conflicts with committed tests", conflict 1).
+
+## The Verdict block by block (Requirements 14 to 16)
+
+All functions are total: they never throw on a Run_Model that lacks an optional field. They use `m.requirement !== undefined` as "is a planted bug", the same test as `computeHeadlineCounts`, so the counts of the Verdict and of the Plain_View agree.
+
+### Counts (`planted.ts`)
+
+```ts
+export type PlantedCounts = { total: number; caught: number; gotThrough: number; inTheDark: number; survivors: number };
+export function plantedCounts(model: RunModel): PlantedCounts;
+```
+
+- `caught` is the number of planted bugs in state `killed` (a Timeout is `killed` in the Run_Model). `survivors` is the number in state `survivor` and `inTheDark` the number in state `in-the-dark`. `gotThrough = survivors + inTheDark`. `total = caught + gotThrough`. Ghosts and not-counted mutants are out.
+- This does not use `mutantCounts`.
+
+### Headline (`headline-text.ts`, criterion 14.1 to 14.5)
+
+```ts
+export function verdictHeadline(counts: PlantedCounts): string;
+```
+
+- `total` 0: "No planted bug was counted." Otherwise "C of T planted bugs caught." where "planted bug" is singular if and only if `total` is 1, then one space, then "None got through." (N = 0), "One got through." (N = 1) or "N got through." (N > 1).
+- The result is one string, drawn as one text node in the `<h1>` (no child element), so no word of it is coloured.
+- Without a Verdict_File, `Verdict` passes the existing title text "Mutants that survived the tests" to `ScreenFrame` as a literal in `Verdict.tsx`. It does not call `screenTitle` (`screenTitle("verdict")` and `Verdict.title.test.ts` stay unchanged and unused by the Verdict).
+
+### Run line and switch (`run-line.ts`, criteria 14.6, 21.3, 21.4)
+
+```ts
+export type RunLineParts = { specName: string | undefined; rest: string[] };
+export function runLineParts(verdict: Verdict | undefined): RunLineParts | undefined;
+export function formatRunTime(timestamp: string): string | undefined;
+```
+
+- `rest` holds, in order and only when present: `"N tests"` (`"1 test"` for 1, from `baselineTests`), `"commit <first 7>"` (the whole value when shorter), `"<YYYY-MM-DD>, <HH:MM> UTC"`.
+- `formatRunTime` accepts only `^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?Z$` and returns `undefined` otherwise. The time is read from the text, never parsed through `Date`, so there is no time-zone or locale effect.
+- The component draws `<p className="verdict__run-line"><span className="verdict__spec-name">cart-pricing</span> · 47 tests · …</p>`. The spec name is the one coloured word (bone, bold). Its `textContent` is the whole line, and the tests read it by class.
+- The switch is `<div role="group" aria-label="Which run" className="verdict__switch">` with two `<a>` (`#/demo/before`, `#/demo/after`). The one named by the origin has `aria-current="true"`. `RunLine` and the switch share a row, `.verdict__head`. It is a wrapping flex row wide and a column below 768px (21.4). The switch is not drawn when `origin` is `undefined`.
+
+### Lead (`lead.ts`, criteria 14.7, 14.8)
+
+```ts
+export function leadSentences(input: { tests: number | undefined; stryker: StrykerCounts | undefined; planted: PlantedCounts; unguarded: number; coverage: number }): string[];
+```
+
+- S1 when `tests` is defined and at least 1: "All N tests pass." (N = 1: "The only test passes."). S2 when `stryker` exists: "StrykerJS scores them D of T." (after "The only test passes.": "StrykerJS scores it D of T."; without S1: "StrykerJS scores the tests D of T."). S3 when `planted.total >= 1` and `coverage >= 1`: "One promise was broken and no test failed." (U = 1), "U promises were broken and no test failed." (U > 1), "Every broken promise made a test fail." (U = 0).
+- `unguarded` is the number of `computeCoverageView` entries whose status is `unguarded` (a promise with a surviving planted bug is never guarded there).
+- The component joins the sentences with one space in one `<p className="verdict__lead">`. With no sentence, the paragraph is not drawn.
+
+### Figures (`figures.ts`, criteria 14.9 to 14.11)
+
+```ts
+export type Tone = "good" | "bad" | "plain";
+export type FigureValue = { text: string; caption: string | undefined; tone: Tone; testId: string | undefined };
+export type FigureEntry = { id: "planted" | "promises" | "stryker" | "tests" | "killed"; label: string; values: FigureValue[]; wide: boolean };
+export function buildFigures(model: RunModel): FigureEntry[];
+export function formatPercent(detected: number, total: number): string;
+```
+
+- The entries and their conditions are those of 14.9. Entry "Planted bugs" draws "caught", "got through" and, when `inTheDark` is not 0, "in code no test runs". "Promises" counts the seals of `computeCoverageView`: guarded, unguarded, set aside (`skipped`), and only when not 0 "no bug planted" (`unattacked`) and "unrecognised status". "StrykerJS score" draws "D of T" and "P % of its own changes caught", only when `total >= 1`. "Tests" draws the number of baseline tests and "P property, E example". The last entry is labelled "K caught in all, planted bugs and strays" and draws four parts, "B by both kinds of test", "P by property tests only", "E by example tests only" and, when U' is not 0, "U' with no test named". `wide` is true for it.
+- `formatPercent` uses integer arithmetic: tenths = `floor((2000 * D + T) / (2 * T))`, printed `${floor(tenths / 10)}.${tenths % 10}`. This is half-up rounding with no floating-point error.
+- Tone (18.10): "caught" and "guarded" are `good`; "got through" and "unguarded" are `bad` when not 0 and `plain` at 0; every other number is `plain`.
+- Test hooks (see conflict 1): the number of "caught" carries `data-testid="headline-killed"` and the number of "got through" carries `data-testid="headline-surviving"`. Both hold digits only.
+- Markup: `<dl className="verdict__figures">`, one `<div className="verdict__figure">` per entry with one `<dt className="verdict__figure-label">` and one or more `<dd>`. A `<dd>` holds `<span className="verdict__figure-number" data-tone="good">24</span><span className="verdict__figure-caption">caught</span>`, so the `textContent` of the `dd` is "24 caught" and the coloured number is a span with its own class. The killed entry has four `<dd>` (one per part).
+
+### The card (`card.ts`, Requirement 15)
+
+```ts
+export type CardChoice = { kind: 1 | 2; mutant: Mutant; entry: SealEntry; moreUnguarded: number };
+export function chooseCard(coverage: readonly SealEntry[], mutants: readonly Mutant[], timeline: readonly TimelineEntry[]): CardChoice | undefined;
+export type CardView = { /* strings only: see below */ };
+export function cardView(model: RunModel, choice: CardChoice): CardView;
+```
+
+- **Case 1.** Among the coverage entries in coverage order, the first with status `unguarded` that has a survivor or a planted bug in the dark (a mutant with `requirement` equal to the criterion id). The mutant is its first survivor in Run_Model order, or, with none, its first planted bug in the dark. `moreUnguarded` is the number of unguarded promises minus 1.
+- **Case 2.** Only when no promise is `unguarded` and `timeline.length >= 2`. Take `newlyKilledIds` of the last timeline entry. For each guarded coverage entry in order, take the first id in `newlyKilledIds` order whose mutant has that requirement and state `killed`. The first match wins.
+- Otherwise `undefined`: no Card, and the left column takes the full width.
+- `chooseCard` takes the coverage entries from `computeCoverageView` and the timeline from `buildTimeline`. It does not change either type.
+- `cardView` holds: species name; state word (`<Species> · survived`, `· no test runs this code`, `· killed`); `#/mutant/<id>` through `mutantHash` (existing, exported by `CreatureLink.tsx`); id and status word; "Requirement <n>, <title>" (`<n>` is the part before the first dot; "Requirement <n>" alone when the title is missing); the Criterion_Text; the line of 15.2 or 15.3; the `description` read from `model.report.files[mutant.file].mutants` by id (the Run_Model's Mutant has no description and does not gain one); "<file> · line <n>"; `witnessView` (reused from `landing-witness.ts`) with only the rows where `differs` is true, or the two texts; and `K of N`, where K is `killingTests.length` of the mutant's Verdict entry and N is `baselineTests.length`. Each part is `undefined` when its source is absent, and the component does not draw it.
+- Markup: `<article className="verdict__card" aria-label="…">`. Left part: `<div className="specimen__plate">` holding the `Creature` (place `specimenPlate`, so its `svg` has width and height 320 and CSS scales it to 200), then `<p className="verdict__card-state">Oathbreaker · <span className="verdict__card-state-word" data-state="survivor">survived</span></p>`, then `<a className="button button--primary verdict__card-cta" href="#/mutant/…">Open the autopsy</a>`. Right part: `<p className="verdict__card-head"><SealDrawing/> <span className="verdict__card-id" data-status="unguarded">7.4 unguarded</span> <span className="verdict__card-req">Requirement 7, Tax and Total</span></p>` (the Seal is hidden from assistive technology), the note `<p className="verdict__card-note">`, the Criterion_Text in `<p className="verdict__card-text"><CriterionText/></p>`, then `<dl className="verdict__card-facts">` with `dt` "The bug", "The proof", "Tests that failed". "The bug" `dd` holds `<p className="verdict__card-bug">` and `<p className="verdict__card-where">`. "The proof" `dd` holds a table with `th` "Field", "Spec says", "Bug gives" and `td.verdict__proof-bug` for the ember cells, or two labelled `p`. "Tests that failed" `dd.verdict__card-failed` carries `data-tone="bad"` (K = 0) or `data-tone="good"`.
+- The existing class `.specimen__plate` already has rules (screens.css, with a `min-width: 1024px` rule). The Verdict overrides them under `.page[data-screen="verdict"] .specimen__plate` (scoped, per 19.6), so the Specimen keeps its size.
+- `Creature` state for the card is `survivor`, `in-the-dark` or `killed`, taken from the mutant's state. With `state === "killed"` the erase animation can run when the state changes; it never does here, because the card mounts in its final state, and `motion.css` already disables it under reduced motion.
+
+### Checks (`checks.ts`, Requirement 16.1 to 16.5)
+
+```ts
+export type CheckBand = { heading: string; numbers: { value: number; caption: string }[] };
+export function buildChecks(counts: MutantCounts | undefined): CheckBand | undefined;
+```
+
+- `A` is the sum of the seven numbers of `counts.spec`; `undefined` when `counts` is absent or `A < 1`.
+- The four numbers are A, A − NotApplicable − CompileError, that minus InvalidWitness, and that minus Ghost. Captions are those of 16.4. By construction each is at most the one before (Property 17).
+- Heading: "All A planted bugs passed every check." when the fourth equals A (A = 1: "The planted bug passed every check."); otherwise "P of A planted bugs passed every check." ("planted bug" when A = 1).
+- Markup: `<ol className="checks__band">`, one `<li>` per number. The arrow is `<span className="checks__arrow" aria-hidden="true">→</span>` in the `li` after the first. The number and its caption are two spans (`checks__number`, `checks__caption`) inside the same `li`, so the text of the `li` is "25 written from the spec".
+
+### Promises (`promise-groups.ts`, Requirement 16.6 to 16.14)
+
+```ts
+export type PromiseGroup = { number: string; title: string | undefined; rows: SealEntry[]; counts: { word: string; count: number }[]; open: boolean };
+export function groupPromises(entries: readonly SealEntry[], requirements: readonly RequirementTitle[] | undefined): PromiseGroup[];
+export function statusWord(entry: SealEntry): string;
+export function promiseLegend(entries: readonly SealEntry[]): { status: SealEntry["status"]; count: number; text: string }[];
+```
+
+- The group key is the part of the Criterion id before the first dot (the whole id with no dot). Groups follow the order of first appearance. `open` is true when a row has status `unguarded`. Counts follow the order guarded, unguarded, set aside, no bug planted, unrecognised status, and omit zero counts.
+- `statusWord`: guarded → "guarded", unguarded → "unguarded", skipped → "set aside", unattacked → "no bug planted", unrecognised → "unrecognised status". The words "skipped" and "no mutant bred" are no longer drawn (the sealed `SealGrid.test.tsx` that fixed them is retired).
+- `promiseLegend` has one entry for each status with at least one promise: "guarded: the planted bug was caught", "unguarded: it got through", "set aside: no bug can show it", "no bug planted", "unrecognised status".
+- **`SealGrid({ model })` is rewritten but keeps its export, its `SealDrawing` export and the literal `const COLOUR = {…} as const;`.** It draws only from `computeCoverageView(model)` and `model.verdict?.requirements`. It reads nothing else, so the sealed `SealGrid.design.test.tsx` and `criterion-text.test.tsx` models (`{ report: {}, verdict: { coverage }, history: [], mutants: [] }`) still render.
+- Markup: `<div className="seal-grid">` holding one `<details className="promise-group" open={group.open}>` per group. The `summary` holds, as separate elements: `<span className="promise-group__number">`, `<span className="promise-group__title">` (omitted without a title), `<span className="promise-group__seals">` with one `SealDrawing` per promise (18px by CSS, `aria-hidden`, no text), and `<span className="promise-group__counts">` with `<span>N guarded</span> · <span className="promise-group__unguarded">1 unguarded</span>`. The `<ul className="promise-group__rows">` holds one `<li className="seal" data-testid="seal-<id>" data-seal="…">` per promise, with the Seal as its first `svg`, `<h3 className="seal__criterion">`, `<div className="seal__body">` (the `<p className="seal__text">` only when the entry has text; for a set-aside promise `<p className="seal__set-aside">Set aside.</p>` then `<p className="seal__reason">`; for an unrecognised status `<p className="seal__reason">` with the raw status), and `<div className="seal__aside">` with `<p className="seal__label" data-status="…">` and, for an unguarded promise, `<ul className="seal__survivors">` of `CreatureLink` at place `sealCreature`.
+- `.seal__text` holds the Criterion_Text only and `.seal__reason` holds the reason only (`criterion-text.test.tsx` 15.6 to 15.8 read their whole text). The only links in a row are the survivor links (`SealGrid.design.test.tsx` 13.12 lists them).
+- A closed `details` is not hidden from jsdom, so every committed test that queries a row finds it. The `summary` of jsdom has `tabIndex` 0 (checked), so `cross-cutting.test.tsx` 10.6 passes with `summary`.
+- The sign of a `summary` (18.19) is a chevron made of CSS and nothing else: the browser marker is removed (`list-style: none`, `::-webkit-details-marker { display: none }`) and a `summary::before` box of 8px by 8px with `border-right: 2px solid var(--mist); border-bottom: 2px solid var(--mist)` is turned by `transform: rotate(-45deg)` (pointing right) while closed and `rotate(45deg)` (pointing down) under `details[open] > summary::before`. It is placed before the number (first in the flex row of the summary). It is a pseudo-element, so it is not an `svg`, an image or a text glyph, it is not in the accessibility tree (no `content` text, so it is hidden from assistive technology), and it carries no `transition` and no `animation`. The `promise-group__number` is therefore the first element of the summary in the DOM.
+- `PromisesBlock` draws the heading ("All P promises of the spec", or "The 1 promise of the spec" for P = 1), the line, the legend (`<ul className="promises__legend">`, one `<li>` per status with its Seal and its text), and `SealGrid`. The legend lines of this block and of the claims block share one rule: data font, 14px, `var(--bone-dim)`, `gap: 8px` between a mark and its text, `column-gap: 24px` between two entries (18.19). The Seal in a legend entry stays 18px.
+
+### Claims (`claims.ts`, Requirement 16.15 to 16.19)
+
+```ts
+export type ClaimOutcome = "held" | "not-held-others" | "not-held-none" | "unchecked" | "unknown";
+export type ClaimRow = { file: string | undefined; name: string; claims: { criterion: string; outcome: ClaimOutcome }[] };
+export function buildClaimRows(tests: readonly BaselineTest[]): ClaimRow[];
+export function claimsHeading(counts: ClaimCounts): string;
+export function claimsSentence(counts: ClaimCounts): string | undefined;
+export const OUTCOME_TEXT: Record<ClaimOutcome, string>;     // text of a mark in a row
+export const OUTCOME_LEGEND: Record<ClaimOutcome, string>;   // text of a legend entry
+```
+
+- The block is drawn when `claimCounts` exists and at least one baseline test has a claim. A row exists for each test that has at least one claim, in list order. The id is split at the first `::` into file and name.
+- Outcome mapping: `held` → held; `not-held` with `otherTestsKilledAll === true` → `not-held-others`; any other `not-held` → `not-held-none`; `unchecked`; `unknown-criterion` → `unknown`.
+- C is `held + notHeld` and never `total`. Sentence rule (16.16), tried in this order: F = 0; X + Y ≠ F; Y = 0; X = 0; otherwise the two-number form. Each singular form is used if and only if F = 1.
+- Markup: `<ul className="claims__rows">` with `<li className="claim">` per row holding `<p className="claim__file">`, `<p className="claim__name">` and `<ul className="claim__marks">`. Each mark is its own `<li className="claim__item" data-outcome="held">` holding `<span className="claim__mark" aria-hidden="true">`, `<span className="claim__id">` and `<span className="claim__outcome">` (visually hidden text). The `li` text is "2.1 did not hold, another test caught the bug" (9 words). This keeps each part in an element of its own among `li`, `p` and `dd` (Requirement 19.10), so no row joins several marks into one long sentence in `cross-cutting.test.tsx` 10.10.
+- The shapes are CSS only (`.claim__mark[data-outcome=…]`, 12px by 12px): filled circle, outlined circle, cross (two rotated bars as pseudo-elements), dashed circle, outlined square. They differ by shape and not only by colour (16.18, 18.31). Colours are tokens only (18.22):
+
+  | Outcome | Mark | Mark colour | Criterion id |
+  | --- | --- | --- | --- |
+  | `held` | filled circle | `var(--verdigris)` | `var(--bone-dim)` |
+  | `not-held-others` | outlined circle | `var(--ember)` | `var(--ember)` |
+  | `not-held-none` | cross | `var(--ember)` | `var(--ember)`, weight 700 |
+  | `unchecked` | dashed circle | `var(--mist)` | `var(--mist)` |
+  | `unknown` | outlined square | `var(--mist)` | `var(--mist)` |
+
+- Claim row layout (18.22), three tiers on the same DOM, with `column-gap: 20px; row-gap: 4px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--rule)` on every tier, and `.claim:last-child { border-bottom: 1px solid var(--rule) }`. The 4px is the row gap of the row and applies only where its parts wrap onto a second row (768px to 1023px and under 768px); it is not a gap between lines inside a part.
+  - From 1024px: `grid-template-columns: 200px minmax(0, 1fr) 364px`, the three parts on one line sharing one baseline. At 1280px nothing wraps, so no row gap exists to read.
+  - From 768px to 1023px: `grid-template-columns: 200px minmax(0, 1fr)`, the file and the name on the first row and `.claim__marks { grid-column: 2; grid-row: 2 }` under the name. The reason: beside a 364px marks box the name would have 720 − 200 − 364 − 2 × 20 = 116px.
+  - Under 768px: `grid-template-columns: minmax(0, 1fr)`, the file, the name and the marks each on their own row, with every `grid-column` and `grid-row` reset to `auto`.
+  - `.claim__file` is 14px mist (200px box, `overflow-wrap: anywhere`), `.claim__name` takes the free width, `.claim__marks` is a flex wrap box 364px wide (`max-width: 100%`) with `column-gap: 16px` and no row gap of its own. The grid and `min-width: 0` on its items satisfy the successor `shrink-and-scroll.test.ts`.
+- The legend is a `<ul className="claims__legend">` of `li`, one per outcome present, each a mark and its legend text, with the legend rule given under the promises block.
+
+### Strays (`strays.ts`, Requirement 16.20 to 16.25)
+
+```ts
+export const SQUARE_LIMIT = 60;
+export const LINK_LIMIT = 6;
+export type StrayRow = {
+  species: Species; kind: string; total: number; caught: number; gotThrough: number;
+  squares: { caught: number; through: number };
+  moreSquares: number;
+  links: Mutant[]; moreLinks: number;
+};
+export function buildStrayRows(model: RunModel): StrayRow[];
+export function straysHeading(total: number, caught: number): string;
+export function twinsSentence(model: RunModel, strayTotal: number): string | undefined;
+```
+
+- A counted stray is a mutant with no `requirement` whose state is `killed`, `survivor` or `in-the-dark`. A ghost is never one. S is their number and K the number of killed ones. The block is not drawn when S is 0, and is drawn with or without a Verdict_File.
+- Rows: one per species with at least one counted stray, ordered by count from high to low, then in the order of `SPECIES_TABLE` with Unclassified last (the table of `bestiary/species.ts`). The kind text comes from `computeSpeciesLegend(model)`, which already returns `mutationType` for every species present (reuse, no new text table).
+- **Limits** (the owner left them open): at most `SQUARE_LIMIT` = 60 squares for one Species and at most `LINK_LIMIT` = 6 links for one Species. Squares: first the caught ones, then the ones that got through. Squares of strays that got through are kept first (at most 60), and the rest of the 60 are caught squares. `moreSquares` is `total − squares.caught − squares.through` and draws the link "R more strays in the plain view" to `#/plain`. Links: only the strays that got through, ordered by file then line, at most 6; `moreLinks` is `gotThrough − links.length` and draws "R more that got through, in the plain view" to `#/plain`.
+- Link name: `<Species>, <state word>: <file>:<line>` with the state word from `state-words.ts` ("survived", "no test runs this code"); visible text `<file>:<line>`. These links are plain `<a href="#/mutant/<id>">` without the class `creature-link`, because `cross-cutting.test.tsx` 10.5 requires every `.creature-link` to hold a state shape.
+- `twinsSentence` returns "StrykerJS counts D: it made X of these changes twice." only when the Verdict_File has `strykerCounts` and `mutantCounts`, `twinsMerged` is not 0, and `strykerCounts.total === S + twinsMerged`.
+- Markup: `<ul className="strays__rows">`; `<li className="stray-row">` holds, in order, `<div className="species-legend">` (only the `Creature`, place `speciesLegend`, so the `svg` is 96 by 96 and CSS scales it to 48), `<div className="stray-row__name">` with `<p className="stray-row__species">` and `<p className="stray-row__kind">`, `<div className="stray-row__marks">` holding `<div className="stray-row__squares" role="img" aria-label="<Species>: K' of N' caught, G got through">` with empty `<span className="stray-square" data-state="caught|through">` children (the Squares that got through come last), then `<p className="stray-row__through-line"><span className="stray-row__through">2 got through</span></p>` (only when G is at least 1) followed by the `<a>` links and the two "R more" links, and `<p className="stray-row__count">34 of 36 caught</p>`. The accessible name of the group is the `aria-label` (16.23). With `role="img"` the Squares are presentational, so they need no label of their own and hold no text.
+- Square colours (16.23): a caught Square is filled with `var(--mist)`; a Square that got through is filled with `var(--ember)`. Neither has an outline of a different colour. The state does not rest on colour: the through-line and the `aria-label` state it (18.31).
+- Stray row layout (18.23): `display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; row-gap: 8px; padding: 12px 0; border-top: 1px solid var(--rule)`, and `.stray-row:last-child { border-bottom: 1px solid var(--rule) }`. Parts: the drawing 48px; `.stray-row__name` a 330px box (`flex: 0 0 330px`), with the Species name in the display font at 22px, line height 1.2, directly above the kind at 14px in `var(--bone-dim)`, with no gap between the two (both `p` have `margin: 0`; the 8px of this row is its row gap, not a gap between the name and the kind); `.stray-row__marks` (`flex: 1 1 auto; min-width: 0`) with the Squares first, each 10px by 10px with `gap: 3px`, and 4px (`margin-top`) between the Squares and the line under them; `.stray-row__count` at the right (`white-space: nowrap`, data font 14px). The through-word is `var(--ember)` and bold, each stray link has `min-height: 44px` (`display: inline-flex; align-items: center`). Below 768px the row stacks in one column. The 8px row gap separates the wrapped parts of one row (below 768px) and is nothing else; at 1280px the parts do not wrap, so the browser test at that width reads no row gap. The Squares wrap inside `.stray-row__marks` (`flex-wrap: wrap`), at most 60 for a Species.
+- No ancestor has the class `strays-strip`, so `creature-sizes-table.test.ts` gives the drawing the `speciesLegend` size (96).
+
+### Foot (`foot.ts`, Requirement 16.26, 21.5)
+
+```ts
+export function footLines(verdict: Verdict | undefined): { sentence: string | undefined; tools: string | undefined };
+export function runFileLinks(origin: RunOrigin, hasVerdict: boolean, historyLength: number, base: string): { label: string; href: string }[];
+```
+
+- The sentence "A guarded promise means its planted bug was caught. It does not prove the promise." is drawn when the coverage list holds at least one entry. The tools line joins the parts that exist with " · ": engine, stryker, vitest, typescript, node (each a non-blank text) and `seed <n>` (0 included). It does not name the date, which is in the run line.
+- `runFileLinks` returns "verdict.json" (when the Verdict_File exists), "mutation-report.json", and "history.jsonl" (when the History_File holds at least one record). `href` is `${base}demo/${origin}/${name}`, with `base` normalised to end in "/". The component passes `import.meta.env.BASE_URL`, the same source as `fetchDemoRun`. No `http` literal is written.
+- The foot is `<footer className="verdict__foot">` holding `<p className="verdict__foot-note">`, `<p className="verdict__foot-tools">` and, only when the origin is set, `<p className="verdict__foot-files">The files of this run:</p>` followed by the `<a>` links in a `<ul>`.
+
+### Without a Verdict_File (criterion 14.3)
+
+The Verdict draws the `<h1>` "Mutants that survived the tests", `<p className="verdict__no-verdict">no verdict file was loaded</p>` and the stray block. It draws none of the run line, the switch, the Lead, the Figures, the Card, the checks, the promises, the claims and the foot. The existing sealed message text is kept word for word.
+
+## Verdict composition (Requirement 18)
+
+### DOM order and wide layout
+
+```text
+header (ScreenFrame)            mark, h1, nav
+main.page__main
+  div.verdict__head             p.verdict__run-line, div.verdict__switch (when origin)
+  div.verdict__area[data-card]  article.verdict__card (when chosen)
+                                div.verdict__left  p.verdict__lead, dl.verdict__figures
+  section.checks                (when buildChecks)
+  section.promises
+  section.claims                (when drawn)
+  section.strays
+  footer.verdict__foot
+```
+
+The DOM is the narrow order of Requirement 18.6 and 21.4: headline, run line, switch, card, lead, figures, blocks. One new wrapper, `.verdict__left`, holds the lead and the figures. It keeps their document order, and it lets the 22px between them differ from the 28px row gap between the card and the left column. `.verdict__area[data-card="true"]` is drawn only when a card exists.
+
+| Selector (all under `.page[data-screen="verdict"]`) | Rule |
+| --- | --- |
+| `.page` | `padding-left/right: 48px` from 1024px, `24px` from 768px, `16px` below; `padding-bottom: 96px` from 768px, `56px` below. The unscoped `.page` rules are not touched. |
+| `.page__title` | display font, weight 400, `clamp(36px, 4.2vw, 54px)`, line height 1.06, bone. At 1280px it takes one line (a measurement; see "Conflicts"). |
+| `.page__main` | `gap: 0; margin-top: 10px` (the run line is 10px under the `<h1>`) |
+| `.verdict__head` | flex row, wrap, `justify-content: space-between`, `gap: 8px 24px`; column below 768px |
+| `.verdict__area` | grid, one column, `row-gap: 28px`, `margin-top: 24px`. From 1024px with `[data-card="true"]`: `grid-template-columns: minmax(0, 1fr) minmax(520px, 1.3fr); column-gap: 48px`, `.verdict__card { grid-column: 2; grid-row: 1 }` and `.verdict__left { grid-column: 1; grid-row: 1 }`, both `align-self: start`. Without a card the left column spans the full width. |
+| `.verdict__left` | grid, `row-gap: 22px` |
+| `.verdict__figures` | grid, `repeat(2, minmax(0, 1fr))` from 768px and one column below, `column-gap: 24px`, `border-top: 1px solid var(--rule)`; `.verdict__figure` `padding: 14px 16px 14px 0`, `border-bottom: 1px solid var(--rule)`; the wide entry `grid-column: 1 / -1` |
+| `.verdict__figure-number` | data font, weight 700, 30px, line height 1.1 (20px in the wide entry); tone by `data-tone` (verdigris, ember, bone) |
+| `.verdict__card` | 1px rule border, 4px radius, plate background, 20px padding, flex wrap `gap: 16px 24px` from 768px, column below |
+| `.specimen__plate` | scoped override: no padding or background of its own (the double frame is `.verdict__card .creature` wrappers: outer 1px rule border, 4px padding, ink background; inner 1px rule border, 8px padding), `max-width: 200px`; its `svg` is `width: 200px; height: 200px` by CSS |
+| `.seal__drawing` | scoped: `28px` in the card head, `18px` in a summary, `20px` in a row, `18px` in the legend |
+| `.checks`, `.promises`, `.claims`, `.strays` | `margin-top: 80px`; heading `clamp(28px, 3.1vw, 40px)`, line height 1.1, display font, bone; line 18px / 1.5 bone-dim 8px under the heading; content 16px under the line |
+| `.checks__band` | flex wrap, 1px rule border, 4px radius; `.checks__band > li { flex: 1 1 230px; padding: 14px 18px }`; numbers 26px data font bold |
+| `.seal-grid` | one column by default; from 1024px `repeat(auto-fit, minmax(min(520px, 100%), 1fr))`, `column-gap: 40px` |
+| `.promise-group > summary` | flex wrap, `align-items: center`, `min-height: 56px`, `padding: 6px 0`, `gap: 6px 14px`, 1px rule above; the number in the data font 14px mist; the title display 22px, line height 1.2; Seals 18px with `gap: 3px` in one box, `flex: none`, `max-width: 100%`, and with more than 12 promises the box wraps without widening the page; the counts at the right (`margin-left: auto`), data font 14px, the unguarded part ember and bold; the chevron is `summary::before` (see "Promises") |
+| `.promises__legend`, `.claims__legend` | data font 14px `var(--bone-dim)`; `li` is `display: flex; align-items: center; gap: 8px`; the list is a flex wrap with `column-gap: 24px` |
+| `.seal` | row of Section 18.21: 12px/26px padding, 1px rule above, Seal 20px, id 34px wide, text 18px display, status word right |
+| `.claim` | from 1024px a grid `200px minmax(0, 1fr) 364px` (file, name, marks on one baseline); from 768px to 1023px a grid `200px minmax(0, 1fr)` with the marks in the second column under the name; under 768px one column. `column-gap: 20px; row-gap: 4px` (the row gap applies only where the parts wrap onto a second row), `align-items: baseline`, 12px padding above and below, a 1px rule above each row and under the last; marks 12px with `column-gap: 16px` (see "Claims") |
+| `.stray-row` | flex, `column-gap: 18px; row-gap: 8px` (the row gap applies only when the parts wrap), `align-items: center`, 12px padding above and below, 1px rule above each row and under the last; drawing 48px, name box 330px with the kind directly under the name (no gap), Squares 10px with 3px gaps and 4px above the line under them, count at the right without wrapping; one column below 768px (see "Strays") |
+| `.verdict__foot` | `margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule)`, 14px |
+
+Every font size is `px`, `rem` or `clamp(<px>, <vw>, <px>)` of at least 14px (`layout-rules.test.ts` 10.4 reads these; `toPx` takes the smallest `px` argument of a `clamp`). No colour is written outside `tokens.css` (`no-raw-colour.test.ts`). No `box-shadow`, `filter`, gradient or `url(` is used. No transition or animation is declared (18.30), and the sign of a `details` turns with `transform` only.
+
+### Creature and Seal places
+
+| Drawing | Where | Place and size | Scaled by CSS to |
+| --- | --- | --- | --- |
+| Seal of a row, a summary, the card head, the legend | `SealDrawing`, class `seal__drawing` | attributes 64 by 64 | 20, 18, 28, 18 px |
+| Creature of the card | inside `.specimen__plate` | `specimenPlate` (320 by 320) | 200 px |
+| Surviving planted bug of a row | `CreatureLink` inside `.seal__survivors` | `sealCreature` (56) | as today |
+| Species drawing of a stray row | `Creature` inside `.species-legend`, no `.strays-strip` ancestor | `speciesLegend` (96) | 48 px |
+
+`creature-sizes-table.test.ts` stays sealed. It requires that every `svg` other than `svg.creature-link__shape` has the width and height of its place, that the Verdict draws at least one `sealDrawing`, one `sealCreature` and one `speciesLegend` creature, and that `CREATURE_SIZES` is unchanged. The fixture run has an unguarded promise with a survivor (`2.1`, `m6`) and counted strays (`m1` to `m4`), so all three are present. The marks, the squares, the arrows and the `details` sign are not `svg`.
+
+### Prose classes of the Verdict
+
+The mockup sets these elements in the prose font. In this group they keep the data font, and no rule uses `var(--font-prose)` (Requirement 19.6, and `prose-font.test.ts` allows it only under the Landing scope). Each has its own class, so a later change is style rules only. This is the one table.
+
+| Class | Element | Mockup size and colour |
+| --- | --- | --- |
+| `verdict__lead` | the Lead paragraph | 18px, bone-dim |
+| `verdict__figure-caption` | caption of a figure number | 14px, bone-dim |
+| `verdict__figure-note` | "P % of its own changes caught", "P property, E example" | 14px, bone-dim |
+| `verdict__card-note` | the line of 15.2 and 15.3 | 14px, bone-dim |
+| `verdict__card-cta` | text of "Open the autopsy" | 16px, weight 600, ink on bone |
+| `verdict__card-bug` | the description of the planted bug | 16px |
+| `verdict__block-line` | the line under a block heading (checks, promises, claims, strays) | 18px, bone-dim |
+| `checks__caption` | caption of a check number | 14px, bone-dim |
+| `checks__note` | the sentence under the band | 14px, bone-dim |
+| `seal__text` | the Criterion_Text of a row (code parts stay in the data font) | 18px |
+| `seal__set-aside` | "Set aside." | 14px, mist |
+| `seal__reason` | the reason of a set-aside promise | 14px, bone-dim |
+| `claim__name` | the name of a test | 16px |
+| `stray-row__kind` | the kind of change of a Species | 14px, bone-dim |
+| `strays__note` | "One square per stray…" and the twins sentence | 14px, bone-dim |
+| `verdict__foot-note` | the first sentence of the foot | 14px, bone-dim |
+| `verdict__foot-files` | "The files of this run:" | 14px, bone-dim |
+
+Titles keep the display font (the `<h1>`, block headings, `promise-group__title`, `stray-row__species`, `verdict__card-text`). Numbers, labels, ids, file names, status words and the tools line keep the data font. These classes do not appear in the Landing lists of `prose-font.test.ts`, so they do not clash with it.
+
+### Words that carry their own style
+
+A word with its own colour is a `span` with its class, inside an element found by class, role or `data-testid`. A component test reads the `textContent` of that element.
+
+| Element (read by) | Coloured word | Class and attribute |
+| --- | --- | --- |
+| `p.verdict__run-line` | the spec name (bone, bold) | `span.verdict__spec-name` |
+| `p.verdict__card-state` | "survived" (ember, bold) | `span.verdict__card-state-word[data-state]` |
+| `dd` of a figure | the number (tone) | `span.verdict__figure-number[data-tone]` |
+| `span.promise-group__counts` | "1 unguarded" (ember, bold) | `span.promise-group__unguarded` |
+| `li.claim__item` | the mark and the id, by outcome: held verdigris mark and bone-dim id; not held ember mark and ember id (bold when no test caught it); not checked and not in the spec mist mark and mist id (18.22) | `span.claim__mark`, `span.claim__id`, `[data-outcome]` on the `li`; colours are tokens only, set by `[data-outcome]` rules |
+| `div.stray-row__squares` (`role="img"`) | each Square: caught mist fill, got through ember fill (16.23). No text in a Square | `span.stray-square[data-state="caught\|through"]`; the state is told by the `aria-label` and the through-line (18.31) |
+| `p.stray-row__through-line` | "2 got through" (ember, bold) | `span.stray-row__through` |
+| `p.seal__label` | the status word (ember, bold when unguarded) | `data-status` on the `p` itself (one text, no span) |
+
+The `<h1>` and every sentence of a block are one text in one element. Only the elements named above carry a coloured word.
+
+## Correctness Properties of Group 3
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+These properties continue the numbering of the Landing properties (1 to 14). The bar (Requirement 13) has ten combinations and is tested exhaustively by examples, not by a property.
+
+### Property 15: The headline is consistent with the counts
+
+For any Run_Model, `plantedCounts` gives `caught <= total` and `gotThrough = total - caught`, and `verdictHeadline` prints the digits of `caught` and `total` and, when `gotThrough >= 2`, of `gotThrough`, uses "planted bug" in the singular if and only if `total` is 1, and gives the same text for the same Run_Model.
+
+**Validates: Requirements 14.1, 14.2, 14.5**
+
+### Property 16: Figures add up
+
+For any Run_Model, the parts of the entry "K caught in all, planted bugs and strays" add up to K, the entry "Promises" adds up to the length of the coverage list, and the "caught" and "got through" numbers of the entry "Planted bugs" add up to `total`.
+
+**Validates: Requirements 14.9, 14.11**
+
+### Property 17: The numbers of the check band never grow
+
+For any `mutantCounts.spec` with seven non-negative integers whose sum A is at least 1, `buildChecks` returns four integers, the first equal to A, each at most the one before it and at least 0.
+
+**Validates: Requirements 16.4, 16.5**
+
+### Property 18: Promise groups partition the coverage list
+
+For any coverage list, the rows of the groups number exactly the entries of the list, every entry is in exactly one group, the counts of each summary add up to the rows of its group, and the counts of the legend add up to the length of the list.
+
+**Validates: Requirements 16.8, 16.13**
+
+### Property 19: Strays add up
+
+For any Run_Model, the squares of all rows plus the sum of `moreSquares` equal S, the numbers N' of the rows add up to S, the numbers K' add up to K, no row has more than 60 squares or more than 6 links, and every stray that got through has a square or is counted in `moreSquares`.
+
+**Validates: Requirements 16.22, 16.23, 16.24, 16.25**
+
+### Property 20: The card names the first promise that has a bug that got through
+
+For any coverage list, mutants and timeline, `chooseCard` returns case 1 if and only if some unguarded promise has a survivor or a planted bug in the dark, names the first such promise in coverage order and its first survivor (or, with none, its first planted bug in the dark); otherwise it returns case 2 if and only if no promise is unguarded and the last of two or more timeline entries newly killed a planted bug of a guarded promise; otherwise it returns nothing.
+
+**Validates: Requirements 15.1, 15.7**
+
+### Property 21: The claims sentence follows the first matching rule
+
+For any `claimCounts`, `claimsSentence` is chosen by the first matching rule of criterion 16.16 in the order F = 0, X + Y not equal to F, Y = 0, X = 0, otherwise both; it prints only the numbers F, X and Y, uses the singular if and only if F is 1, and has at most 20 words.
+
+**Validates: Requirements 16.15, 16.16**
+
+### Property 22: The origin follows the last successful load
+
+For any sequence of load events (successful demo loads of either name, successful file loads, failed loads), the state after each event has the Run and the origin of the last successful load, with an absent origin after a file load, and a failed load leaves the state equal to the one before.
+
+**Validates: Requirements 21.1, 21.2, 21.8**
+
+### Property 23: The percent is the exact half-up value
+
+For any integers 0 <= D <= T with T >= 1, `formatPercent(D, T)` matches `^\d+\.\d$` and equals 100 × D / T rounded half up to one decimal, computed with exact integer arithmetic.
+
+**Validates: Requirements 14.9**
+
+### Property 24: The run time is read only from the stated form
+
+For any string, `formatRunTime` returns `YYYY-MM-DD, HH:MM UTC` for `YYYY-MM-DDTHH:MM`, with optional seconds and fraction, followed by `Z`, with the same digits as the input, and returns `undefined` for every other string.
+
+**Validates: Requirements 14.6**
+
+Reflection: Property 16 and Property 18 are kept apart because they guard different functions with different partitions. Property 15 holds the arithmetic of the headline, and the exact text of each branch is an example test. Property 19 states the law of the owner's message ("the squares of the rows add up to S"). Property 17 states the law "the numbers of the band never grow". Property 22 covers the pure reducer, and the App test covers the wiring.
+
+## Error handling (Group 3)
+
+| Condition | Handling |
+| --- | --- |
+| No Run | The Verdict is not drawn. `App` already shows the Landing with "no run is open". |
+| Run without a Verdict_File | `<h1>` "Mutants that survived the tests", "no verdict file was loaded", the block "strays" (14.3) |
+| `T = 0` | `<h1>` "No planted bug was counted." with no second sentence; the Lead is drawn only if S1 or S2 exists; the Card is absent |
+| Optional field absent (`mutantCounts`, `strykerCounts`, `baselineTests`, `claimCounts`, `requirements`, `metadata.timestamp`, `witnesses[id]`, `description`) | The part that needs it is not drawn. No placeholder (Requirement 14 preface) |
+| A requirement title is missing | The group `summary` omits the title; the Card says "Requirement <n>" |
+| A witness is absent for the Card's bug | "The proof" is not drawn |
+| `timestamp` does not match the stated form | The time part of the run line is not drawn |
+| An unknown status | The row says "unrecognised status", the raw status is in `.seal__reason` |
+| A failed demo fetch from the switch | The Landing shows the error (existing); the previous Run and origin stay |
+
+## Testing strategy (Group 3)
+
+Example tests are `*.test.ts(x)` and property tests `*.property.test.ts`, with the fixed seed of `test/setup.ts`. Every test name starts with the criterion id. Each property test carries `// Feature: bestiary-story, Property <n>: <title>`. Every component test reads a sentence with `textContent` of an element found by class, role or `data-testid`, never with `getByText` on the whole sentence.
+
+| File (all new) | Guards |
+| --- | --- |
+| `test/app/bar-links.test.ts`, `ScreenFrame.bar.test.tsx` | 13.1 to 13.11, 15.11 (rewritten) |
+| `test/app/run-state.test.ts`, `run-state.property.test.ts` (P22), `run-origin.test.tsx` | 21.1, 21.2, 21.8 |
+| `verdict/planted.test.ts`, `headline-text.test.ts`, `headline-text.property.test.ts` (P15) | 14.1 to 14.5: singular, T = 0, N = 0, 1, many |
+| `verdict/run-line.test.ts`, `run-line.property.test.ts` (P24) | 14.6 |
+| `verdict/lead.test.ts` | 14.7, 14.8 |
+| `verdict/figures.test.ts`, `figures.property.test.ts` (P16, P23) | 14.9 to 14.11 |
+| `verdict/card.test.ts`, `card.property.test.ts` (P20), `PromiseCard.test.tsx` | 15.1 to 15.8 |
+| `verdict/checks.test.ts`, `checks.property.test.ts` (P17), `ChecksBlock.test.tsx` | 16.1 to 16.5 |
+| `verdict/promise-groups.test.ts`, `promise-groups.property.test.ts` (P18), `SealGrid.groups.test.tsx` | 16.6 to 16.14 |
+| `verdict/claims.test.ts`, `claims.property.test.ts` (P21), `ClaimsBlock.test.tsx` | 16.15 to 16.19 |
+| `verdict/strays.test.ts`, `strays.property.test.ts` (P19), `StraysBlock.test.tsx` | 16.20 to 16.25 |
+| `verdict/foot.test.ts`, `VerdictFoot.test.tsx` | 16.26, 21.5, 21.6 |
+| `verdict/state-words.test.ts` | the four words equal those drawn by `CreatureLink` |
+| `screens/Verdict.screen.test.tsx` | order of blocks, one `h1`, no verdict file, document order of 18.6 and 21.4, Tab reachability of every `summary` and link |
+| `screens/Verdict.forbidden-words.test.tsx` | 19.8 over the visible text of the committed fixture and the two demo runs |
+| `screens/Verdict.sentences.test.tsx` | 19.10 each part is in an element of its own among the allowed list; no sentence over 20 words; no `!` |
+| `screens/Verdict.status-not-colour.test.tsx` | 18.31: each pair of statuses differs in text or in markup other than colour. Seals: the shape (element list and attributes, colours replaced by one placeholder). Claim marks: the `data-outcome` shape rules and the outcome text. Squares, which differ in colour only: the text. The test reads the line "G got through" and the `aria-label` of the group of Squares (`role="img"`, "<Species>: K' of N' caught, G got through"), and checks that two rows with different G have different labels. Figures: the words |
+| `screens/Verdict.title.test.ts` | **stays unchanged** |
+| `styles/*` successors, below | 19.7, 19.12, 19.16, 20.6 |
+| `e2e/*` below | 17, 18, 20.7, 20.9 |
+
+`strays` and `claims` property generators build Run_Models by hand (same style as `test/bestiary/counts.property.test.ts`) so they do not depend on a fixture.
+
+## Retirement map (Requirement 20)
+
+The first task of the group deletes the 14 files of Requirement 20.1 and nothing else. Every test of each file maps to the criterion that replaces it, or to "behaviour gone". Successor files are new, and each test name starts with the criterion id.
+
+The style rules of the retired classes (`WhoKilledPanel`, `StraysStrip`, `SpeciesLegend` and the classes only they used, for example `.who-killed`, `.strays-strip`, `.verdict__columns`, `.verdict__seals`) leave the style sheets in task 18.1, not in the deletion commit, because the deletion commit holds only deletions of test files (Requirement 20, criterion 1). The commit body of task 18.1 says that the rules of the retired classes leave the style sheets with their components, and names them (Requirement 19, criterion 5). The rules that a sealed test still reads stay (`.species-legend`, `.seal`, `.seal[data-seal=…]`, `.specimen__plate`, `.hunt__timeline`, `.table-scroll`).
+
+### Verdict and its parts
+
+| Retired test | Replaced by |
+| --- | --- |
+| `Verdict.test.tsx` 6.1 headline, seals, who-killed panel, strays, species legend | `Verdict.screen.test.tsx`: 14.1 headline; 16.6 promises; 16.20 strays. The panel, the legend and the strip: behaviour gone |
+| 6.13 a creature opens the Specimen | `Verdict.screen.test.tsx`: 15.4 (link "Open the autopsy"), 16.12 (survivor link in a row), 16.24 (stray link) |
+| 6.14 without a Verdict_File | 14.3 |
+| 10.11 one `h1` and the document title | 14.1, and the sealed `cross-cutting.test.tsx` 10.11 and `ScreenFrame.test.tsx` |
+| `Verdict.design.test.tsx` 13.6 `h1` "N monsters disagree" | 14.1 (the text is replaced) |
+| 13.6 no Verdict_File `h1` | 14.3 |
+| 13.10 four `.count` items | 14.9 (Figures replace them; `<Headline>` stays and keeps its sealed `Headline.test.tsx`) |
+| 13.20 two `.button` actions | behaviour gone ("Release the hunt" and "Plain table view" leave). The History and Plain view links are in the bar, 13.1 |
+| 13.9 run bar facts, no fact when absent, blank omitted | 14.6 (run line), 16.26 (tools line), 19.9; blank and absent parts are omitted |
+| 13.9 lead paragraph and two-column area | 14.7, 14.8, 18.4 |
+| `SealGrid.test.tsx` 6.2 id on each seal | 16.10 |
+| 6.3 guarded, closed, "guarded" | 16.10, 16.11 |
+| 6.4 unguarded, cracked, survivor links | 16.10, 16.12 |
+| 6.5 unattacked "no mutant bred" | 16.11: the word is now "no bug planted" |
+| 6.6 skipped with its reason | 16.11, 16.12: the word is now "set aside" |
+| 6.7 unrecognised | 16.11, 16.12 |
+| 6.16 seal count equals coverage length | 16.13 (Property 18) |
+| `StraysStrip.test.tsx` 6.10 60 creatures, no link at 60 | 16.23: 60 squares, no overflow link at 60 or fewer |
+| 6.11 61 strays, "N more", link to the plain view | 16.23: "R more strays in the plain view" |
+| 6.11 order by status, file, line | 16.24: links of strays that got through, by file then line |
+| 6.10 leaves out Mutants tied to a Criterion | 16.20, 16.25 |
+| `StraysStrip.design.test.tsx` 13.14 at most 60 creatures at the strays place | behaviour gone: the strip and the `straysStrip` place leave the Verdict (the table `CREATURE_SIZES` is unchanged) |
+| 6.10 the strip is a list of creature links | behaviour gone |
+| `WhoKilledPanel.test.tsx` 6.8 four groups with counts, zero included | 14.9: the entry "K caught in all": "with no test named" only when not 0 |
+| 6.9 an open group lists its mutants | behaviour gone |
+| 6.9 an empty group says "no mutants in this group" | behaviour gone |
+| 6.15 the sum of the counts equals the killed with a class | 14.11 (Property 16) |
+| `WhoKilledPanel.design.test.tsx` 13.13 bar widths (three tests), label and count on one line | behaviour gone: the bars and their one runtime `style` leave |
+| `SpeciesLegend.test.tsx` 6.12 only the species present | 16.22 (rows for species with counted strays only; the Oathbreaker has no row) |
+| 6.12 omits a species whose only mutants are not counted | 16.22 (a ghost is never counted) |
+| 6.12 the count of each species | 16.22 "K' of N' caught" |
+| 6.12 body description and mutation type | 16.22 shows the mutation type; the body description is gone |
+| 6.12 a plain note without mutants | 16.20: the block is not drawn when S is 0 |
+| `SpeciesLegend.design.test.tsx` 13.14 creature at the legend size, name, description, type, count | 16.22 and 19.4 (`.species-legend` at `speciesLegend`) |
+
+### Frame and general rules
+
+| Retired test | Replaced by |
+| --- | --- |
+| `ScreenFrame.current-page.test.tsx` 15.11 Plain view is current on the Plain_View | `ScreenFrame.bar.test.tsx` `15.11 …` (13.3) |
+| 15.11 ×4, on the other screens Plain view has no `aria-current` | 13.3, 13.4: Verdict and History are current on their screens; the Landing and Specimen mark none |
+| 15.11 the style sheet marks the current link by weight and a thicker underline | `15.11 …` plus 17.6: weight at least 600, `text-decoration-thickness`, and a 2px bottom border |
+| `inline-style.test.ts` 13.24 every `style` is marked | `styles/no-inline-style.test.ts`: no `style=` attribute in any source under `apps/viewer/src` (19.15). The scanner `inlineStyleUses` and its two scanner self-tests are kept |
+| 13.24 only the bar width computes a style | behaviour gone: the list of users must now be empty |
+| 13.24 the scanner flags an unmarked and accepts a marked style | kept in the successor |
+| `overflow-containment.test.ts` 15.1 `.specimen__details`, `.specimen__line`, `.specimen__change` have `min-width: 0` (3) | `styles/shrink-and-scroll.test.ts`: the rule is general (below). The Specimen classes are not named (19.16) |
+| 15.1 the generic child selectors `.app > *`, `.grid > *`, `.flex > *` have `min-width: 0` | kept as is |
+| 15.1 the seven containers are covered | `.seal__body`, `.verdict__seals`, `.who-killed` are gone; the successor requires `min-width: 0` on every flex or grid item of this group (below) |
+| 15.2 `.specimen__change` scrolls, `.specimen__line pre` is at most 100% | general rule: a block that holds `pre` text scrolls inside its own box or wraps |
+| `layout-rules.test.ts` 13.4 frame centred, `--page-max` 1280, `--page-pad` 24 | `styles/frame-rules.test.ts` keeps it |
+| 13.4 one narrow `.page` rule with 1rem side padding | kept: no second `.page` rule inside the narrow media block |
+| 13.21 grids one column by default and columns only from 768px | general rule over every `grid-template-columns` outside a media block |
+| 13.21 `.headline__counts` two columns until 1024px | kept: the component stays exported and sealed |
+| 13.21 two-column areas wrap (`.verdict__columns`, `.specimen`) | `.verdict__columns` is gone. The Verdict area is one column by default, so it stacks on its own; `.specimen` is not named |
+| 13.21 `.table-scroll` scrolls inside its box | kept (`.table-scroll` is a permitted name) |
+| 13.18 no creature container above 320px, creatures only scale down | kept |
+| 10.4 no font size under 14px | kept, over every style sheet |
+| 13.25 no gradient, filter or shadow; 10.9 no `url(` | kept |
+| `e2e/prime-fixture.e2e.ts` 16.10 Verdict numbers | `e2e/verdict-numbers.e2e.ts` |
+| 16.10 Plain view numbers | `e2e/plain-numbers.e2e.ts` |
+
+### Successor rules of the three general files
+
+Each successor is written against the style sheets that exist at the end of the group, and is checked over all style sheets or all sources, not over a list of classes (19.16). Because the sealed Landing rules are not edited, each general check is first run against the committed sheets. If a committed Landing selector fails a general check, the check is narrowed to the scope of this group (`.page[data-screen="verdict"]` and the bar selectors) and the narrowing is reported. No Landing rule is changed to satisfy a check.
+
+- `styles/no-inline-style.test.ts`: no `style` attribute in any `.tsx` under `apps/viewer/src` (the only runtime style, the panel bar, leaves).
+- `styles/shrink-and-scroll.test.ts`: (a) the generic selectors `.app > *`, `.grid > *`, `.flex > *` declare `min-width: 0`; (b) every rule scoped under `.page[data-screen="verdict"]` that declares `flex`, `flex-basis` or `grid-column`, and every rule of a class of this group, also declares `min-width: 0` or an `overflow` other than `visible`; (c) every rule over all sheets that declares `white-space: pre` or `pre-wrap` also declares `overflow-wrap` or `overflow-x`.
+- `styles/frame-rules.test.ts`: the page frame, one-column-by-default grids and the narrow page rule, the table that scrolls, the creature size and scaling rules, no font under 14px, no gradient, filter, shadow or `url(`, and no `<img>`.
+
+## Browser tests (Requirement 17, 18, 20.7, 20.9)
+
+All run only through `npm run test:browser -w trick-or-test-viewer -- <file name>`, never through `npx playwright`. Each is a new file under `apps/viewer/e2e/`. None is part of `npm run check`. They use the helpers `installOriginGuard`, `VIEWPORTS` and the fixture module `e2e/fixtures/prime-fixture.ts`, which stays as it is.
+
+| File | Covers |
+| --- | --- |
+| `bar-layout.e2e.ts` | 17.1 to 17.7, 17.10, 17.11 on the Verdict, Specimen, Hunt, Plain view and the Landing with a Run, at 375, 768 and 1280: on the Specimen, the Hunt and the Plain view it reads only the mark, the links, the row, the rule and the height down to the rule, never anything under the rule. 17.8 is read on the Verdict only. There is no test of 17.9; the owner checks it by eye (Requirement 19, criterion 16) |
+| `verdict-layout.e2e.ts` | 18.1 to 18.5, 18.16 to 18.29 at 375, 768 and 1280 in both demo runs, with every `details` closed and open: first screen above 800 and 812px, page height at most 4000px and 8600px, no overflow, one-line `<h1>`, the figures grid, the card, the band, the groups (summary height, chevron box 8px turned 45 degrees, legend gaps 8px and 24px), the promise rows, the Claim rows (200px, 364px, 16px, 12px marks, one baseline at 1280px; marks under the name at 768px; the 4px row gap read at 768px only) and the Stray rows (48px drawing, 330px name box with the kind directly under the name, 10px squares with 3px gaps, 18px between parts; no row gap read at 1280px) |
+| `verdict-numbers.e2e.ts` | 20.7: the Verdict screen, same fixture; every number shown is explained by the fixture or by a formula of 14 to 16. This includes the time of day of the run line. The self-checks (`424242` and `8`) are kept |
+| `plain-numbers.e2e.ts` | 20.7: the Plain view, same fixture, with the same self-checks |
+
+The old allow-list table is replaced by one that lists the new sources: headline counts (14.1), figures (14.9), promise counts per group, check band numbers, claim counts, stray counts per species, square limits, run line time (`HH`, `MM` from the fixture timestamp), versions and seed of the tools line. The fixture lacks `baselineTests`, `mutantCounts`, `strykerCounts`, `claimCounts` and `requirements`. A new helper `e2e/fixtures/prime-verdict-extras.ts` adds them with prime values (13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53) to the verdict text, and is used by `verdict-numbers.e2e.ts` only. It exports the expected numbers beside the text, as `prime-fixture.ts` does. The sealed `prime-fixture.ts` is not edited.
+
+The sealed browser files (`overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts`, `screenshots.e2e.ts`) visit `#/verdict` after `#/demo/before` and stay valid: the Verdict makes no new request, the foot links are not fetched, and no animation or transition is declared.
+
+## Conflicts with committed tests and how the design meets them
+
+Each edit of the group was run against the committed tests of the files it touches. Retired files are not listed. No committed test blocks a criterion. One test contradicts the owner's message, and several edits needed a different form.
+
+1. **`PlainView.test.tsx` 9.8 contradicts the request.** It renders `<Verdict />` and reads `data-testid="headline-surviving"` and `"headline-killed"`, each `"1"`. The request says the Verdict does not draw `<Headline>` (its labels hold forbidden words). *Correction:* `<Headline>` stays exported and unchanged (sealed `Headline.test.tsx`). The Verdict gives its Figures numbers the two test ids: "caught" is `headline-killed` and "got through" is `headline-surviving`. They hold digits only. For the committed fixture both are 1. *Residual difference:* `headline-surviving` counts survivors alone and "got through" also counts planted bugs in the dark, so the two agree only when no planted bug is in the dark. The owner may prefer to retire the test or name another hook.
+2. **`ScreenFrame.test.tsx` 9.1 and `ScreenFrame.design.test.tsx` 13.5, 13.19.** The bar now has more links on every screen. The tests read one named link, the children `page__mark`, `page__title`, `page__nav` by class and the parent of each nav link. All stay true: the mark link is inside `p.page__mark`, `data-links` and `data-eyebrow` are attributes on the header, and the rule is a `::before` pseudo-element, which is not in `header.children`. The eyebrow and intro are not wrapped.
+3. **`demo-links.test.tsx` 1.5 and 10.3.** The Landing's nav is `Plain view` only because the Landing does not open a Run in the context. It stays true. A Run opened by the Landing's drop zone shows three links (13.1).
+4. **`SealGrid.design.test.tsx` 13.12.** It lists the links of a row with `toEqual(["#/mutant/oath-4.3-x"])`. The row holds the survivor link only, and the status word and Criterion_Text are not links. A closed group is open for the test (an unguarded row opens its group). The test model has no `requirements`, `metadata` or history, and `SealGrid` reads only the coverage list and optional titles.
+5. **`criterion-text.test.tsx` 15.6 to 15.8.** `.seal__text` and `.seal__reason` hold their own text only. "Set aside." is a separate `p.seal__set-aside`, and the status word is `p.seal__label`.
+6. **`cross-cutting.test.tsx` 10.10** joins the text of the nearest block (`p`, `li`, `dd`, `dt`, `td`, `th`, heading, `summary`, `button`, `a`, `label`). A claim row with several marks in bare spans would run together into more than 20 words. Each mark is its own `li`, the figures are one `dd` each, the card description and the file and line are two `p`, the stray links are `a`. Each text node therefore joins only its own element. A `summary` joins number, title and counts, which is a short phrase.
+7. **`cross-cutting.test.tsx` 10.5** requires a state shape and label in every `.creature-link`. The stray links do not use the class `creature-link`.
+8. **`cross-cutting.test.tsx` 10.6** (Tab) includes `summary`. jsdom gives `summary` `tabIndex` 0 (checked), so it passes. A `<details>` needs no `tabindex`.
+9. **`cross-cutting.test.tsx` 10.4** scans source text for `font-size` under 14px and a `font:` shorthand. Every new size is at least 14px, and none is written as the shorthand.
+10. **`creature-sizes-table.test.ts` 13.23.** The card creature must have width and height 320 (`specimenPlate`), not 200. The 200px is CSS. The strays drawing is 96 and CSS makes it 48. No `svg` is added outside the four places.
+11. **`App.test.tsx`** replaces `Verdict` with a wrapper that calls `actual.Verdict()`. `Verdict` stays a plain function without `memo` or `lazy`, and calls hooks only at its top. The demo redirect to `#/verdict` stays, and the origin is set in the same state update as the Run, before the redirect.
+12. **`run-context.test.tsx` 1.7, 11.8, 11.9.** `applyLoad` keeps one argument and a stable identity, a failed load keeps the same `run` object, and no storage is used.
+13. **`amber-only-lock-log.test.ts` 9.3.** It requires exactly one rule with the selector `a` and one with `a:hover`. The bar and mark rules use scoped selectors, so these stay unique. 9.6 reads the literal `const COLOUR = {…} as const;` in `SealGrid.tsx`, which is kept. It also reads the first `.seal` rule in `layout.css`, and the new look is in later scoped rules.
+14. **`layout-rules.test.ts`** (retired) pinned one narrow `.page` rule; the successor keeps it. The Verdict page padding is in a rule scoped to `.page[data-screen="verdict"]`.
+15. **`class-rules.test.ts`.** Every class of the new components has a rule in `src/styles`. A task writes the rule in the same commit as the class. The classes of the retired components keep their rules only where a sealed test needs them (`.species-legend`, `.seal*`, `.specimen__plate`).
+16. **`prose-font.test.ts`.** The Verdict adds no rule with `var(--font-prose)`, and its new classes are not in the Landing lists.
+17. **`Hunt.test.tsx` 8.4** finds the first link whose `href` starts with `#/mutant/`. The new nav links are `#/verdict`, `#/hunt`, `#/plain` and the mark is `#/`, so the first mutant link is the same.
+18. **`PlainView.test.tsx` 9.1** and **`Specimen.design.test.tsx` 13.15** are unaffected.
+19. **`Verdict.title.test.ts`** stays unchanged. The `verdict` case of `screenTitle` is unused by the Verdict.
+20. **`landing-*.e2e.ts`** run without a Run, so `data-links="1"` leaves the Landing as it is. `landing-finish.e2e.ts` reads `padding-top: 0` of `.page`, `.page__header` and `.page__mark` on the Landing, unchanged.
+21. **The header grid of the four screens.** No committed test reads the base `.page__header`, `.page__mark` or `.page__title` rules (`test/` was searched for the three class names). The base rules are not edited and the grid, the rule and the margins are scoped rules, so `layout-rules.test.ts` 13.4 (successor `frame-rules.test.ts`) still reads the unscoped `.page` rule. The only committed test that reads a bar rule is `.page__nav a[aria-current="page"]` (the 15.11 successor), which stays. `prose-font.test.ts` lists `.page__nav` as data font; the bar rules keep it so.
+22. **The Landing bar with a Run.** The one new rule for `data-links="3"` below 480px is scoped to the Landing and out-ranks, and does not edit, the committed Landing narrow header rule. `landing-header.e2e.ts` 12.1 and `landing-finish.e2e.ts` run without a Run and read the one-link grid, which no new rule changes.
+23. **Claims and strays markup (18.22, 18.23, 18.31).** The marks and squares hold no text and no `svg`, so `creature-sizes-table.test.ts` and `cross-cutting.test.tsx` 10.10 read nothing new. The group of squares is one `div` with `role="img"` and an `aria-label`, so `cross-cutting.test.tsx` 10.5 (state shape in a `.creature-link`) does not see it. The three-tier Claim row and the Stray row gaps are style rules on the same DOM, so no committed test sees them; the 4px and 8px row gaps are read by the browser test at 768px and never at 1280px, where the parts do not wrap.
+
+Two measurements are not decided by the design and a browser test decides them: the `<h1>` of the longest demo run ("24 of 25 planted bugs caught. One got through.") takes one line at 1280px (18.2), and the first screen at 1280x800 ends above 800px (18.16). If either fails, the task stops and names the measure. It does not weaken the rule.
+
+## Texts the design completed
+
+The owner's message and the requirements left these open. The design chose:
+
+| Case | Text or rule chosen |
+| --- | --- |
+| `T = 0` headline | "No planted bug was counted." (no second sentence) |
+| `T = 1` headline | "1 of 1 planted bug caught. None got through." and "0 of 1 planted bug caught. One got through." |
+| Without a Verdict_File | `<h1>` "Mutants that survived the tests", "no verdict file was loaded", and the block "strays" |
+| Run line | `<spec name> · N tests · commit <first 7> · <YYYY-MM-DD>, <HH:MM> UTC`, each part drawn only when the file holds it; "1 test" for one |
+| Lead | "All N tests pass." ("The only test passes."), "StrykerJS scores them D of T." ("scores it", "scores the tests"), and the promise sentence of 14.7 |
+| Percent | one decimal, half up, by integer arithmetic ("95.5") |
+| Figures, other statuses | "no bug planted" and "unrecognised status" only when not 0; "with no test named" only when not 0 |
+| Card state words | "<Species> · survived", "· no test runs this code", "· killed" |
+| Card note | "1 more unguarded promise is in the list below.", "M more unguarded promises are in the list below.", "Guarded since the previous run." |
+| Card, no witness, no description | "The proof" and "The bug" description are not drawn; "<file> · line <n>" stays |
+| Checks | "All A planted bugs passed every check.", "The planted bug passed every check." (A = 1), "P of A planted bugs passed every check." ("planted bug" for A = 1) |
+| Promises | "All P promises of the spec", "The 1 promise of the spec"; counts "N guarded · N unguarded · N set aside · N no bug planted · N unrecognised status" |
+| Promise legend | "guarded: the planted bug was caught", "unguarded: it got through", "set aside: no bug can show it", "no bug planted", "unrecognised status" |
+| Claims heading | "C claims checked. H held.", "1 claim checked. H held.", "No claim was checked." |
+| Claims sentence | "Every checked claim held." / "F did not hold: another test caught X of the bugs, and no test caught Y." / "F did not hold, and another test caught the bug each time." ("1 did not hold, and another test caught the bug.") / "F did not hold, and no test caught any of the bugs." ("1 did not hold, and no test caught the bug.") / "F did not hold." |
+| Claim outcome text in a row | "held", "did not hold, another test caught the bug", "did not hold, no test caught the bug", "not checked, no bug was planted", "not in the spec" |
+| Claim outcome text in the legend | "held", "did not hold, another test caught the bug", "did not hold, no test caught it", "not checked: no bug was planted", "not in the spec" |
+| Strays heading | "S strays, K caught", "1 stray, K caught" |
+| Stray limits | at most 60 squares and at most 6 links for one Species; the rest by the links "R more strays in the plain view" and "R more that got through, in the plain view", both to `#/plain` |
+| Stray counts | "G got through" only when G is at least 1; "K' of N' caught" |
+| Twins sentence | "StrykerJS counts D: it made X of these changes twice." only when `twinsMerged` is not 0 and `strykerCounts.total` equals S plus `twinsMerged` |
+| Foot | "A guarded promise means its planted bug was caught. It does not prove the promise."; the tools line with the seed (0 included); "The files of this run:" with the links only when the origin is set |
+| Switch | `aria-current="true"` on the link of the origin; drawn only when the origin is set; the Landing keeps its own two links |
+| Ghost and not-counted | never a planted bug and never a counted stray |
+| Group `summary` order | number, title, Seals, counts |
+| Test hooks on the Figures | `headline-killed` and `headline-surviving` (conflict 1) |
+| State words for stray links | "survived" and "no test runs this code", copied in `state-words.ts` and checked against the text `CreatureLink` draws |
+
+## Pull-request grouping: Group 3
+
+Group 3 is one pull request that the owner merges. Order of the work, which the tasks will follow: the deletion of the 14 files; the pure functions, one task per block; the frame (`bar-links.ts`, `ScreenFrame.tsx`, header styles, `bar-layout.e2e.ts`); the components, block by block, each with its composition when small; the browser tests of numbers and of the two demo runs; the run switch last (`run-state.ts`, `run-context.tsx`, `App.tsx`, `RunSwitch.tsx`, the foot links); and a checkpoint with no commit. A task that needs more than six source files is split. Files outside `apps/viewer` and `.kiro/specs/bestiary-story` are not changed.
