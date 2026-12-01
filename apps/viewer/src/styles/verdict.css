@@ -150,3 +150,262 @@
 .page[data-screen="verdict"] .verdict__figure-number[data-tone="plain"] {
   color: var(--bone);
 }
+
+/* The area and the Card of one promise (15, 18.4 to 18.6, 18.12 to 18.15, 18.26) */
+@media (min-width: 1024px) {
+  .page[data-screen="verdict"] .verdict__area[data-card="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(520px, 1.3fr);
+    column-gap: 48px;
+  }
+
+  .page[data-screen="verdict"] .verdict__area[data-card="true"] .verdict__card {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .page[data-screen="verdict"] .verdict__area[data-card="true"] .verdict__left {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+}
+
+.page[data-screen="verdict"] .verdict__card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px 24px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--plate);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .verdict__card {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.page[data-screen="verdict"] .verdict__card-plate {
+  display: grid;
+  flex: none;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .verdict__card-plate {
+    width: 228px;
+  }
+}
+
+.page[data-screen="verdict"] .specimen__plate {
+  flex: none;
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--ink);
+}
+
+.page[data-screen="verdict"] .specimen__plate .creature {
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .specimen__plate .creature svg {
+  display: block;
+  width: 200px;
+  height: 200px;
+  max-width: none;
+}
+
+.page[data-screen="verdict"] .verdict__card-state {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone);
+  text-align: center;
+}
+
+.page[data-screen="verdict"] .verdict__card-state-word[data-state="survivor"] {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__card-cta {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--bone);
+  border-radius: 4px;
+  background: var(--bone);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.page[data-screen="verdict"] .verdict__card-cta:hover {
+  color: var(--ink);
+}
+
+.page[data-screen="verdict"] .verdict__card-body {
+  display: grid;
+  flex: 1 1 280px;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .verdict__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .verdict__card-head .seal__drawing {
+  width: 28px;
+  height: 28px;
+}
+
+.page[data-screen="verdict"] .verdict__card-id {
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__card-id[data-status="unguarded"] {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] .verdict__card-id[data-status="guarded"] {
+  color: var(--verdigris);
+}
+
+.page[data-screen="verdict"] .verdict__card-req {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__card-note {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .verdict__card-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.26;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__card-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .verdict__card-fact {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .verdict__card-fact dt {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__card-fact dd {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="verdict"] .verdict__card-bug {
+  margin: 0;
+  font-size: 16px;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__card-where {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__proof {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-screen="verdict"] .verdict__proof th,
+.page[data-screen="verdict"] .verdict__proof td {
+  padding: 4px 0 4px 12px;
+  text-align: right;
+  font-weight: 400;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__proof th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.page[data-screen="verdict"] .verdict__proof thead th {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__proof tbody tr {
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .verdict__proof td.verdict__proof-bug,
+.page[data-screen="verdict"] .verdict__proof-line .verdict__proof-bug {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__proof-line {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__proof-label {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__card-failed {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__card-failed[data-tone="bad"] {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] .verdict__card-failed[data-tone="good"] {
+  color: var(--verdigris);
+}

@@ -1,12 +1,15 @@
 import { useRun } from "../app/run-context.js";
 import { ScreenFrame } from "../app/ScreenFrame.js";
 import { computeCoverageView } from "../bestiary/coverage.js";
+import { buildTimeline } from "../hunt/timeline.js";
 import type { RunModel } from "../loader/run-model.js";
+import { chooseCard } from "./verdict/card.js";
 import { Figures } from "./verdict/Figures.js";
 import { buildFigures } from "./verdict/figures.js";
 import { verdictHeadline } from "./verdict/headline-text.js";
 import { Lead } from "./verdict/Lead.js";
 import { leadSentences } from "./verdict/lead.js";
+import { PromiseCard } from "./verdict/PromiseCard.js";
 import { plantedCounts } from "./verdict/planted.js";
 import { RunLine } from "./verdict/RunLine.js";
 import { runLineParts } from "./verdict/run-line.js";
@@ -39,6 +42,10 @@ export function Verdict() {
     run === undefined || run.verdict === undefined
       ? NO_VERDICT_TITLE
       : verdictHeadline(plantedCounts(run));
+  const card =
+    run === undefined || run.verdict === undefined
+      ? undefined
+      : chooseCard(computeCoverageView(run), run.mutants, buildTimeline(run.history));
   return (
     <ScreenFrame screen="verdict" title={title}>
       {run === undefined ? (
@@ -52,7 +59,8 @@ export function Verdict() {
               <div className="verdict__head">
                 <RunLine parts={runLineParts(run.verdict)} />
               </div>
-              <div className="verdict__area">
+              <div className="verdict__area" data-card={card === undefined ? undefined : "true"}>
+                <PromiseCard model={run} choice={card} />
                 <div className="verdict__left">
                   <Lead sentences={leadOf(run)} />
                   <Figures entries={buildFigures(run)} />
