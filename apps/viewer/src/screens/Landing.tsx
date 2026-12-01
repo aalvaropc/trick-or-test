@@ -130,12 +130,14 @@ export function Landing({
       )}
       {error === undefined ? null : <LoadErrorView error={error} />}
       <LoadYourOwnRun />
-      {specName === undefined ? null : (
-        <p className="landing__provenance">
-          Every number on this page comes from two recorded runs of {specName}.
-        </p>
-      )}
-      <FontLicences />
+      <div className="landing__end-row">
+        {specName === undefined ? null : (
+          <p className="landing__provenance">
+            Every number on this page comes from two recorded runs of {specName}.
+          </p>
+        )}
+        <FontLicences />
+      </div>
     </ScreenFrame>
   );
 }

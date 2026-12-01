@@ -330,3 +330,82 @@ code {
     font-size: 1rem;
   }
 }
+
+/* Landing composition: block gaps, bottom space, block headings (12.32) */
+.page[data-screen="landing"] .witness,
+.page[data-screen="landing"] .coverage,
+.page[data-screen="landing"] .built,
+.page[data-screen="landing"] .load-run {
+  margin-top: 32px;
+}
+
+.page[data-screen="landing"] .landing__end-row {
+  margin-top: 0;
+}
+
+.page[data-screen="landing"] .page__main {
+  padding-bottom: 56px;
+}
+
+.page[data-screen="landing"] .witness,
+.page[data-screen="landing"] .coverage,
+.page[data-screen="landing"] .built {
+  row-gap: 10px;
+}
+
+.page[data-screen="landing"] .witness__title,
+.page[data-screen="landing"] .coverage__heading,
+.page[data-screen="landing"] .built__title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.4375vw, 44px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--bone);
+}
+
+.page[data-screen="landing"] .witness__opening,
+.page[data-screen="landing"] .coverage__line,
+.page[data-screen="landing"] .built__opening {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="landing"] .witness__columns,
+.page[data-screen="landing"] .coverage__panel,
+.page[data-screen="landing"] .built__entries {
+  margin-top: 10px;
+}
+
+.page[data-screen="landing"] .coverage__facts {
+  margin-top: 2px;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="landing"] .witness,
+  .page[data-screen="landing"] .coverage,
+  .page[data-screen="landing"] .built,
+  .page[data-screen="landing"] .load-run {
+    margin-top: 56px;
+  }
+
+  .page[data-screen="landing"] .landing__end-row {
+    margin-top: 8px;
+  }
+
+  .page[data-screen="landing"] .page__main {
+    padding-bottom: 96px;
+  }
+
+  .page[data-screen="landing"] .witness__opening,
+  .page[data-screen="landing"] .coverage__line,
+  .page[data-screen="landing"] .built__opening {
+    font-size: 18px;
+  }
+
+  .page[data-screen="landing"] .witness__columns,
+  .page[data-screen="landing"] .coverage__panel,
+  .page[data-screen="landing"] .built__entries {
+    margin-top: 18px;
+  }
+}
