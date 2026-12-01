@@ -4,6 +4,7 @@ import { computeCoverageView } from "../bestiary/coverage.js";
 import { buildTimeline } from "../hunt/timeline.js";
 import type { RunModel } from "../loader/run-model.js";
 import { ChecksBlock } from "./verdict/ChecksBlock.js";
+import { ClaimsBlock } from "./verdict/ClaimsBlock.js";
 import { chooseCard } from "./verdict/card.js";
 import { Figures } from "./verdict/Figures.js";
 import { buildFigures } from "./verdict/figures.js";
@@ -69,6 +70,7 @@ export function Verdict() {
               </div>
               <ChecksBlock model={run} />
               <PromisesBlock model={run} />
+              <ClaimsBlock model={run} />
             </>
           )}
           <SpeciesLegend model={run} />

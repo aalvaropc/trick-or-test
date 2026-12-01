@@ -412,7 +412,8 @@
 
 /* Blocks: checks and promises (16.1 to 16.14, 18.17 to 18.21) */
 .page[data-screen="verdict"] .checks,
-.page[data-screen="verdict"] .promises {
+.page[data-screen="verdict"] .promises,
+.page[data-screen="verdict"] .claims {
   margin-top: 80px;
 }
 
@@ -425,7 +426,8 @@
   color: var(--bone);
 }
 
-.page[data-screen="verdict"] .verdict__block-line {
+.page[data-screen="verdict"] .verdict__block-line,
+.page[data-screen="verdict"] .claims__sentence {
   margin: 8px 0 0;
   font-family: var(--font-data);
   font-size: 18px;
@@ -500,7 +502,8 @@
   gap: 8px;
 }
 
-.page[data-screen="verdict"] .promises__legend-text {
+.page[data-screen="verdict"] .promises__legend-text,
+.page[data-screen="verdict"] .claims__legend-text {
   margin: 0;
 }
 
@@ -508,6 +511,190 @@
   flex: none;
   width: 18px;
   height: 18px;
+}
+
+/* Claims (16.15 to 16.19, 18.22, 18.31) */
+.page[data-screen="verdict"] .claims__rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .claim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 4px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .claim:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .claim > * {
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .claim__file,
+.page[data-screen="verdict"] .claim__name {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="verdict"] .claim__file {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .claim__name {
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .claim__marks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .claim__item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .claim__id {
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .claim__outcome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page[data-screen="verdict"] .claim__mark {
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+}
+
+.page[data-screen="verdict"] [data-outcome="held"] .claim__mark {
+  color: var(--verdigris);
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-others"] .claim__mark {
+  color: var(--ember);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::before,
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 12px;
+  height: 2px;
+  background: currentColor;
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::before {
+  transform: rotate(45deg);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::after {
+  transform: rotate(-45deg);
+}
+
+.page[data-screen="verdict"] [data-outcome="unchecked"] .claim__mark {
+  color: var(--mist);
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+}
+
+.page[data-screen="verdict"] [data-outcome="unknown"] .claim__mark {
+  color: var(--mist);
+  border: 2px solid currentColor;
+}
+
+.page[data-screen="verdict"] [data-outcome="held"] .claim__id {
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-others"] .claim__id {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__id {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] [data-outcome="unchecked"] .claim__id,
+.page[data-screen="verdict"] [data-outcome="unknown"] .claim__id {
+  color: var(--mist);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .claim {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .page[data-screen="verdict"] .claim__file {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .page[data-screen="verdict"] .claim__name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .page[data-screen="verdict"] .claim__marks {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="verdict"] .claim {
+    grid-template-columns: 200px minmax(0, 1fr) 364px;
+  }
+
+  .page[data-screen="verdict"] .claim__marks {
+    grid-column: 3;
+    grid-row: 1;
+    width: 364px;
+  }
 }
 
 .page[data-screen="verdict"] .seal-grid {
