@@ -82,7 +82,7 @@ function Answers({ witness }: { witness: VerdictWitness }) {
             <td>
               <code>{row.spec}</code>
             </td>
-            <td>
+            <td data-differs={row.differs}>
               <code>{row.bug}</code>
             </td>
             <td className="witness__differs">{row.differs ? "≠" : ""}</td>
@@ -114,41 +114,51 @@ export function WitnessBlock({ star, tests, promises, entry }: WitnessBlockProps
 
   return (
     <section className="witness" aria-label="One input, two answers">
-      {witness === undefined ? null : (
-        <div className="witness__input">
-          <h2 className="witness__title">One input, two answers.</h2>
-          {opening === undefined ? null : <p className="witness__story">{opening}</p>}
-          <p className="witness__label">The input</p>
-          <pre className="witness__code">
-            <code>{witnessCall(witness, witness.export)}</code>
-          </pre>
-          <Answers witness={witness} />
-          <p className="witness__note">
-            The spec's answer was confirmed by running the original code.
-          </p>
-        </div>
+      {witness === undefined ? null : <h2 className="witness__title">One input, two answers.</h2>}
+      {witness === undefined || opening === undefined ? null : (
+        <p className="witness__opening">{opening}</p>
       )}
-      <div className="witness__why">
-        <h3 className="witness__subtitle">Why nobody noticed</h3>
-        {claiming.map((test, i) => (
-          <p className="witness__story" key={test.testId}>
-            {sentences[i]}
-          </p>
-        ))}
-        {paragraph === undefined ? null : <p className="witness__story">{paragraph}</p>}
-        {noticed === undefined ? null : (
-          <Quoted text={noticed.sourceLink.lineText} emphasis={noticed.emphasis} />
+      <div className="witness__columns">
+        {witness === undefined ? null : (
+          <div className="witness__input">
+            <p className="witness__label">The input</p>
+            <pre className="witness__code">
+              <code>{witnessCall(witness, witness.export)}</code>
+            </pre>
+          </div>
         )}
-        {followUp === undefined ? null : <p className="witness__story">{followUp}</p>}
-        {links.length === 0 ? null : (
-          <ul className="witness__links">
-            {links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href}>{link.text}</a>
-              </li>
+        <div className="witness__right">
+          {witness === undefined ? null : (
+            <div className="witness__panel">
+              <Answers witness={witness} />
+              <p className="witness__note">
+                The spec's answer was confirmed by running the original code.
+              </p>
+            </div>
+          )}
+          <div className="witness__why">
+            <h3 className="witness__subtitle">Why nobody noticed</h3>
+            {claiming.map((test, i) => (
+              <p className="witness__claim" key={test.testId}>
+                {sentences[i]}
+              </p>
             ))}
-          </ul>
-        )}
+            {paragraph === undefined ? null : <p className="witness__why-paragraph">{paragraph}</p>}
+            {noticed === undefined ? null : (
+              <Quoted text={noticed.sourceLink.lineText} emphasis={noticed.emphasis} />
+            )}
+            {followUp === undefined ? null : <p className="witness__why-paragraph">{followUp}</p>}
+            {links.length === 0 ? null : (
+              <ul className="witness__links">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href}>{link.text}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
