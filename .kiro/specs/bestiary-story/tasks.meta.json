@@ -199,6 +199,32 @@
         "chatSessionId": "sess_78d6a73e-e5f5-42cf-b801-790bd3b2bd14",
         "timestamp": 1796102258182
       }
+    ],
+    "7.5 Composition (a): the header and the page padding": [
+      {
+        "executionId": "be40d7fa-de44-4ec2-bb7b-4581d5dabac3",
+        "chatSessionId": "sess_af8fc41b-38de-435e-99cd-9f7269f62378",
+        "timestamp": 1796104620370
+      }
+    ],
+    "7.6 Composition (b): the Replay panel, bands, two columns, plate and first screen": [
+      {
+        "executionId": "8e469e5c-a352-4935-8517-a391377a8fb2",
+        "chatSessionId": "sess_fa6e771c-3e60-408c-9296-46333880b936",
+        "timestamp": 1796129019534
+      }
+    ],
+    "7.7 Composition (c): the Step heading, the promise and the marks": [
+      {
+        "executionId": "666f7c8c-c34e-4ee1-9202-80abae2aabd6",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796130163962
+      },
+      {
+        "executionId": "666f7c8c-c34e-4ee1-9202-80abae2aabd6",
+        "chatSessionId": "sess_7c077563-4879-446b-a39f-bb560fe753b1",
+        "timestamp": 1796130286744
+      }
     ]
   }
 }

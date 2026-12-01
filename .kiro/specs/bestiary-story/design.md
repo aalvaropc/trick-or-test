@@ -119,6 +119,7 @@ export function selectStar(before: RunModel, after: RunModel): { ok: true; star:
 export type Step = "broken" | "unnoticed" | "caught";
 export function headline(n: Numbers): [string, string];
 export function stepHeading(step: Step, n: Numbers, story: StoryEntry | undefined): string; // 3.2, 3.3, always a string
+export function stepHeadingParts(step: Step, n: Numbers, story: StoryEntry | undefined): { plain: string; emphasis?: string }; // 12.15: parts join to stepHeading
 export function stepLine(step: Step, n: Numbers): string;
 export function underCreature(step: Step, criterionId: string, n: Numbers): { label: string; sub: string }; // 3.4
 export function marksCaption(step: Step, criterionId: string, n: Numbers): string;                          // 3.9 first line
@@ -424,10 +425,9 @@ Requirement 12 states sizes, columns and breakpoints for the Landing_Screen only
 
 ### Header (12.1, 12.2)
 
-- Selector: `.page__header`, scoped for Landing only as `.page[data-screen="landing"] .page__header`.
-- Method: `display: grid`, `grid-template-columns: auto 1fr`, `grid-template-areas: "mark nav" "title title" "eyebrow eyebrow" "lede lede"`. The unscoped rule stays the flex row it is today for every other screen.
-- Breakpoints: Narrow keeps the same grid and row order; `.page__nav` keeps its own `flex-wrap: wrap`.
-- Wrappers/attributes: none. `grid-area` is added to the five existing classes (`page__mark`, `page__title`, `page__nav`, `landing__eyebrow`, `landing__intro`); no new element between `.page__header` and its children.
+- Selector: `.page[data-screen="landing"] .page__header`, so every other screen keeps its flex row.
+- Method: `display: grid`, `grid-template-columns: auto 1fr`, `grid-template-areas: "mark nav" "title title" "eyebrow eyebrow" "lede lede"`; Narrow keeps the same grid, and `.page__nav` keeps `flex-wrap: wrap`.
+- Wrappers: none. `grid-area` goes on the five existing classes (`page__mark`, `page__title`, `page__nav`, `landing__eyebrow`, `landing__intro`).
 - Constraining tests: `ScreenFrame.design.test.tsx` (`header.children` order by class name), `demo-links.test.tsx` (`compareDocumentPosition` for eyebrow/h1/lede and for `.page__header`). Grid areas change paint order only, never DOM order, so both stay green.
 
 ### Replay panel, bands, columns, plate, first screen (12.3 to 12.15, 12.19, 12.20)
@@ -442,38 +442,40 @@ Requirement 12 states sizes, columns and breakpoints for the Landing_Screen only
 
 ### Step heading and line, promise, marks (12.15 to 12.20)
 
-- Selector: `.replay__heading`, `.replay__line` keep their classes and sizes; the per-Step coloured substring ("Nobody noticed.", "A → B") is wrapped in `<span className="replay__heading-emphasis">` / `<span className="replay__line-emphasis">`, built from the substring boundaries `stepHeading`/`stepLine` already return alongside the string.
-- Promise (12.16): `.replay__criterion-id` and `.replay__criterion-text` change element from `<p>` to `<span>`, both inside one wrapping `<p className="replay__promise-paragraph">`. `.replay__story`'s "Removed:" word gets the same span-emphasis technique.
-- Marks panel (12.17–12.20): `.replay__mark` sized to a 16 px cell holding a 12 px drawing by CSS; `.replay__group { break-inside: avoid }` added, no new token. The single-file New-tests case sets `group.label` to `""` in `landing-marks.ts` (a logic change, not CSS), so `MarksPanel.tsx`'s existing unconditional `<p className="replay__group-label">` renders empty. `.replay__caption` gets `min-height: 46px` so the legend zone does not move between Broken and Unnoticed.
-- Constraining tests: `step-text.test.ts` (string equality unaffected by returned substring boundaries), `Replay.test.tsx`'s `heading()`/`textContent` and its "3.9" assertions (checks `newTestsLabel`, not `.replay__group-label` text, for the single-group case), `Replay.design.test.tsx` (no inline style).
+A sentence is one text in one element and is styled as a whole (Sentence rule of Requirement 12). The committed tests find sentences with `getByText`, which matches the own text nodes of one element, so a span inside a sentence would hide it.
+
+- Heading (12.15): `stepHeadingParts(step, n, entry)` in `landing-text.ts` returns `{ plain, emphasis? }`; only Unnoticed sets `emphasis` ("Nobody noticed."). The `<h2 className="replay__heading">` renders `plain` and then `<span className="replay__heading-emphasis">` (ember). The two parts join to the string of `stepHeading`. `Replay.test.tsx` reads the heading and the live region with `textContent`, which the span does not change.
+- Line (12.15): no span and no helper. `stepLine` returns a plain string in `<p className="replay__line">`. Caught is styled by the attribute already on the Replay root: `.replay[data-step="caught"] .replay__line { color: var(--verdigris); font-weight: 700 }`. `Replay.test.tsx` (`getByText("Promises guarded 1 → 2.")`) needs the sentence in one element.
+- Promise (12.16): `<p className="replay__promise-paragraph"><span className="replay__criterion-id">{id}</span>{" "}{criterionText}</p>`. The id is alone in its span, and the Criterion_Text is the own text of the paragraph, which is what `getByText("7.4")` and `getByText("The discount never makes the total negative.")` match. "In plain words:" and "Removed:" are each one `<p>` (`replay__story replay__story--plain`, `replay__story--removed`) styled as wholes, with no span on "Removed:" (`Replay.test.tsx` 3.14, `getByText("Removed: the floor at zero.")`).
+- Marks (12.17, 12.18): `.replay__mark` is a 16 px cell holding a 12 px drawing; `.replay__group { break-inside: avoid }`. No new token.
+- New-tests label and legend (12.19, 12.20): `newTestsLabel` is rendered as one `<p className="replay__new-label">` and the legend as one `<p className="replay__legend">`, each styled as a whole at 14 px, each with no child element. For one file, `landing-marks.ts` sets `group.label` to `""` (logic, not CSS), so the existing `<p className="replay__group-label">` renders empty. `.replay__caption` has `min-height: 46px`, so the zone does not move between Broken and Unnoticed. `Replay.test.tsx` fixes this DOM: `getByText("guard-7.4.test.ts · 2 new tests")`, `getByText(/^Diamond: property test\./)` and `getByText(/Cross: fails with the bug in place\.$/)` each need one element.
+- Other constraining tests: `step-text.test.ts` (strings only) and `Replay.design.test.tsx` (no inline style).
 
 ### Footer band (12.21)
 
-- Selector: `.replay__footer`.
-- Method: `@media (min-width: 768px) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center }`; Narrow keeps today's `display: grid`.
-- Wrappers/attributes: none.
-- Constraining test: `Replay.test.tsx` (`.replay__footer` text and link order, both DOM-order based, unaffected by `display`).
+- `.replay__footer`: `@media (min-width: 768px) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center }`; Narrow keeps `display: grid`. No wrapper. `Replay.test.tsx` reads its text and link order, which `display` does not change.
 
 ### One input, two answers (12.22 to 12.25)
 
 - Selector: `.witness`. `.witness__title` and the opening-line `<p className="witness__story">` become direct children of `<section className="witness">`, above one new wrapper `<div className="witness__columns">` holding `.witness__input` (left, `flex: 0 1 380px`) and one new wrapper `<div className="witness__right">` (right, `flex: 1 1 420px`) that holds the table Panel and `.witness__why`.
 - Method: `.witness__columns { display: flex; flex-wrap: wrap; gap: 24px }` Wide, `flex-direction: column` below 1024 px.
 - Table (12.23): drops `.witness__differs`'s `width: 2rem` (auto-layout shrinks it to content). `<td><code>{row.bug}</code></td>` gains `data-differs={row.differs}`; `.witness__table td[data-differs="true"] code { color: var(--ember); font-weight: 700 }`.
-- Opening/quoted line (12.24, 12.25): the three proof-hole numbers are wrapped in `<span className="witness__number">` (data font, bone), using hole positions `fillHoles` already returns alongside its string.
-- Constraining tests: `WitnessBlock.test.tsx` (all its selectors — `pre code`, `.witness__why pre`, `.witness__table`, `.witness__answer`, `tr.lastElementChild?.textContent` — are descendant- or text-based, none asserts a parent of `.witness__table`, `.witness__note` or `.witness__title`).
+- Opening line (12.24): one `<p className="witness__story">` holding the string `fillHoles` returns. No span, and `landing-story.ts` is not touched for it. The line is styled as a whole (18 px, 16 px narrow, bone-dim); its numbers take the font and colour of the paragraph.
+- Why nobody noticed (12.25): the claim sentence, the first paragraph and the second paragraph are each one `<p>` (`witness__claim`, `witness__why-paragraph`) with no child element, so the "-100" of the second paragraph has no style of its own. Only the emphasised substring of the quoted line is a span, because that line is code.
+- Constraining tests: `WitnessBlock.test.tsx` finds the opening line, the claim sentences and the paragraphs with `getByText`, which needs each sentence in one element. Its other selectors (`pre code`, `.witness__why pre`, `.witness__table`, `.witness__answer`, `tr.lastElementChild?.textContent`) are descendant- or text-based and do not name a parent of `.witness__table`, `.witness__note` or `.witness__title`.
 
 ### Same score rows and the three facts (12.26 to 12.28)
 
 - Selector: `.coverage__row` becomes `flex; gap: 1rem` Wide (label column 80 px beside `.coverage__groups`), `flex-direction: column` Narrow.
 - Seals: `.coverage__seal svg { width: 20px; height: 20px }`, CSS scaling only.
 - Facts: `.coverage__facts` becomes `grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px` Wide, one column Narrow; `.coverage__fact` gains `border-top: 1px solid var(--rule); padding-top/bottom: 14px`.
-- Wrappers/attributes: none.
 - Constraining test: `CoverageBlock.test.tsx` (`.coverage__row`, `.coverage__group`, `.coverage__fact-heading`, `.coverage__fact-line` are descendant- and index-based, unaffected by `display` or border additions).
 
 ### Built inside Kiro, Load your own run, end of page (12.29 to 12.32)
 
 - `.built__entries`: `@media (min-width: 768px) { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 24px }`; `.built__entry` gains a top rule and 14 px padding. No wrapper.
-- `.load-run`: stays five flat children (heading, sentence, drop zone, privacy line, file-names line); `display: flex; flex-wrap: wrap; gap: 24px 48px` Wide with per-child `flex-basis` (heading/sentence `flex: 1 1 340px`, the rest `flex: 1 1 380px`), `flex-direction: column` Narrow. This approximates 12.30's two-column grouping without a wrapper (see "Blocked by a committed test").
+- Entry DOM (12.29): `<li className="built__entry"><a>{linkText}</a><p className="built__description">{description}</p></li>`. The link holds only its link text and the description is its sibling, outside the link. CSS gives `.built__entry a` weight 600 and `.built__description` 14 px bone-dim. `BuiltInKiro.test.tsx` fixes this DOM: the `textContent` of every link equals its link text, and `getByText` finds each description as one element.
+- `.load-run`: stays five flat children (heading, sentence, drop zone, privacy line, file-names line); `display: flex; flex-wrap: wrap; gap: 24px 48px` Wide with per-child `flex-basis` (heading/sentence `flex: 1 1 340px`, the rest `flex: 1 1 380px`), `flex-direction: column` Narrow. This approximates the two-column grouping of 12.30 (see "Blocked by a committed test").
 - Provenance + font licences (12.31): one new wrapper `<div className="landing__end-row">` around the provenance `<p>` and the `<FontLicences/>` call; `flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid var(--rule)` Wide, `flex-direction: column` Narrow.
 - Section spacing (12.32): `.page[data-screen="landing"] .page__main { gap: 0 }`, scoped to Landing only; `.witness`, `.coverage`, `.built`, `.load-run`, `.landing__end-row` each get their own `margin-top` (96 px Wide / 72 px Narrow) at the Wide/Narrow breakpoints, replacing the removed grid gap.
 - Constraining tests: `BuiltInKiro.test.tsx` (class- and role-based), `drop-zone.test.tsx` (direct `block.children` at indices 0, 1, 2 and the last — this is why `.load-run` keeps five flat children), `block-order.test.tsx` and `demo-links.test.tsx` (`screen.getByText`/`.closest("details")`, unaffected by the one new `landing__end-row` wrapper), `tokens.design.test.ts` (`--section-gap` stays `2.5rem`; the Landing-only `gap: 0` override does not touch the token's declared value).
@@ -486,11 +488,24 @@ Requirement 12 states sizes, columns and breakpoints for the Landing_Screen only
 
 ### Promise and marks side by side (12.8)
 
-The Landing's content width is `var(--page-max)` (1280 px) with `var(--page-pad)` (24 px) side padding Narrow, raised to 48 px side padding Wide by criterion 12.32.
+Width available to the promise and marks row: viewport − 96 (page padding) − 400 (right column, rule included by `box-sizing: border-box`) − 48 (`.replay__left` padding). That is 721 px at 1265 px and 736 px at 1280 px. The row needs 400 + 280 + 28 = 708 px, so it fits at both. `.replay__left-row { display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 24px }` holds `.replay__promise { flex: 1.6 1 400px; min-width: 0 }` and `.replay__marks-panel { flex: 1 1 280px; min-width: 0 }`, which wrap once the row no longer fits.
 
-- At 1265 px: 1265 − 96 (48 px page padding each side) = 1169; − 400 (right column) = 769; − 48 (`.replay__left` padding, 24 px each side) = 721 px available for the promise+marks row. The row needs 400 + 280 + 28 = 708 px. The 1 px rule on the right column's left edge is counted inside its 400 px via `box-sizing: border-box` (`base.css` sets `border-box` globally), so it does not reduce the 721 px.
-- At 1280 px: the same arithmetic gives 736 px available.
-- The row fits at both widths, with 13 px to spare at 1265 px; no rule inside the left column adds width. `.replay__left-row { display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 24px }` gives the 28 px side-by-side gap and the 24 px stacked gap from one flex container, with `.replay__promise { flex: 1.6 1 400px; min-width: 0 }` and `.replay__marks-panel { flex: 1 1 280px; min-width: 0 }` wrapping to a second line once the row no longer fits.
+### Seal drawings (12.37)
+
+- Scope: only the `switch` in `SealDrawing`, in `apps/viewer/src/screens/verdict/SealGrid.tsx`. `Kind`, the `COLOUR` table, `className="seal__drawing"`, `viewBox`, `width` and `height` (`CREATURE_SIZES.sealDrawing`), `aria-hidden`, `focusable` and every `data-seal` value stay. Colours come from `COLOUR` only, because `no-raw-colour.test.ts` scans the source for literal colours. The `unrecognised` colour becomes bone in group 2 (9.6), outside this change. The Verdict draws the same new Seals, which is intended.
+- Shapes in the `0 0 64 64` box, all centred at (32, 32):
+  - `closed`: one `circle`, r 27, filled, no stroke.
+  - `cracked`: one `circle`, r 27, stroke 5, no fill, and one `path` through (35.6, 5), (24.8, 24.8), (39.2, 35.6), (26.6, 59), stroke 5, round caps and joins.
+  - `skipped`: one `circle`, r 27, stroke 5, no fill, and one `path` from (18, 32) to (46, 32), stroke 6, round caps.
+  - `empty`: one `circle`, r 27, stroke 5, no fill, `strokeDasharray="9 6.42"` (11 × 15.42 = 169.6 = 2π × 27).
+  - `unrecognised`: the diamond `path` of today, stroke 3.
+  No `fillOpacity`, gradient or filter remains.
+- Distinctness without colour: a new unit test (`test/ui/seal-drawing.test.tsx`) renders the five kinds, replaces every `var(--…)` with one placeholder, and expects the five markups to be pairwise different. By construction they differ in element list or attributes: filled disc (fill, no stroke), circle plus 3-segment path, circle plus 2-point path, dashed circle, diamond path.
+- Committed tests that read `SealDrawing`, directly or through `SealGrid`, `CoverageBlock` and `Replay`. None fixes a shape, so "Blocked by a committed test" gets no entry:
+  - `SealGrid.test.tsx` (`data-seal` values), `SealGrid.design.test.tsx` and `criterion-text.test.tsx` (`.seal__text`, `.seal__reason`, buttons), `Verdict.test.tsx` and `Verdict.design.test.tsx` (`.seal-grid`, `.seal` present).
+  - `CoverageBlock.test.tsx`: `data-seal`, `data-criterion`, one `svg` per seal.
+  - `creature-sizes-table.test.ts`: class `seal__drawing`, `width` and `height` of 64 and at most 320, a seal svg on the Verdict. `creature-sizes.test.ts` and `creature.glyph-size-floor.test.ts` read the number 64 only.
+  - `layout-rules.test.ts` (CSS selector widths), `no-raw-colour.test.ts` (literal colours; tokens pass), `e2e/screenshots.e2e.ts` (writes images, compares none).
 
 ## Criterion-to-e2e-test map
 
@@ -523,30 +538,33 @@ New files, one per task, never editing a file an earlier task created:
 | 12.12 | `landing-replay-layout.e2e.ts` · "12.12 the plate frame has the same box on the three Steps" |
 | 12.13 | `landing-replay-layout.e2e.ts` · "12.13 at 1280x800 the controls, heading/line and plate are above the fold" |
 | 12.14 | `landing-replay-layout.e2e.ts` · "12.14 the Replay is at most 760px tall at 1280px on each Step" |
-| 12.15 | `landing-promise-marks.e2e.ts` · "12.15 the Step heading and line colour the stated words only" |
-| 12.16 | `landing-promise-marks.e2e.ts` · "12.16 the promise shows the id and Criterion_Text together with the boxed source line" |
+| 12.15 | `landing-promise-marks.e2e.ts` · "12.15 the heading colours Nobody noticed. only, and the Caught line is one verdigris bold text under data-step caught" |
+| 12.16 | `landing-promise-marks.e2e.ts` · "12.16 the id is alone in its element, the Criterion_Text is the paragraph's own text, and Removed: is one text in one element" |
 | 12.17 | `landing-promise-marks.e2e.ts` · "12.17 marks are 12px in a 16px cell and groups flow with the stated gaps" |
 | 12.18 | `landing-promise-marks.e2e.ts` · "12.18 marks are coloured per Step and New tests per killingTests" |
-| 12.19 | `landing-promise-marks.e2e.ts` · "12.19 a single New-test file shows the file name once with no group label" |
-| 12.20 | `landing-promise-marks.e2e.ts` · "12.20 the caption zone reserves the tallest Step's height" |
+| 12.19 | `landing-promise-marks.e2e.ts` · "12.19 a single New-test file shows the file name once, in one element, with no group label" |
+| 12.20 | `landing-promise-marks.e2e.ts` · "12.20 the new-tests label and the legend are one 14px text each with no child element, and the caption zone reserves the tallest Step's height" |
 | 12.21 | `landing-replay-layout.e2e.ts` · "12.21 the footer band is one row from 768px and stacks narrower" |
 | 12.22 | `landing-witness-layout.e2e.ts` · "12.22 One input two answers starts with its heading then two columns wide, stacks narrower" |
 | 12.23 | `landing-witness-layout.e2e.ts` · "12.23 the table right-aligns values and the fourth column is as narrow as its content" |
-| 12.24 | `landing-witness-layout.e2e.ts` · "12.24 the opening line size and its three numbers in the data font" |
-| 12.25 | `landing-witness-layout.e2e.ts` · "12.25 Why nobody noticed sizes and the quoted-line box" |
+| 12.24 | `landing-witness-layout.e2e.ts` · "12.24 the opening line is one text in one element at the stated size, and its numbers have no element, font or colour of their own" |
+| 12.25 | `landing-witness-layout.e2e.ts` · "12.25 Why nobody noticed sizes, the quoted-line box, and two paragraphs of one text each" |
 | 12.26 | `landing-coverage-layout.e2e.ts` · "12.26 the Before/After rows show a label column beside the groups" |
 | 12.27 | `landing-coverage-layout.e2e.ts` · "12.27 Seals are 20px with the stated gaps and no group splits" |
 | 12.28 | `landing-coverage-layout.e2e.ts` · "12.28 the three facts are equal columns wide and stack narrower" |
-| 12.29 | `landing-end-layout.e2e.ts` · "12.29 Built inside Kiro entries are equal columns wide and stack narrower" |
+| 12.29 | `landing-end-layout.e2e.ts` · "12.29 Built inside Kiro entries are equal columns wide and stack narrower, each link holds only its link text and its description sits outside it" |
 | 12.30 | `landing-end-layout.e2e.ts` · "12.30 Load your own run is one Panel, two columns wide and one column narrower" (see "Blocked by a committed test") |
 | 12.31 | `landing-end-layout.e2e.ts` · "12.31 the provenance line and Font licences share one row with a rule above" |
 | 12.32 | `landing-header.e2e.ts` and `landing-end-layout.e2e.ts` · "12.32 side padding, content width and the stated block gaps" |
 | 12.33 | `landing-end-layout.e2e.ts` · "12.33 the full page height is within budget at 1280x800 and at 375x812" |
 | 12.34 | `landing-replay-layout.e2e.ts` · "12.34 no route is wider than its viewport at 375, 768 and 1280" (already covered by the sealed `landing-overflow.e2e.ts`; the new test only re-checks after this task's edits) |
 | 12.35 | not newly tested: 12.35 is a scope statement ("this requirement changes the Landing_Screen only"), checked by the existing sealed non-Landing design tests (`Verdict.design.test.tsx`, `Hunt.design.test.tsx`, `Specimen.design.test.tsx`, `PlainView.design.test.tsx`, `ScreenFrame.design.test.tsx`) staying green, not by a new e2e test |
+| 12.37 | `test/ui/seal-drawing.test.tsx` · "12.37 each Seal kind draws the stated circle, path and dash numbers, the five differ without colour, and no shape uses opacity, gradient or filter". The unit test alone checks 12.37, because the shapes are SVG markup; there is no browser test for it. |
 | 12.36 | not newly tested in the browser: 12.36 is a constraint on *how* the change is made (DOM order, no `CREATURE_SIZES` edit, no new animation, sealed tests passing), checked by the committed Vitest suite (`class-rules.test.ts`, `creature-sizes-table.test.ts`, `block-order.test.tsx`, `Replay.design.test.tsx`) continuing to pass, not by a dedicated e2e assertion |
 
 ### Blocked by a committed test
+
+No committed test fixes a Seal shape (see "Seal drawings"), so 12.37 has no entry here. The two entries below are the only ones.
 
 - **12.30's exact two-column grouping** (heading+sentence in one box, drop-zone+files-line in another) cannot be built with a new wrapper, because `drop-zone.test.tsx`'s "6.9 the block holds the heading, the fixed sentence, the drop zone and the file-name line, in that order" reads `block.children` directly at indices 0, 1, 2 and the last index, and a grouping wrapper would reduce that list from five children to two. The composition instead approximates the same visual grouping with `flex-wrap` and per-child `flex-basis` on the five existing children, with no new wrapper; task 12.30's e2e test checks the approximation (left group vs. right group bounding boxes), not a DOM grouping.
 - **12.32's distinct 96px/72px section gaps** cannot be the `--section-gap` token itself, because `tokens.design.test.ts`'s "13.4 the spacing tokens have the listed values" pins `--section-gap` to exactly `2.5rem`. The composition keeps that token's value and instead zeroes `.page__main`'s `gap` on the Landing screen only, replacing it with `margin-top` on each of the five Landing blocks — a working composition, not a blocked one, but recorded here because it was the one point where the most direct CSS method (changing the shared token) was closed off by a sealed test.
@@ -612,6 +630,14 @@ After group 2 is complete, rebuild, run the script in `landing-after` mode and f
 
 ## Pull-request grouping
 
-**Group 1, Landing** (Requirements 1 to 7, 10, 11, 12): delete the four tests; Closed-eye option and its tests; pure core and its tests; `data/story.json`, `loader/story.ts` and the two story tests; the screen components and `Landing.tsx`; the rewritten tests; the composition of Requirement 12 (the `.page__header` grid areas, the Replay panel/bands/columns, the `.replay__left`/`.replay__plate-inner`/`.witness__columns`/`.witness__right`/`.landing__end-row` wrappers, the coverage and "Built inside Kiro." column rules, the `newTestGroups` empty-label fix for 12.19, and the six new `landing-*-layout.e2e.ts`/`landing-header.e2e.ts`/`landing-promise-marks.e2e.ts` files); the Browser_Suite additions.
+**Group 1, Landing** (Requirements 1 to 7, 10, 11, 12): delete the four tests; Closed-eye option and its tests; pure core and its tests; `data/story.json`, `loader/story.ts` and the two story tests; the screen components and `Landing.tsx`; the rewritten tests; the composition of Requirement 12, applied by tasks 7.5 to 7.11, one commit each; the Browser_Suite additions. The files of each composition commit:
+
+- 7.5 header: `styles/layout.css` or `styles/screens.css` (whichever holds the rule), `e2e/landing-header.e2e.ts`.
+- 7.6 Replay panel, bands, columns, plate: `e2e/landing-replay-layout.e2e.ts`, `styles/screens.css`, `styles/layout.css` (only if changed), `landing/Replay.tsx` (the `.replay__left` wrapper and `data-step`), `landing/CreaturePlate.tsx` (the `.replay__plate-inner` and `.replay__under-seal` wrappers).
+- 7.7 heading, promise, marks: `e2e/landing-promise-marks.e2e.ts`, `test/screens/landing/marks.single-file.test.ts`, `test/screens/landing/heading-parts.test.ts`, `landing-marks.ts` (the empty label for 12.19), `landing-text.ts` (`stepHeadingParts`), `Replay.tsx`, `PromiseBlock.tsx`, `MarksPanel.tsx`, `styles/screens.css`. No span in the line of Caught, in "Removed:", in the new-tests label or in the legend.
+- 7.8 One input, two answers: `e2e/landing-witness-layout.e2e.ts`, `WitnessBlock.tsx` (the `.witness__columns` and `.witness__right` wrappers), `styles/screens.css`. No change to `landing-story.ts`.
+- 7.9 coverage rows and facts: `e2e/landing-coverage-layout.e2e.ts`, `styles/screens.css`, `CoverageBlock.tsx` (only if changed).
+- 7.10 Built inside Kiro, Load your own run, end of page: `e2e/landing-end-layout.e2e.ts`, `BuiltInKiro.tsx` (only if changed; link and description as siblings), `Landing.tsx` (the `.landing__end-row` wrapper), `styles/screens.css`, `styles/layout.css`.
+- 7.11 Seal drawings: `test/ui/seal-drawing.test.tsx` and `screens/verdict/SealGrid.tsx` (the `switch` of `SealDrawing` only). No browser test.
 
 **Group 2, typography and colour** (Requirements 8, 9): delete `font-licences.test.tsx`; add the font and its licence; apply the colour edits and the amber test; amend `.kiro/steering/bestiary.md` in its own commit that changes only that file; measure the "after" size.
