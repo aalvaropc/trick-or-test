@@ -121,9 +121,11 @@ export function CoverageBlock({
           <p className="coverage__line">{coverageLine(view, numbers, phrase)}</p>
         </>
       )}
-      <SealRow label="Before" coverage={beforeVerdict?.coverage ?? []} />
-      <SealRow label="After" coverage={afterVerdict?.coverage ?? []} />
-      <p className="coverage__caption">{coverageCaption(promises)}</p>
+      <div className="coverage__panel">
+        <SealRow label="Before" coverage={beforeVerdict?.coverage ?? []} />
+        <SealRow label="After" coverage={afterVerdict?.coverage ?? []} />
+        <p className="coverage__caption">{coverageCaption(promises)}</p>
+      </div>
       {facts.length === 0 ? null : (
         <ul className="coverage__facts">
           {facts.map((fact) => (
