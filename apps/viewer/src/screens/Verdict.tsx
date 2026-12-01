@@ -16,7 +16,8 @@ import { PromisesBlock } from "./verdict/PromisesBlock.js";
 import { plantedCounts } from "./verdict/planted.js";
 import { RunLine } from "./verdict/RunLine.js";
 import { runLineParts } from "./verdict/run-line.js";
-import { SpeciesLegend } from "./verdict/SpeciesLegend.js";
+import { StraysBlock } from "./verdict/StraysBlock.js";
+import { VerdictFoot } from "./verdict/VerdictFoot.js";
 
 const NO_VERDICT_TITLE = "Mutants that survived the tests";
 
@@ -73,7 +74,10 @@ export function Verdict() {
               <ClaimsBlock model={run} />
             </>
           )}
-          <SpeciesLegend model={run} />
+          <StraysBlock model={run} />
+          {run.verdict === undefined ? null : (
+            <VerdictFoot verdict={run.verdict} historyLength={run.history.length} />
+          )}
         </>
       )}
     </ScreenFrame>
