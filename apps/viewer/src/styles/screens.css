@@ -1633,3 +1633,10 @@
     align-items: flex-start;
   }
 }
+
+.font-licences__text {
+  white-space: pre;
+  display: block;
+  overflow-x: auto;
+  margin: 1em 0;
+}
