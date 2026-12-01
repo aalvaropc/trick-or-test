@@ -59,11 +59,12 @@ table,
 }
 
 a {
-  color: var(--amber);
+  color: var(--bone);
+  text-decoration-line: underline;
 }
 
 a:hover {
-  color: var(--bone);
+  text-decoration-thickness: 2px;
 }
 
 .visually-hidden {
@@ -79,6 +80,6 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--bone);
   outline-offset: 2px;
 }

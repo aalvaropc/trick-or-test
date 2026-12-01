@@ -74,7 +74,7 @@ function RunEntry({ entry, mutants }: { entry: TimelineEntry; mutants: Map<strin
 /**
  * Hunt screen: a static ordered list of runs, oldest first (8.1 to 8.7, 8.8 to 8.12).
  * It has no animation. An empty history list means that no History_File was loaded.
- * Blocked write attempts from an optional Lock_Log sit on the timeline in `--amber` (8.6).
+ * Blocked write attempts from an optional Lock_Log sit on the timeline under the "blocked" label (8.6).
  */
 export function Hunt({ lockLog = [] }: { lockLog?: readonly LockLogEntry[] }) {
   const { run } = useRun();

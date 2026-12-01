@@ -275,6 +275,70 @@
         "chatSessionId": "sess_71c50f0c-ae19-46ae-8b40-94292cf4cfaf",
         "timestamp": 1796136035326
       }
+    ],
+    "9.1 Delete the font licence test file and nothing else": [
+      {
+        "executionId": "be657b17-8bb4-4bf5-9d79-3ca40c1b3a3a",
+        "chatSessionId": "sess_477c65ad-0d5c-40b0-a48f-393c60350907",
+        "timestamp": 1796138929120
+      }
+    ],
+    "10.1 Add IBM Plex Sans, the third licence and the group-2 licence sentence": [
+      {
+        "executionId": "15d10893-cbe7-4692-a635-d3aa65e89756",
+        "chatSessionId": "sess_f61a6387-818c-4364-859d-80355e93c034",
+        "timestamp": 1796139265791
+      },
+      {
+        "executionId": "aa80cfc6-57e1-4dd3-bfac-674bde7e7f23",
+        "chatSessionId": "sess_f61a6387-818c-4364-859d-80355e93c034",
+        "timestamp": 1796139752510
+      },
+      {
+        "executionId": "aa80cfc6-57e1-4dd3-bfac-674bde7e7f23",
+        "chatSessionId": "sess_f61a6387-818c-4364-859d-80355e93c034",
+        "timestamp": 1796139921203
+      }
+    ],
+    "10.2 Apply the prose font to the Landing prose": [
+      {
+        "executionId": "fb99343b-a5fd-42c5-9fef-85c7956f363f",
+        "chatSessionId": "sess_a21108ae-8d0d-4a93-9e2f-3ad64997a87f",
+        "timestamp": 1796140048879
+      }
+    ],
+    "11.1 Confine the amber token to the Lock_Log label": [
+      {
+        "executionId": "82469ea4-f56e-418c-a60e-96e6ec9e322a",
+        "chatSessionId": "sess_454bc6e3-9612-4845-8459-e0bff56d0eba",
+        "timestamp": 1796140853373
+      }
+    ],
+    "11.2 Amend `bestiary.md`: amber marks the Lock_Log only": [
+      {
+        "executionId": "adf5a165-13ef-447f-86f5-70a99098cb5e",
+        "chatSessionId": "sess_8f518982-b807-4c5a-a374-206799924c3a",
+        "timestamp": 1796141215235
+      }
+    ],
+    "13.1 Measure the transferred size and fill in the design": [
+      {
+        "executionId": "e05b241b-41b0-4c1b-9269-a0a462cadf59",
+        "chatSessionId": "sess_b79153b8-54ac-4f4e-8317-3402016d9382",
+        "timestamp": 1796141519400
+      },
+      {
+        "executionId": "e05b241b-41b0-4c1b-9269-a0a462cadf59",
+        "chatSessionId": "sess_b79153b8-54ac-4f4e-8317-3402016d9382",
+        "timestamp": 1796141634743
+      }
+    ],
+    "13. Record the after-size": [
+      {
+        "executionId": "e05b241b-41b0-4c1b-9269-a0a462cadf59",
+        "chatSessionId": "sess_b79153b8-54ac-4f4e-8317-3402016d9382",
+        "timestamp": 1796141634869
+      }
     ]
   }
 }

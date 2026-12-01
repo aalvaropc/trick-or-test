@@ -13,6 +13,7 @@
   --bone-dim: #b9b3a6;
   --ghost: #a9b2c0;
 
+  --font-prose: "IBM Plex Sans", system-ui, sans-serif;
   /* Type scale: nothing under 14px */
   --text-body: 0.9375rem;
   --text-small: 0.875rem;

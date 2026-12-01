@@ -100,7 +100,7 @@ code {
 }
 
 .seal[data-seal="unrecognised"] {
-  border-color: var(--amber);
+  border-color: var(--bone);
 }
 
 .seal__criterion {
@@ -299,6 +299,7 @@ code {
   grid-area: lede;
   max-width: none;
   margin-top: 0.75rem;
+  font-family: var(--font-prose);
   font-size: 1.125rem;
   line-height: 1.5;
   color: var(--bone-dim);

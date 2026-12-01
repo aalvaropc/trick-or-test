@@ -1,51 +1,70 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { render, screen, within } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FontLicences } from "../../src/app/FontLicences";
-import { imFellEnglishLicence, jetBrainsMonoLicence } from "../../src/fonts/licences";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const viewerRoot = join(here, "..", "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 function cssFiles(dir: string): string[] {
-  const found: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      found.push(...cssFiles(full));
-    } else if (entry.name.endsWith(".css")) {
-      found.push(full);
-    }
-  }
-  return found;
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return cssFiles(path);
+    return name.endsWith(".css") ? [path] : [];
+  });
 }
 
 describe("font licences", () => {
-  it("10.3 both licence texts render and contain SIL Open Font License", () => {
+  it("8.4 three licence headings IM Fell English, JetBrains Mono and IBM Plex Sans, and exactly three [data-licence] elements, each holding a SIL Open Font License text", () => {
     const { container } = render(<FontLicences />);
-    const details = container.querySelector("details");
-    expect(details).not.toBeNull();
-    expect(imFellEnglishLicence).toContain("SIL Open Font License");
-    expect(jetBrainsMonoLicence).toContain("SIL Open Font License");
-    const headings = screen.getAllByRole("heading");
-    expect(headings.map((h) => h.textContent)).toEqual(["IM Fell English", "JetBrains Mono"]);
-    const text = details?.textContent ?? "";
-    expect(text).toContain(imFellEnglishLicence.trim().slice(0, 40));
-    expect(text).toContain(jetBrainsMonoLicence.trim().slice(0, 40));
-    expect(within(details as HTMLElement).getAllByText(/SIL Open Font License/)).toHaveLength(2);
-  });
-
-  it("10.3 no remote font URL in index.html or any CSS under src", () => {
-    const files = [join(viewerRoot, "index.html"), ...cssFiles(join(viewerRoot, "src"))];
-    expect(files.length).toBeGreaterThan(1);
-    for (const file of files) {
-      expect(readFileSync(file, "utf8"), file).not.toMatch(/https?:\/\//);
+    const headings = [...container.querySelectorAll("h2")].map((h) => h.textContent);
+    expect(headings).toEqual(["IM Fell English", "JetBrains Mono", "IBM Plex Sans"]);
+    const texts = container.querySelectorAll("[data-licence]");
+    expect(texts).toHaveLength(3);
+    for (const text of texts) {
+      expect(text.textContent).toMatch(/SIL OPEN FONT LICENSE/i);
     }
   });
 
-  it("12.16 there is no public/fonts directory", () => {
-    expect(existsSync(join(viewerRoot, "public", "fonts"))).toBe(false);
+  it("8.4 the sentence reads The licence text of IM Fell English, JetBrains Mono and IBM Plex Sans. All three are under the SIL Open Font License 1.1.", () => {
+    const { container } = render(<FontLicences />);
+    const summary = container.querySelector("summary");
+    const sentence = summary?.nextElementSibling;
+    expect(sentence?.tagName).toBe("P");
+    expect(sentence?.textContent).toBe(
+      "The licence text of IM Fell English, JetBrains Mono and IBM Plex Sans. All three are under the SIL Open Font License 1.1.",
+    );
+  });
+
+  it("8.4 the third licence text is not a pre element", () => {
+    const { container } = render(<FontLicences />);
+    const texts = container.querySelectorAll("[data-licence]");
+    expect(texts[2]?.tagName).toBe("CODE");
+    expect(container.querySelectorAll("pre")).toHaveLength(2);
+  });
+
+  it("8.5 no remote font URL in index.html or any css under src", () => {
+    const files = [join(root, "index.html"), ...cssFiles(join(root, "src"))];
+    for (const file of files) {
+      expect(readFileSync(file, "utf8")).not.toMatch(/https?:\/\//);
+    }
+  });
+
+  it("8.5 there is no public/fonts directory", () => {
+    expect(existsSync(join(root, "public/fonts"))).toBe(false);
+  });
+
+  it("8.1 apps/viewer/package.json holds @fontsource/ibm-plex-sans at the exact version 5.3.0 in dependencies", () => {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+      dependencies: Record<string, string>;
+    };
+    expect(pkg.dependencies["@fontsource/ibm-plex-sans"]).toBe("5.3.0");
+  });
+
+  it("8.3 only the weights 400 and 600 are imported", () => {
+    const source = readFileSync(join(root, "src/fonts/fonts.ts"), "utf8");
+    const imports = [...source.matchAll(/@fontsource\/ibm-plex-sans\/([^"]+)"/g)].map((m) => m[1]);
+    expect(imports.sort()).toEqual(["latin-400.css", "latin-600.css"]);
   });
 });

@@ -582,7 +582,8 @@
 }
 
 .table-scroll th button:hover {
-  color: var(--amber);
+  color: var(--bone);
+  text-decoration: underline;
 }
 
 .table-scroll th[aria-sort] button {
@@ -1632,4 +1633,40 @@
     justify-content: space-between;
     align-items: flex-start;
   }
+}
+
+.font-licences__text {
+  white-space: pre;
+  display: block;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+/* Landing prose in IBM Plex Sans (8.2). The lede is in layout.css. The Caught
+   .replay__line keeps the weight 700 declared above. */
+.page[data-screen="landing"] .replay__line,
+.page[data-screen="landing"] .replay__story,
+.page[data-screen="landing"] .replay__caption,
+.page[data-screen="landing"] .replay__legend,
+.page[data-screen="landing"] .witness__opening,
+.page[data-screen="landing"] .witness__note,
+.page[data-screen="landing"] .witness__why-paragraph,
+.page[data-screen="landing"] .coverage__line,
+.page[data-screen="landing"] .coverage__caption,
+.page[data-screen="landing"] .coverage__fact-line,
+.page[data-screen="landing"] .built__opening,
+.page[data-screen="landing"] .built__description,
+.page[data-screen="landing"] .load-run__sentence,
+.page[data-screen="landing"] .load-run__privacy,
+.page[data-screen="landing"] .load-run__files,
+.page[data-screen="landing"] .drop-zone > p,
+.page[data-screen="landing"] .landing__provenance,
+.page[data-screen="landing"] .landing__end-row summary,
+.page[data-screen="landing"] .landing__end-row details > p {
+  font-family: var(--font-prose);
+}
+.page[data-screen="landing"] .replay__main,
+.page[data-screen="landing"] .built__entry a,
+.page[data-screen="landing"] .file-picker .button {
+  font-family: var(--font-prose);
+  font-weight: 600;
 }

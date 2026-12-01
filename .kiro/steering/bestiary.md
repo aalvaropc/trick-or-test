@@ -57,7 +57,7 @@ Any other status is not drawn. It is listed in the plain view as "not counted".
 | ------------- | --------- | ---------------------- | --------------- |
 | `--ink`       | `#0C0E12` | Page background        |                 |
 | `--bone`      | `#E9E2D0` | Text and strokes       | 14.95           |
-| `--amber`     | `#F2B544` | Blocked attempts       | 10.55           |
+| `--amber`     | `#F2B544` | The Lock_Log "blocked" label, nothing else | 10.55           |
 | `--verdigris` | `#4CC38A` | Guarded                | 8.72            |
 | `--mist`      | `#7A8699` | Ghosts, secondary text | 5.24            |
 | `--ember`     | `#E5484D` | Survivors, unguarded   | 4.94            |
@@ -70,7 +70,8 @@ Any other status is not drawn. It is listed in the plain view as "not counted".
 
 - Display: IM Fell English, for titles, species names and the headline.
 - Data and code: JetBrains Mono, with tabular figures for numbers people compare.
-- Both are SIL OFL 1.1 and are self-hosted in the app. No font CDN.
+- Running prose of the Landing_Screen: IBM Plex Sans, at weights 400 and 600.
+- All three are SIL OFL 1.1 and are self-hosted in the app. No font CDN.
 - Minimum size 14px.
 
 ## Drawing rules
