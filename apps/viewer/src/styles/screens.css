@@ -603,3 +603,163 @@
 .specimen__kill-class {
   color: var(--verdigris);
 }
+
+/* Replay (bestiary-story 2 and 3). DOM order is the 375px order; the wide layout is CSS only. */
+.replay {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.replay__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.replay__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.replay__toggle[aria-pressed="true"] {
+  border-color: var(--bone);
+}
+
+.replay__stage {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.replay__creature,
+.replay__text,
+.replay__promise,
+.replay__marks-panel {
+  min-width: 0;
+}
+
+.replay__under {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.replay__under-label,
+.replay__under-sub,
+.replay__line,
+.replay__heading {
+  margin: 0;
+}
+
+.replay__heading {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+}
+
+.replay__under-sub,
+.replay__source,
+.replay__promise-label,
+.replay__caption,
+.replay__legend,
+.replay__group-label,
+.replay__new-label {
+  color: var(--mist);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+}
+
+.replay__criterion-id {
+  margin: 0;
+  font-family: var(--font-data);
+  font-weight: 700;
+}
+
+.replay__code {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+}
+
+.replay__removed {
+  color: var(--ember);
+  text-decoration: line-through;
+}
+
+.replay__added {
+  color: var(--ember);
+  text-decoration: none;
+}
+
+.replay__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replay__shape {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.5;
+}
+
+.replay__mark[data-filled="true"] .replay__shape {
+  fill: var(--verdigris);
+  stroke: var(--verdigris);
+}
+
+.replay__ring {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 1.5;
+}
+
+.replay__cross {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.replay__footer {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--mist);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+}
+
+.replay__footer p {
+  margin: 0;
+}
+
+.replay__group {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+
+.replay__tests-label {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+}
+
+.replay__criterion-text,
+.replay__story {
+  margin: 0;
+  color: var(--bone-dim);
+}
+
+.replay__main {
+  min-width: 12rem;
+}

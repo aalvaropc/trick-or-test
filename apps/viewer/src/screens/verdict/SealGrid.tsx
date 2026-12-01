@@ -16,7 +16,7 @@ const COLOUR = {
 type Kind = keyof typeof COLOUR;
 
 /** Each seal has its own shape, so status never rests on colour alone. */
-function SealDrawing({ kind }: { kind: Kind }) {
+export function SealDrawing({ kind }: { kind: Kind }) {
   const common = { stroke: COLOUR[kind], strokeWidth: 3, fill: "none" };
   let shape: ReactNode;
   switch (kind) {
