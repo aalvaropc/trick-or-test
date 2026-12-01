@@ -29,7 +29,7 @@ Conventions for every task:
 
 ## Tasks
 
-- [ ] 1. Group 1 start: retire the superseded Landing tests
+- [x] 1. Group 1 start: retire the superseded Landing tests
   - [x] 1.1 Delete the four retired Landing test files and nothing else
     - Delete `apps/viewer/test/screens/Landing.test.tsx`, `apps/viewer/test/screens/Landing.design.test.tsx`, `apps/viewer/test/app/screen-title.test.ts` and `apps/viewer/test/ui/creature-sizes.test.tsx` with the file delete tool. Change no other file, and rewrite no test in this commit.
     - The commit holds only these four deletions. Its subject is `test(viewer): retire Landing tests superseded by the Replay`. Its body names each file and the bestiary-viewer criteria it guarded:
@@ -41,7 +41,7 @@ Conventions for every task:
     - _Requirements: 11.1, 11.3, 11.5_
     - _Validation: `npm run check` passes with this commit applied_
 
-- [ ] 2. Closed-eye creature
+- [x] 2. Closed-eye creature
   - [x] 2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests
     - Example tests first in `apps/viewer/test/bestiary/creature.closed-eye.test.ts`: `4.1 absent or false option is byte-identical to the five-argument call` for every species and state; `4.2 closed eyes keep the body stroke and fill, the eye count and the eye positions, use no lit-eye colour and no colour outside the tokens`; `4.5 the option is ignored for every state except survivor`; `4.6 the closed-eye survivor differs from the open-eyed survivor` for every species.
     - Property tests first in `apps/viewer/test/bestiary/creature.closed-eye.property.test.ts`, one property each and each with its header:
@@ -53,7 +53,7 @@ Conventions for every task:
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.closed-eye.test.ts test/bestiary/creature.closed-eye.property.test.ts` passes_
 
-- [ ] 3. Pure core of the Replay (no `react` import)
+- [x] 3. Pure core of the Replay (no `react` import)
   - [x] 3.1 Implement `screens/landing-select-star.ts` with its property test
     - Example tests first in `apps/viewer/test/screens/landing/select-star.test.ts`: `1.1 the Star is the one id surviving in before and killed in after`; `1.1 a Timeout in after counts as killed`; `1.1 a ghost is neither surviving nor killed`; `1.2 zero candidates is not ok`; `1.2 two candidates is not ok and none is picked`; `3.13 M equal to 0 is not ok`; `3.13 an empty baselineTests is not ok`; `3.13 a requirement number missing from the before requirements list is not ok`; `3.13 a location that names no line is not ok`; `3.2 the numbers N, M, K, A and B are counted from the two runs`.
     - Property test in `apps/viewer/test/screens/landing/select-star.property.test.ts`. **Property 8: A ghost is never the Star.** For any pair of generated Verdict objects, `selectStar` never returns a mutant that is a ghost in either file, and returns `ok: false` when zero or more than one mutant qualifies. **Validates: Requirements 1.1, 1.2**
@@ -122,7 +122,7 @@ Conventions for every task:
     - _Requirements: 3.5, 3.6_
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/landing/promise-line.test.ts test/screens/landing/promise-line.property.test.ts` passes, and `npm test -w trick-or-test-viewer -- test/screens/landing/diff.test.ts test/screens/landing/diff.property.test.ts` still passes unedited_
 
-- [ ] 4. The Story_File and its loader
+- [x] 4. The Story_File and its loader
   - [x] 4.1 Create `apps/viewer/data/story.json` and `src/loader/story.ts`
     - Tests first in `apps/viewer/test/loader/story.test.ts`, reading the committed file with `node:fs`: `7.8 every limit of 7.4 holds for sentences, link texts, line numbers and the number of Built inside Kiro entries`; `7.8 no story sentence holds a digit outside a hole`; `7.8 every hole root is one the Landing fills`; `7.8 the first link of Why nobody noticed carries a line and its line text, and the emphasis occurs in that line text`; `7.1 the committed file has an entry for the Star id read from the committed before and after runs, with every field of 7.1`; `7.1 the Broken heading is We removed one guard. with no line`; `7.5 every Link_Entry builds a link`; `10.6 no sentence of the file has more than 20 words or an exclamation mark`; `7.2 the file lives outside public/demo and outside src`.
     - Create `apps/viewer/data/story.json` with the file editing tools. Copy the sentences from `.trickortest/mockups/` (`Main.dc.html`, `Landing-375.dc.html`), turn every number of a sentence into a named hole (the three numbers of the opening line, the `-100` of the second paragraph, the promise count of a description, the line hole of a link text), and use these targets (criterion 7.9): Repository_Address `https://github.com/aalvaropc/trick-or-test`, Repository_Branch `main`; commit `51dfc4dbdaa604a607a1530bcfb582e00bd6eccf` for "see the commit" and "the commit Kiro made"; `examples/pricing/test/helpers/arbitraries.ts` line 37 with line text `amountCents: fc.integer({ min: 0, max: 10_000_000 }),`; `examples/pricing/test/validation.test.ts` line 194 with line text `{ kind: 'fixed', amountCents: -100, minSubtotalCents: 0 },`; and, with no line, `.kiro/specs/cart-pricing/requirements.md`, `.kiro/specs/mutant-engine/requirements.md`, `.kiro/specs/bestiary-viewer/tasks.md`, `.kiro/steering/no-fake-tests.md` and `.kiro/hooks/quality-gate.json`.
@@ -137,7 +137,7 @@ Conventions for every task:
     - _Requirements: 7.9_
     - _Validation: `npm test -w trick-or-test-viewer -- test/loader/story-links.test.ts` passes_
 
-- [ ] 5. Tests rewritten for the screens this spec does not change
+- [x] 5. Tests rewritten for the screens this spec does not change
   - [x] 5.1 Rewrite the screen title tests, one file per screen
     - Create `apps/viewer/test/screens/Verdict.title.test.ts`, `Specimen.title.test.ts`, `Hunt.title.test.ts` and `PlainView.title.test.ts`, each covering the cases of the retired `screen-title.test.ts` for that screen, with names starting `bestiary-viewer 13.6`, and only that screen. The Landing title cases are not rewritten: the Landing title is criterion 2.1.
     - The tests call `screenTitle` unchanged and pass against the current source without any source edit.
@@ -149,7 +149,7 @@ Conventions for every task:
     - _Requirements: 11.3_
     - _Validation: `npm test -w trick-or-test-viewer -- test/ui/creature-sizes-table.test.ts` passes_
 
-- [ ] 6. The Replay and the new Landing_Screen
+- [x] 6. The Replay and the new Landing_Screen
   - [x] 6.1 Implement `screens/landing/CreaturePlate.tsx`
     - Tests first in `apps/viewer/test/screens/landing/CreaturePlate.test.tsx`: `3.1 one svg at the specimenPlate size on every Step`; `3.1 Broken draws a survivor with closed eyes, Unnoticed a survivor with lit eyes, Caught a killed creature`; `3.1 width and height are equal on all three Steps and equal the specimenPlate size`; `3.16 the caption under the plate is the same on all three Steps`; `2.8 switching Step remounts the creature and starts no animation`.
     - Render one `Creature` at `specimenPlate` with `key={step}` and the plate caption, as in the design. Add the plate's CSS class and rule.
@@ -199,7 +199,7 @@ Conventions for every task:
     - _Requirements: 3.1, 3.11, 6.10, 7.6, 7.7_
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/landing/block-order.test.tsx test/ui/creature-sizes-landing.test.tsx test/screens/landing/story-prop.test.tsx` passes_
 
-- [ ] 7. Browser_Suite additions (Playwright, never part of `npm run check`)
+- [x] 7. Browser_Suite additions (Playwright, never part of `npm run check`)
   - [x] 7.1 Added test 1: the first screen fits at 1280x800 and 375x812
     - Create `apps/viewer/e2e/landing-fit.e2e.ts`, reusing `helpers/routes.ts` viewports. Name: `3.11 Landing fits with no horizontal overflow at 1280x800 and 375x812`. At 375 px also assert the block order of 3.11 from the DOM positions of the controls, plate, heading, promise and marks.
     - _Requirements: 3.11, 10.9_
@@ -305,7 +305,7 @@ Conventions for every task:
     - _Requirements: 12.37, 12.27, 12.11_
     - _Validation: `npm test -w trick-or-test-viewer -- test/ui/seal-drawing.test.tsx` passes_
 
-  - [ ] 7.12 Finish the spacing of the Landing
+  - [x] 7.12 Finish the spacing of the Landing
     - Follow the shared rules written under task 7.5. The design's "Finish" section is the authority for the selectors and the rules of items a to i; read it before writing the test.
     - Test first in the new file `apps/viewer/e2e/landing-finish.e2e.ts`, with one test per item of criterion 12.38. Every name starts with `12.38`: `12.38 a the three fact headings are level, the fact text starts at most 8px under its heading, the facts start 24 to 32px under the Seals panel, and the changed code has border 0, a transparent background, padding 0 and wraps`; `12.38 b the Field header is left-aligned over row labels with left padding 0, and at 375px no field name or header breaks inside a word or onto a second line and scrollWidth is at most 375`; `12.38 c the labels "The promise" and "N tests" have tops within 2px side by side, and the promise has 10px above and below its code box`; `12.38 d the line under the Step heading starts 8px under the heading on each Step, and the heading zone keeps 96px`; `12.38 e the caption under the plate has the computed colour of the bone token`; `12.38 f each footer link and the link Plain view are at least 44px high, and the two hunt links are 12px apart`; `12.38 g the three links under Why nobody noticed are in text of 14px and share one row at 1280px, with the 20px gap of 12.25 unchanged`; `12.38 h the header starts at the top with padding-top and margin-top 0 at 375, 768 and 1280px, and at 1280x800 the plate frame bottom is at or above 776px`; `12.38 i under 768px the three toggles have the same height, each at least 44px`. Run it and see it fail for the right reason before any style change.
     - Then change `apps/viewer/src/styles/screens.css` and `apps/viewer/src/styles/layout.css` only, with the rules of the design's "Finish" section. Change no component, no token and no other file. Add no animation or transition, no colour outside `tokens.css`, no inline `style` attribute and no font size under 14 px.
@@ -316,7 +316,7 @@ Conventions for every task:
     - _Requirements: 12.38, 12.14, 12.33, 12.36_
     - _Validation: `npm run check` passes_
 
-- [ ] 8. Checkpoint - Group 1 complete
+- [x] 8. Checkpoint - Group 1 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. If a sealed test or an existing Browser_Suite test (`screenshots.e2e.ts`, `prime-fixture.e2e.ts`, `overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts`) fails, stop, name it and report to the owner under the sealed-test convention.
   - Make no commit and take no screenshot. The owner takes the screenshots and compares them with `.trickortest/mockups/`, then merges Group 1.
   - Ensure all tests pass, ask the user if questions arise.
