@@ -31,6 +31,7 @@ flowchart TB
     subgraph Core["Core (.ts, no react)"]
         selectStar
         stepText
+        promiseLineParts
         diffReplacement
         groupBaselineTests
         witnessView
@@ -41,7 +42,8 @@ flowchart TB
     end
     Story[(data/story.json)] --> storyTs[loader/story.ts]
     storyTs --> Landing
-    Replay --> stepText & diffReplacement
+    Replay --> stepText
+    PromiseBlock --> promiseLineParts --> diffReplacement
     MarksPanel --> groupBaselineTests
     WitnessBlock --> witnessView & claimingTests & holes & links
     CoverageBlock --> coverage
@@ -60,7 +62,7 @@ apps/viewer/
                                     # WitnessBlock, CoverageBlock, BuiltInKiro, FallbackHeadline (.tsx)
     screens/landing-select-star.ts  # selectStar
     screens/landing-text.ts         # step, label, caption, footer and fact text
-    screens/landing-diff.ts         # diffReplacement
+    screens/landing-diff.ts         # diffReplacement (unchanged), promiseLineParts
     screens/landing-marks.ts        # groupBaselineTests, newTestGroups
     screens/landing-witness.ts      # witnessView
     screens/landing-claims.ts       # claimingTests
@@ -136,7 +138,8 @@ export function newTestsPhrase(beforeTests: readonly BaselineTest[], afterTests:
 ```ts
 // landing-diff.ts: prefix/suffix trim, not a general diff
 export type DiffPart = { kind: "kept" | "removed" | "added"; text: string };
-export function diffReplacement(line: string, original: string, replacement: string): DiffPart[];
+export function diffReplacement(line: string, original: string, replacement: string): DiffPart[];   // unchanged, with its committed tests
+export function promiseLineParts(line: string, original: string, replacement: string): DiffPart[]; // 3.5; the only function PromiseBlock calls
 // landing-marks.ts
 export type Mark = { testId: string; kind: "property" | "example"; ringed: boolean };
 export type MarkGroup = { label: string; marks: (Mark & { crossed?: boolean })[] };
@@ -160,6 +163,7 @@ export function sealRows(coverage: readonly CriterionCoverage[]): { requirement:
 
 Decisions inside these functions:
 
+- **Promise line (3.5).** `promiseLineParts` finds the longest run of characters shared by `original` and `replacement`. On equal length it takes the run that starts first in `original`, then the one that starts first in `replacement`. That run is `kept`. `diffReplacement` is then called for the text on the left of the run in each string and for the text on the right of it, and the two results go before and after the kept run. With no shared run, it returns `diffReplacement(line, original, replacement)` on the whole text. The text of `line` outside the replaced span stays `kept`, as `diffReplacement` already does. `PromiseBlock` calls `promiseLineParts` and never `diffReplacement`. Committed Star: kept `  return`, removed ` Math.max(0,`, kept ` Math.min(raw, subtotal)`, removed `)`, kept `;`, nothing added. Insertion `f(a);` to `f(a, b);`: kept `f(a`, added `, b`, kept `);`.
 - **Marks.** The group label is the file name without directory and without `.test.ts`. A New test is a baseline test of `after` whose id is absent from `before`. `crossed` is true when its id is in `killingTests`. The New-tests label follows criterion 3.9: one file gives "<whole file name> · M new tests", several files give "M new tests" and one labelled group each.
 - **Step heading (3.2).** `stepHeading` always returns a string. For the Broken Step with a Story_Entry it returns `entry.brokenHeading`. For the Broken Step without one (story missing or keyed by another id) it returns the fixed text "We planted one bug.". The other two Steps do not read the story.
 - **New-tests count phrase (6.1).** `newTestsPhrase(beforeTests, afterTests)` is pure and takes the Baseline tests of the `before` run and of the `after` run. The New tests are the tests of `after` whose id is absent from `before`; M is their number. A test file is new when no Baseline test of `before` belongs to it. F is the number of distinct files holding the New tests. The result is "M new tests in a new file." (singular "1 new test in a new file.") when every New test is in a new file and F is 1, and otherwise "M new tests." (singular "1 new test."). The singular form is used if and only if M is 1. `coverageLine` receives this string and does not rebuild it.
@@ -261,7 +265,7 @@ The values of criterion 7.9 are authored once in `story.json`. The mockup said l
 | Eyebrow and lede (2.12) | Fixed | `Landing.tsx` |
 | Headline, two lines (2.1) | runs | `headline` |
 | Fallback headline, "Open the full report:" and links (2.10) | Fixed | `FallbackHeadline.tsx` |
-| Promise block: label, id, Criterion_Text, struck source line (3.5, 3.6) | runs | `PromiseBlock`, `promiseLabel`, `diffReplacement` |
+| Promise block: label, id, Criterion_Text, struck source line (3.5, 3.6) | runs | `PromiseBlock`, `promiseLabel`, `promiseLineParts` |
 | "In plain words:" and "Removed:" lines (3.14) | story | `PromiseBlock`, `fillHoles` |
 | "N tests" label and the story tail (3.15) | runs, story | `testsLabel`, `buildRepoLink` |
 | Plate caption (3.16) | runs | `plateCaption` |
@@ -406,7 +410,13 @@ For any Baseline tests of `before` and `after`, with M New tests in F files, `ne
 
 **Validates: Requirements 6.1**
 
-Reflection: Properties 2 and 3 are kept apart because one guards the new branch and the other guards the old call sites. Properties 1 and 4 each catch a different faulty generator. Properties 6 and 9 are not inverses of each other and cover different functions.
+### Property 14: The promise line keeps the shared run and adds or removes nothing that the other string already holds
+
+For any strings `original` and `replacement` placed in a line, the parts returned by `promiseLineParts` satisfy the round trip of Property 6; for any `original` that holds `replacement` as one piece (as a substring), no part is `added`; and for any `replacement` that holds `original` as one piece (as a substring), no part is `removed`.
+
+**Validates: Requirements 3.5, 3.6**
+
+Reflection: Properties 2 and 3 are kept apart because one guards the new branch and the other guards the old call sites. Properties 1 and 4 each catch a different faulty generator. Properties 6 and 9 are not inverses of each other and cover different functions. Property 14 repeats the round trip of Property 6 for `promiseLineParts`, because that function, not `diffReplacement`, is what the screen uses; its second and third clauses are the part Property 6 cannot state.
 
 ## Error handling
 
@@ -431,12 +441,13 @@ New unit tests, all in `npm run check`:
 | `loader/story.test.ts` | 7.8: reads the committed file; every limit of 7.4 holds; no sentence has a digit outside a hole; every hole root is one the Landing fills; the first link carries a line and its `lineText`, and `emphasis` occurs in it; 10.6: no sentence has more than 20 words or an exclamation mark; 7.2: the file lives outside `public/demo` and outside `src` |
 | `loader/story-links.test.ts` | 7.9: reads the working tree; every path exists, every file has at least the named line, and each `lineText` equals that line with spaces at both ends trimmed; the committed targets are those of criterion 7.9 |
 | `screens/landing/story-prop.test.tsx` | 7.6, 7.7 (Added test 4): renders with the committed story, with no story, and with a story keyed by another id; draws every story sentence and link in the first case and none in the other two, and the rest of the page is equal |
+| `screens/landing/promise-line.test.ts` | 3.5: the committed Star parts, the insertion `f(a);` to `f(a, b);`, ties (first in the original, then first in the replacement), no shared run |
 | `screens/landing/*.test.ts(x)` | select-star, text, diff, marks, witness, claims, coverage, holes, links, Replay (steps, live region, no key listener, plate size), block order, fallback, facts 1 to 3 and each branch of 3.3, 6.1, 6.2, 6.11, 6.12 |
 | `bestiary/creature.closed-eye.test.ts` | 4.2 |
 | `styles/amber-only-lock-log.test.ts` | 9.1 |
 | `fonts/font-licences.test.tsx` | 8.3, 8.4, 8.5 |
 
-Property tests: Properties 1 to 4 in `bestiary/creature.closed-eye.property.test.ts`; 5, 6, 7, 8, 9, 10 and 11 in one file each under `screens/landing/`; 12 in `landing/coverage.property.test.ts`; 13 in `landing/marks.phrase.property.test.ts`.
+Property tests: Properties 1 to 4 in `bestiary/creature.closed-eye.property.test.ts`; 5, 6, 7, 8, 9, 10 and 11 in one file each under `screens/landing/`; 12 in `landing/coverage.property.test.ts`; 13 in `landing/marks.phrase.property.test.ts`; 14 in `landing/promise-line.property.test.ts`.
 
 Browser_Suite (Playwright, not part of `npm run check`) adds `landing-fit.e2e.ts` (1280×800 and 375×812 fit), `landing-numbers.e2e.ts` (every number on the page is explained by the two runs and the story, with a decoy self-check), `landing-steps.e2e.ts` (toggles, main button, live region, focus, reduced motion) and `landing-overflow.e2e.ts` (no overflow at 375, 768 and 1280 in each Step). The story-file scenarios are no longer browser tests.
 

@@ -33,6 +33,83 @@
         "chatSessionId": "sess_569cd02b-6ec9-4881-a368-83409d38ab00",
         "timestamp": 1796080069794
       }
+    ],
+    "3.3 Add the promise, plate, label and footer texts to `screens/landing-text.ts`": [
+      {
+        "executionId": "fd907947-6838-4aca-ad25-958b72c4e119",
+        "chatSessionId": "sess_7f991a7c-9f19-41c5-81f2-21b28f041f51",
+        "timestamp": 1796080901388
+      }
+    ],
+    "3.4 Implement `screens/landing-diff.ts` with its property test": [
+      {
+        "executionId": "56356d19-f451-4d10-92d7-8cab5ff39e6e",
+        "chatSessionId": "sess_96220859-b4d9-4a09-8a79-10831533e04f",
+        "timestamp": 1796081315464
+      }
+    ],
+    "3.5 Implement `screens/landing-marks.ts` with its property tests": [
+      {
+        "executionId": "64924c09-25f3-4999-912c-dd116a97a6f1",
+        "chatSessionId": "sess_b4f8ff1b-fdc7-47f6-8f10-9116d85991f1",
+        "timestamp": 1796081525680
+      }
+    ],
+    "3.6 Implement `screens/landing-witness.ts` and `screens/landing-claims.ts` with the witness property test": [
+      {
+        "executionId": "f3c4241c-3ee9-43fc-8318-aecb1fd7780a",
+        "chatSessionId": "sess_a635d592-59b1-4ee4-a57f-c7b5c8898847",
+        "timestamp": 1796096671448
+      }
+    ],
+    "3.7 Implement `screens/landing-coverage.ts` and the coverage texts, with the strykerCounts property test": [
+      {
+        "executionId": "fcb219fa-8f38-4d78-873e-ee50509a3c02",
+        "chatSessionId": "sess_200d7c40-7a61-4bad-9480-af3d8926b942",
+        "timestamp": 1796096869150
+      }
+    ],
+    "3.8 Implement `screens/landing-story.ts` (holes and links) with its property tests": [
+      {
+        "executionId": "1aad904a-dfa9-414c-8999-6115a6bae76b",
+        "chatSessionId": "sess_54ec80a7-9590-4edc-b7a8-b5e0c442cf26",
+        "timestamp": 1796097106269
+      }
+    ],
+    "4.1 Create `apps/viewer/data/story.json` and `src/loader/story.ts`": [
+      {
+        "executionId": "d366b7f8-9ade-43eb-a0c4-9b462f529347",
+        "chatSessionId": "sess_61987993-d691-4caf-9626-e1de2e3adaaa",
+        "timestamp": 1796097345412
+      }
+    ],
+    "4.2 Test the link targets of the Story_File against the working tree": [
+      {
+        "executionId": "4fc36b47-f06b-4494-9fdf-684df15ef468",
+        "chatSessionId": "sess_a240b324-ff88-4179-8e93-a6a6dcf8b496",
+        "timestamp": 1796097650119
+      }
+    ],
+    "5.1 Rewrite the screen title tests, one file per screen": [
+      {
+        "executionId": "92de2ace-2129-4be4-afd2-70fe66c0ada5",
+        "chatSessionId": "sess_c6f44912-8a5c-420e-8f8a-bf0aa2144c94",
+        "timestamp": 1796097813846
+      }
+    ],
+    "5.2 Rewrite the creature size table tests": [
+      {
+        "executionId": "3a38da92-41e9-4adf-be22-bfae51fb04a8",
+        "chatSessionId": "sess_f51d963b-c45d-40a7-9439-077d59240f0d",
+        "timestamp": 1796097973331
+      }
+    ],
+    "6.1 Implement `screens/landing/CreaturePlate.tsx`": [
+      {
+        "executionId": "cfde2a5e-559a-45f1-8965-3c171811218f",
+        "chatSessionId": "sess_cc58e00a-d9e3-40ca-a84c-d0e4f71c6459",
+        "timestamp": 1796098137574
+      }
     ]
   }
 }
