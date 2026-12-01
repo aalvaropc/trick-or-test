@@ -46,6 +46,16 @@ export function lineFact(
   star: Star,
   neitherSentence?: string,
 ): string[] | undefined {
+  const view = lineFactView(report, star, neitherSentence);
+  return view === undefined ? undefined : [view.heading, ...view.sentences, ...view.replacements];
+}
+
+/** Criterion 6.11, split into its three kinds of text so that a screen can draw the replacements as code. */
+export function lineFactView(
+  report: MutationTestingReport,
+  star: Star,
+  neitherSentence?: string,
+): { heading: string; sentences: string[]; replacements: string[] } | undefined {
   const file = report.files[star.file];
   const found = (file?.mutants ?? []).filter(
     (m) =>
@@ -58,10 +68,8 @@ export function lineFact(
   if (x === 0) return undefined;
   const y = found.filter((m) => m.status === "Killed" || m.status === "Timeout").length;
 
-  const out = [
-    `Line ${star.line} was changed ${TIMES[x] ?? `${x} times`}.`,
-    `StrykerJS made ${CHANGES[x] ?? `${x} changes`} on this line.`,
-  ];
+  const heading = `Line ${star.line} was changed ${TIMES[x] ?? `${x} times`}.`;
+  const out = [`StrykerJS made ${CHANGES[x] ?? `${x} changes`} on this line.`];
   if (y >= 1) {
     if (y === x)
       out.push(
@@ -74,8 +82,7 @@ export function lineFact(
     else out.push(`The tests caught ${y} of ${x}.`);
   }
   if (neitherSentence !== undefined) out.push(neitherSentence);
-  for (const m of found) out.push(m.replacement ?? "");
-  return out;
+  return { heading, sentences: out, replacements: found.map((m) => m.replacement ?? "") };
 }
 
 /** Criterion 6.12. C counts the checked claims, never `claimCounts.total`. */
