@@ -26,6 +26,9 @@ Conventions for every task:
 - Never edit `reports/`, `apps/viewer/public/demo/before`, `apps/viewer/public/demo/after` or `package-lock.json` by hand. `package-lock.json` changes only through `npm install`.
 - No literal `http://` or `https://` address in `apps/viewer/src` or `apps/viewer/index.html`, no new colour outside `tokens.css`, no new inline `style` attribute, every `font-size` written in `px`, `rem` or `clamp(<px>, <vw>, <px>)` and never below 14 px (the committed `layout-rules.test.ts` throws on any other unit), no sentence of more than 20 words and no exclamation mark in any text a task adds.
 - Dependencies are pinned to an exact version (no `^`, `~` or range), and the version must have been published at least 14 days before the day it is added. Check with `npm view <package> time` at install time.
+- Run the browser tests only through the npm script, from the repository root: `npm run test:browser -w trick-or-test-viewer`, with `-- <file name>` for one file. Never call `npx playwright`, and write no Playwright config of your own: to measure something, write a scratch `zz-probe.e2e.ts` under `apps/viewer/e2e/`, run it through the script and delete it with the file tool before the commit.
+- Do not redirect the output of a command to a file. A pipe to `tail` or `grep` is fine.
+- List branches with `git branch --show-current`, never with `git branch -a`.
 
 ## Tasks
 
@@ -323,16 +326,16 @@ Conventions for every task:
   - _Requirements: 10.9, 11.4, 11.5, 12.33, 12.34_
   - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` pass_
 
-- [ ] 9. Group 2 start: retire the font licence test
-  - [ ] 9.1 Delete the font licence test file and nothing else
+- [x] 9. Group 2 start: retire the font licence test
+  - [x] 9.1 Delete the font licence test file and nothing else
     - Start from the updated main branch once the owner has merged Group 1. Delete `apps/viewer/test/fonts/font-licences.test.tsx` with the file delete tool and change nothing else.
     - The task deletes only `apps/viewer/test/fonts/font-licences.test.tsx`. The sealed `apps/viewer/test/screens/landing/demo-links.test.tsx` 8.4 ("two licence texts in group 1") is not touched and stays green, because group 1 still draws exactly two `<pre>` licence texts.
     - The commit holds only this deletion. Its subject is `test(viewer): retire the two-licence font test`. Its body names the file and the bestiary-viewer criteria it guarded (10.3, 12.16) and says that task 10.1 of the `bestiary-story` spec writes the three-licence test in a new file.
     - _Requirements: 11.2, 11.5_
     - _Validation: `npm run check` passes with this commit applied_
 
-- [ ] 10. Typography
-  - [ ] 10.1 Add IBM Plex Sans, the third licence and the group-2 licence sentence
+- [x] 10. Typography
+  - [x] 10.1 Add IBM Plex Sans, the third licence and the group-2 licence sentence
     - At install time run `npm view @fontsource/ibm-plex-sans time` and confirm that 5.3.0 was published at least 14 days before today (re-check on the day, whatever the design says about the publication date). If it was not, stop and report to the owner. Then add `@fontsource/ibm-plex-sans` at the exact version 5.3.0 (no `^`, `~` or range) to `dependencies` of `apps/viewer/package.json` and run `npm install`. The root `package-lock.json` changes only through `npm install`, never by hand. The commit body states the 14-day check and the reason: it bundles IBM Plex Sans for running prose from our own origin, together with its SIL Open Font License text.
     - After the install, confirm that the installed package holds `latin-400.css`, `latin-600.css` and `LICENSE` (the files the imports below need), and stop and report if one is missing.
     - Tests first in the new file `apps/viewer/test/fonts/font-licences.test.tsx`: `8.4 three licence headings IM Fell English, JetBrains Mono and IBM Plex Sans, and exactly three [data-licence] elements, each holding a SIL Open Font License text`; `8.4 the sentence reads The licence text of IM Fell English, JetBrains Mono and IBM Plex Sans. All three are under the SIL Open Font License 1.1.`; `8.4 the third licence text is not a pre element`; `8.5 no remote font URL in index.html or any css under src`; `8.5 there is no public/fonts directory`; `8.1 apps/viewer/package.json holds @fontsource/ibm-plex-sans at the exact version 5.3.0 in dependencies`; `8.3 only the weights 400 and 600 are imported`.
@@ -342,7 +345,7 @@ Conventions for every task:
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 10.1, 10.5, 10.10_
     - _Validation: `npm test -w trick-or-test-viewer -- test/fonts/font-licences.test.tsx test/build/build-output.test.ts` passes, and `npm run check` passes_
 
-  - [ ] 10.2 Apply the prose font to the Landing prose
+  - [x] 10.2 Apply the prose font to the Landing prose
     - Follow the face table of the design ("Typography", "Where the prose face goes"). It is the authority for which class gets which face and weight.
     - Tests first. Unit test in `apps/viewer/test/styles/prose-font.test.ts`, reading the style sheets as text: `8.2 every class of the Plex list gets var(--font-prose) under .page[data-screen="landing"] and no bare-class rule uses it`; `8.2 the mono and display classes of the table keep var(--font-data) and var(--font-display)`; `8.2 weight 600 is set on .replay__main, .built__entry a and the Choose files button, and no other weight than 400 and 600 is set on a Plex rule, except the 700 that .replay__line declares on Caught`; `8.2 no rule uses the font shorthand`; `8.6 the --font-prose value ends with sans-serif`; `10.5 no hex, rgb(, hsl(, gradient, box-shadow, text-shadow, filter or url( was added`; `10.6 no font size under 14 CSS pixels was added`.
     - Browser test first, in the new file `apps/viewer/e2e/landing-prose-font.e2e.ts`, written before any style change and seen to fail for the right reason, with the helpers of the other Landing e2e files (`installOriginGuard`, `open`, `css`). It has the three tests the design names:
@@ -356,8 +359,8 @@ Conventions for every task:
     - _Requirements: 8.2, 8.3, 8.5, 8.6, 10.5, 10.6, 10.7, 10.9_
     - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
 
-- [ ] 11. Colour discipline
-  - [ ] 11.1 Confine the amber token to the Lock_Log label
+- [x] 11. Colour discipline
+  - [x] 11.1 Confine the amber token to the Lock_Log label
     - Tests first. Unit test in the new file `apps/viewer/test/styles/amber-only-lock-log.test.ts`, reading the sources with comments stripped: `9.1 the TypeScript colour table keeps its amber entry and no other TypeScript line reads it`; `9.1 in the style sheets under src/styles var(--amber) appears only in rules whose selector starts with .hunt__blocked`; `9.2 LIT_EYE_COLOR is the ember token`; `9.2 the closed-eye survivor holds no LIT_EYE_COLOR, and each open-eye eye fill of a survivor is LIT_EYE_COLOR` (the guard by the constant; the two committed closed-eye tests that name the literal amber hex stay untouched); `9.3 a plain link at rest is bone and underlined by text-decoration-line on the a element itself, and on hover its underline is 2px thick through text-decoration-thickness with no colour change and no text-decoration shorthand`; `9.3 a .button link has no underline at rest or on hover`; `9.4 the focus ring is bone and keeps its width`; `9.5 the dragging drop zone border is bone and the resting border is unchanged`; `9.6 the unrecognised seal is bone and other seal statuses are unchanged`; `9.7 the Plain_View header hover is bone and underlined`; `10.5 the values in tokens.css are unchanged`.
     - Browser test first, in the new file `apps/viewer/e2e/landing-links.e2e.ts`, seen to fail for the right reason: the links of 12.38 f (`.replay__footer a`, `.page__nav a`, `.witness__links a`, `.built__entry a`) have the computed colour of the bone token and a computed `text-decoration-line` of underline at rest, a computed `text-decoration-thickness` of 2px while hovered, and keep a `min-height` of 44px. The underline of a link that is an `inline-flex` box still shows because the decoration is declared on the `<a>` itself. Paint is not measured.
     - Apply the edits of the design in one commit: `src/bestiary/creature.config.ts` `LIT_EYE_COLOR` to the ember token (the `amber` entry of the table stays); `src/styles/base.css` `a` with `color: var(--bone)` and `text-decoration-line: underline`, `a:hover` with `text-decoration-thickness: 2px` and no colour change, and the `:focus-visible` outline colour bone with its width and offset unchanged; `src/styles/controls.css` dragging border; `src/styles/layout.css` the unrecognised seal border; `src/screens/verdict/SealGrid.tsx` the `COLOUR.unrecognised` lookup value; `src/styles/screens.css` `.table-scroll th button:hover` with `color: var(--bone)` and `text-decoration: underline` (criterion 9.7); and the doc comment of `src/screens/Hunt.tsx`, reworded so it does not name the token. Links styled as `.button` stay without an underline because `.button` already sets `text-decoration: none` at higher specificity. `.creature-link` needs no rule of its own: its underline takes the colour of the `<a>`, which becomes bone. Leave `.hunt__blocked`, `tokens.css` and the 3px `a[aria-current="page"]` thickness as they are. Do not touch `.kiro/steering/bestiary.md` in this commit.
@@ -367,22 +370,22 @@ Conventions for every task:
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.9, 10.5_
     - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
 
-  - [ ] 11.2 Amend `bestiary.md`: amber marks the Lock_Log only
+  - [x] 11.2 Amend `bestiary.md`: amber marks the Lock_Log only
     - In `.kiro/steering/bestiary.md`, change the `--amber` row of the colour token table so that it states amber marks the Lock_Log "blocked" label and nothing else. Keep the row prefix `` | `--amber` | `#F2B544` | `` unchanged and change only the Use cell, because `tokens.test.ts` parses that prefix.
     - In the same file, update the "Type" section: name IBM Plex Sans for the running prose of the Landing_Screen at weights 400 and 600, and write "All three" where it now says "Both" for the licences.
     - The commit changes only `.kiro/steering/bestiary.md`, uses scope `docs`, and is not the commit of 11.1. Run `npm run check` before it.
     - _Requirements: 9.8, 10.10_
     - _Validation: `npm run check` passes_
 
-- [ ] 12. Checkpoint - Group 2 complete
+- [x] 12. Checkpoint - Group 2 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. On any failure of a sealed test, stop and report.
   - Make no commit and take no screenshot. The owner takes the screenshots and compares them with the mockups, then merges Group 2.
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 8.6, 9.9, 10.9, 11.4, 11.5_
   - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` pass_
 
-- [ ] 13. Record the after-size
-  - [ ] 13.1 Measure the transferred size and fill in the design
+- [x] 13. Record the after-size
+  - [x] 13.1 Measure the transferred size and fill in the design
     - After task 12 passes, run `npm run build -w trick-or-test-viewer`. Recreate `.trickortest/measure-transfer.mjs` with the file editing tools if it is missing, and run it in `landing-after` mode: it sums raw and gzip bytes (default level 6) of the files the `#/` route requests, namely `index.html`, the emitted assets of the shell, the three fonts of the Viewer spec plus the IBM Plex Sans fonts, and both committed Demo_Runs (`before` and `after`, three files each). It lists no story file, because the page makes no story request and the story is part of the JS bundle.
     - Then run the script in `landing-before` mode on the same new build, which measures the same files as the "Before" table (one Demo_Run, the three old fonts), for a like-for-like comparison. The script needs no change.
     - Fill the first empty table ("File the `#/` route loads after this spec") of the "Transferred size" section of `.kiro/specs/bestiary-story/design.md` with the `landing-after` rows and totals, and the second empty table ("Same files as the "Before" table, on the new build") with the `landing-before` rows and totals, in the same shape as the "Before" table, and add the date and the commit they were measured at. Do not estimate any figure; if a file cannot be measured, say so in its row.

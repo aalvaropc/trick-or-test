@@ -716,13 +716,42 @@ The story is part of the JS bundle, and the page requests no story file. The `la
 
 After group 2 is complete, rebuild, run the script in `landing-after` mode and fill in the table below with the measured figures. Until then it stays empty. The script's shell set takes every `.woff2` of `assets/`, so the two IBM Plex Sans files are counted without a change to the script. The new Landing loads both Demo_Runs and the old one loaded one, so task 13.1 also runs `landing-before` mode on the new build and fills a second table with the same files as the "Before" table, for a like-for-like comparison.
 
+Measured on 2026-12-01 on the working tree at commit `235e672` (with the spec documents uncommitted), after `npm run build -w trick-or-test-viewer`, with `gzipSync` level 6. Every figure is the output of the script. The story is part of the JS bundle, so no story file is listed.
+
 | File the `#/` route loads after this spec | Raw bytes | Gzip bytes |
 | --- | --- | --- |
-| _(not yet measured)_ | | |
+| `index.html` | 521 | 314 |
+| `assets/favicon-*.svg` | 248 | 177 |
+| `assets/index-*.css` | 30,935 | 6,107 |
+| `assets/index-*.js` | 405,984 | 120,869 |
+| `assets/ibm-plex-sans-latin-400-normal-*.woff2` | 22,588 | 22,598 |
+| `assets/ibm-plex-sans-latin-600-normal-*.woff2` | 24,252 | 24,236 |
+| `assets/im-fell-english-latin-400-normal-*.woff2` | 59,880 | 59,898 |
+| `assets/jetbrains-mono-latin-400-normal-*.woff2` | 21,168 | 21,196 |
+| `assets/jetbrains-mono-latin-700-normal-*.woff2` | 21,908 | 21,936 |
+| `demo/before/mutation-report.json` | 178,721 | 10,246 |
+| `demo/before/verdict.json` | 174,532 | 9,805 |
+| `demo/before/history.jsonl` | 12,370 | 2,989 |
+| `demo/after/mutation-report.json` | 234,007 | 11,299 |
+| `demo/after/verdict.json` | 230,019 | 10,613 |
+| `demo/after/history.jsonl` | 21,060 | 3,325 |
+| **Total** | **1,438,193** | **325,608** |
+
+The `landing-before` mode of the script lists every `.woff2` of the build, so it also lists the two IBM Plex Sans files. This table leaves those two rows out and takes its totals from the script's rows without them: the script's own totals are 953,107 raw and 300,371 gzip, and removing the two Plex rows gives the totals below.
 
 | Same files as the "Before" table, on the new build | Raw bytes | Gzip bytes |
 | --- | --- | --- |
-| _(not yet measured)_ | | |
+| `index.html` | 521 | 314 |
+| `assets/favicon-*.svg` | 248 | 177 |
+| `assets/index-*.css` | 30,935 | 6,107 |
+| `assets/index-*.js` | 405,984 | 120,869 |
+| `assets/im-fell-english-latin-400-normal-*.woff2` | 59,880 | 59,898 |
+| `assets/jetbrains-mono-latin-400-normal-*.woff2` | 21,168 | 21,196 |
+| `assets/jetbrains-mono-latin-700-normal-*.woff2` | 21,908 | 21,936 |
+| `demo/before/mutation-report.json` | 178,721 | 10,246 |
+| `demo/before/verdict.json` | 174,532 | 9,805 |
+| `demo/before/history.jsonl` | 12,370 | 2,989 |
+| **Total** | **906,267** | **253,537** |
 
 ## Pull-request grouping
 
