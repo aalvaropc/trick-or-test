@@ -24,30 +24,38 @@ function MarkShape({ mark, filled }: { mark: Mark & { crossed?: boolean }; fille
       data-filled={filled}
       data-ringed={mark.ringed}
       {...(mark.crossed === undefined ? {} : { "data-crossed": mark.crossed })}
-      viewBox="0 0 20 20"
-      width="20"
-      height="20"
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
       focusable="false"
     >
       {mark.kind === "property" ? (
-        <path className="replay__shape" d="M10 3 L17 10 L10 17 L3 10 Z" />
+        <path className="replay__shape" d="M8 2 L14 8 L8 14 L2 8 Z" />
       ) : (
-        <rect className="replay__shape" x="4" y="4" width="12" height="12" />
+        <rect className="replay__shape" x="2" y="2" width="12" height="12" />
       )}
-      {mark.ringed ? <circle className="replay__ring" cx="10" cy="10" r="9" /> : null}
+      {mark.ringed ? <circle className="replay__ring" cx="8" cy="8" r="7.5" /> : null}
       {mark.crossed === true ? (
-        <path className="replay__cross" d="M6.5 6.5 L13.5 13.5 M13.5 6.5 L6.5 13.5" />
+        <path className="replay__cross" d="M5 5 L11 11 M11 5 L5 11" />
       ) : null}
     </svg>
   );
 }
 
-function Groups({ groups, filled }: { groups: readonly MarkGroup[]; filled: boolean }) {
+function Groups({
+  groups,
+  filled,
+  showLabels,
+}: {
+  groups: readonly MarkGroup[];
+  filled: boolean;
+  showLabels: boolean;
+}) {
   return (
     <>
       {groups.map((group) => (
         <div className="replay__group" key={group.label}>
-          <p className="replay__group-label">{group.label}</p>
+          {showLabels ? <p className="replay__group-label">{group.label}</p> : null}
           <ul className="replay__marks">
             {group.marks.map((mark) => (
               <li key={mark.testId}>
@@ -96,12 +104,12 @@ export function MarksPanel({
           </>
         )}
       </p>
-      <Groups groups={baseline} filled={filled} />
+      <Groups groups={baseline} filled={filled} showLabels />
       {caption === "" ? null : <p className="replay__caption">{caption}</p>}
       {step === "caught" ? (
         <>
           <p className="replay__new-label">{newTestsLabel(added, numbers)}</p>
-          <Groups groups={added} filled />
+          <Groups groups={added} filled showLabels={added.length !== 1} />
         </>
       ) : null}
       <p className="replay__legend">{legend(step, star.criterionId)}</p>

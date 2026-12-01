@@ -735,10 +735,13 @@
 
 .replay__promise {
   flex: 1.6 1 400px;
+  min-width: 0;
+  margin-bottom: 8px;
 }
 
 .replay__marks-panel {
   flex: 1 1 280px;
+  min-width: 0;
 }
 
 /* Status row (12.11): the seal, then two lines, in a zone that holds 48px. */
@@ -812,6 +815,9 @@
   .replay__text {
     min-height: 96px;
   }
+  .replay__promise {
+    margin-bottom: 4px;
+  }
 }
 
 @media (max-width: 767px) {
@@ -850,8 +856,27 @@
 }
 
 .replay__heading {
+  color: var(--bone);
   font-family: var(--font-display);
-  font-size: var(--text-h2);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.replay__heading-emphasis {
+  color: var(--ember);
+}
+.replay .replay__line {
+  color: var(--bone-dim);
+  line-height: 1.15;
+}
+.replay[data-step="caught"] .replay__line {
+  color: var(--verdigris);
+  font-weight: 700;
+}
+@media (min-width: 768px) {
+  .replay__heading {
+    font-size: 28px;
+  }
 }
 
 .replay__under-sub,
@@ -867,19 +892,37 @@
 }
 
 .replay__criterion-id {
-  margin: 0;
   font-family: var(--font-data);
+  font-size: 16px;
   font-weight: 700;
 }
 
-.replay__code {
-  overflow-x: auto;
-  margin: 0;
-  padding: 1rem;
+.replay .replay__criterion-text {
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.26;
+}
+
+.replay__codebox {
+  padding: 10px 12px 12px;
   border: 1px solid var(--rule);
-  background: var(--panel);
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+.replay__codebox .replay__source {
+  margin: 0 0 4px;
+}
+
+.replay__code {
+  margin: 0;
+  padding: 0;
+  background: transparent;
   font-family: var(--font-data);
   font-size: var(--text-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .replay__removed {
@@ -913,13 +956,18 @@
 
 .replay__shape {
   fill: none;
-  stroke: var(--bone);
+  stroke: var(--mist);
   stroke-width: 1.5;
 }
 
 .replay__mark[data-filled="true"] .replay__shape {
   fill: var(--verdigris);
   stroke: var(--verdigris);
+}
+
+.replay__mark[data-filled="true"][data-crossed="true"] .replay__shape {
+  fill: var(--ember);
+  stroke: var(--ember);
 }
 
 .replay__ring {
@@ -987,6 +1035,13 @@
 .replay__story {
   margin: 0;
   color: var(--bone-dim);
+}
+
+.replay__story {
+  font-size: 14px;
+}
+.replay__caption {
+  min-height: 46px;
 }
 
 .witness,

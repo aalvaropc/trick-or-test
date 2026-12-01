@@ -30,38 +30,43 @@ export function PromiseBlock({
   return (
     <section className="replay__promise" aria-label="The promise">
       <p className="replay__promise-label">{promiseLabel(star)}</p>
-      <p className="replay__criterion-id">{star.criterionId}</p>
-      {criterionText === undefined ? null : (
-        <p className="replay__criterion-text">
-          <CriterionText text={criterionText} />
-        </p>
-      )}
-      {plainWords === undefined ? null : <p className="replay__story">{plainWords}</p>}
-      <p className="replay__source">
-        {star.file} · line {star.line}
+      <p className="replay__criterion-text">
+        <span className="replay__criterion-id">{star.criterionId}</span>
+        {criterionText === undefined ? null : (
+          <>
+            {" "}
+            <CriterionText text={criterionText} />
+          </>
+        )}
       </p>
-      <pre className="replay__code">
-        <code>
-          {parts.map((part, i) => {
-            const key = `${i}-${part.kind}`;
-            if (part.kind === "removed") {
-              return (
-                <del key={key} className="replay__removed">
-                  {part.text}
-                </del>
-              );
-            }
-            if (part.kind === "added") {
-              return (
-                <ins key={key} className="replay__added">
-                  {part.text}
-                </ins>
-              );
-            }
-            return <span key={key}>{part.text}</span>;
-          })}
-        </code>
-      </pre>
+      {plainWords === undefined ? null : <p className="replay__story">{plainWords}</p>}
+      <div className="replay__codebox">
+        <p className="replay__source">
+          {star.file} · line {star.line}
+        </p>
+        <pre className="replay__code">
+          <code>
+            {parts.map((part, i) => {
+              const key = `${i}-${part.kind}`;
+              if (part.kind === "removed") {
+                return (
+                  <del key={key} className="replay__removed">
+                    {part.text}
+                  </del>
+                );
+              }
+              if (part.kind === "added") {
+                return (
+                  <ins key={key} className="replay__added">
+                    {part.text}
+                  </ins>
+                );
+              }
+              return <span key={key}>{part.text}</span>;
+            })}
+          </code>
+        </pre>
+      </div>
       {removed === undefined ? null : <p className="replay__story">{removed}</p>}
     </section>
   );

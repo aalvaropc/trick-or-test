@@ -2,7 +2,14 @@ import { useState } from "react";
 import type { RunModel } from "../../loader/run-model.js";
 import type { StoryEntry } from "../../loader/story.js";
 import type { Numbers, Star } from "../landing-select-star.js";
-import { footer, type Step, stepHeading, stepLine, underCreature } from "../landing-text.js";
+import {
+  footer,
+  type Step,
+  stepHeading,
+  stepHeadingParts,
+  stepLine,
+  underCreature,
+} from "../landing-text.js";
 import { SealDrawing } from "../verdict/SealGrid.js";
 import { CreaturePlate } from "./CreaturePlate.js";
 import { MarksPanel } from "./MarksPanel.js";
@@ -50,6 +57,7 @@ export function Replay({ before, after, star, numbers, entry }: ReplayProps) {
   const coverage = before.verdict?.coverage ?? [];
   const criterionText = coverage.find((c) => c.criterion === star.criterionId)?.text;
   const under = underCreature(step, star.criterionId, numbers);
+  const heading = stepHeadingParts(step, numbers, entry);
 
   return (
     <section className="replay" aria-label="Replay" data-step={step}>
@@ -99,7 +107,12 @@ export function Replay({ before, after, star, numbers, entry }: ReplayProps) {
         </div>
         <div className="replay__left">
           <div className="replay__text">
-            <h2 className="replay__heading">{stepHeading(step, numbers, entry)}</h2>
+            <h2 className="replay__heading">
+              {heading.plain}
+              {heading.emphasis === undefined ? null : (
+                <span className="replay__heading-emphasis">{heading.emphasis}</span>
+              )}
+            </h2>
             <p className="replay__line">{stepLine(step, numbers)}</p>
           </div>
           <PromiseBlock

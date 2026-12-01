@@ -32,6 +32,20 @@ export function stepHeading(step: Step, n: Numbers, story: StoryEntryHeading | u
   return `${k} of ${m} new tests catch the bug: they fail while it is in place.`;
 }
 
+/** Criterion 12.15. The heading in two parts: only Unnoticed has an emphasised part. */
+export function stepHeadingParts(
+  step: Step,
+  n: Numbers,
+  story: StoryEntryHeading | undefined,
+): { plain: string; emphasis?: string } {
+  const whole = stepHeading(step, n, story);
+  const emphasis = "Nobody noticed.";
+  if (step === "unnoticed" && whole.endsWith(emphasis)) {
+    return { plain: whole.slice(0, whole.length - emphasis.length), emphasis };
+  }
+  return { plain: whole };
+}
+
 /** Criterion 3.2. */
 export function stepLine(step: Step, n: Numbers): string {
   if (step === "broken") return `The ${n.baseline} tests have not run against it yet.`;
