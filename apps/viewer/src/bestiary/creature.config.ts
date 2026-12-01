@@ -14,7 +14,7 @@ export const COLOR_TOKENS = {
 } as const;
 
 /** The lit-eye colour of a survivor. */
-export const LIT_EYE_COLOR = COLOR_TOKENS.amber;
+export const LIT_EYE_COLOR = COLOR_TOKENS.ember;
 
 export type Point = readonly [number, number];
 

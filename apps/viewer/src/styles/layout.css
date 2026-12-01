@@ -100,7 +100,7 @@ code {
 }
 
 .seal[data-seal="unrecognised"] {
-  border-color: var(--amber);
+  border-color: var(--bone);
 }
 
 .seal__criterion {

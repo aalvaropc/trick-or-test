@@ -10,7 +10,7 @@ const COLOUR = {
   cracked: "var(--ember)",
   empty: "var(--mist)",
   skipped: "var(--mist)",
-  unrecognised: "var(--amber)",
+  unrecognised: "var(--bone)",
 } as const;
 
 type Kind = keyof typeof COLOUR;

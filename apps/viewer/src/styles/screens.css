@@ -582,7 +582,8 @@
 }
 
 .table-scroll th button:hover {
-  color: var(--amber);
+  color: var(--bone);
+  text-decoration: underline;
 }
 
 .table-scroll th[aria-sort] button {
