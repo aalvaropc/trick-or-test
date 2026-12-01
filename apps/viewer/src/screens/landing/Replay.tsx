@@ -52,7 +52,7 @@ export function Replay({ before, after, star, numbers, entry }: ReplayProps) {
   const under = underCreature(step, star.criterionId, numbers);
 
   return (
-    <section className="replay" aria-label="Replay">
+    <section className="replay" aria-label="Replay" data-step={step}>
       <div className="replay__controls">
         <div className="replay__toggles">
           {TOGGLES.map((t) => (
@@ -69,7 +69,7 @@ export function Replay({ before, after, star, numbers, entry }: ReplayProps) {
         </div>
         <button
           type="button"
-          className="button button--primary replay__main"
+          className={`button ${step === "caught" ? "button--secondary" : "button--primary"} replay__main`}
           onClick={() => show(NEXT[step])}
         >
           {mainLabel(step, numbers)}
@@ -89,31 +89,35 @@ export function Replay({ before, after, star, numbers, entry }: ReplayProps) {
           />
           <div className="replay__under">
             {step === "broken" ? null : (
-              <SealDrawing kind={step === "caught" ? "closed" : "cracked"} />
+              <span className="replay__under-seal">
+                <SealDrawing kind={step === "caught" ? "closed" : "cracked"} />
+              </span>
             )}
             <p className="replay__under-label">{under.label}</p>
             <p className="replay__under-sub">{under.sub}</p>
           </div>
         </div>
-        <div className="replay__text">
-          <h2 className="replay__heading">{stepHeading(step, numbers, entry)}</h2>
-          <p className="replay__line">{stepLine(step, numbers)}</p>
+        <div className="replay__left">
+          <div className="replay__text">
+            <h2 className="replay__heading">{stepHeading(step, numbers, entry)}</h2>
+            <p className="replay__line">{stepLine(step, numbers)}</p>
+          </div>
+          <PromiseBlock
+            star={star}
+            criterionText={criterionText}
+            sourceLine={sourceLineOf(before, star)}
+            promises={coverage.length}
+            entry={entry}
+          />
+          <MarksPanel
+            step={step}
+            star={star}
+            numbers={numbers}
+            beforeTests={before.verdict?.baselineTests ?? []}
+            afterTests={after.verdict?.baselineTests ?? []}
+            entry={entry}
+          />
         </div>
-        <PromiseBlock
-          star={star}
-          criterionText={criterionText}
-          sourceLine={sourceLineOf(before, star)}
-          promises={coverage.length}
-          entry={entry}
-        />
-        <MarksPanel
-          step={step}
-          star={star}
-          numbers={numbers}
-          beforeTests={before.verdict?.baselineTests ?? []}
-          afterTests={after.verdict?.baselineTests ?? []}
-          entry={entry}
-        />
       </div>
       <footer className="replay__footer">
         <p>{footer(before)}</p>

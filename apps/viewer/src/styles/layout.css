@@ -297,7 +297,16 @@ code {
   color: var(--bone-dim);
 }
 
+/* The Replay starts 24px below the lede (12.3). */
+.page[data-screen="landing"] .page__main {
+  margin-top: 1.5rem;
+}
+
 @media (max-width: 767px) {
+  .page[data-screen="landing"] .page__main {
+    margin-top: 1rem;
+  }
+
   .page[data-screen="landing"] {
     padding-left: 1rem;
     padding-right: 1rem;

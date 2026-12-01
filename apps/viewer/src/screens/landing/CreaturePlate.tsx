@@ -21,15 +21,17 @@ const STATE_OF: Record<Step, CreatureState> = {
 export function CreaturePlate({ step, species, seed, mutant, criterionId }: CreaturePlateProps) {
   return (
     <figure className="replay__plate">
-      <Creature
-        key={step}
-        species={species as Parameters<typeof Creature>[0]["species"]}
-        seed={seed}
-        state={STATE_OF[step]}
-        mutant={mutant}
-        place="specimenPlate"
-        closedEyeSurvivor={step === "broken"}
-      />
+      <div className="replay__plate-inner">
+        <Creature
+          key={step}
+          species={species as Parameters<typeof Creature>[0]["species"]}
+          seed={seed}
+          state={STATE_OF[step]}
+          mutant={mutant}
+          place="specimenPlate"
+          closedEyeSurvivor={step === "broken"}
+        />
+      </div>
       <figcaption className="replay__plate-caption">
         {plateCaption(species, criterionId)}
       </figcaption>

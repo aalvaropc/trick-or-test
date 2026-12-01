@@ -307,21 +307,39 @@
   margin-top: 1rem;
 }
 
+/* The plate: a double frame, then the caption outside it (12.10). */
 .replay__plate {
+  display: grid;
+  justify-items: center;
   min-width: 0;
   margin: 0;
-  padding: 1.5rem;
+}
+
+.replay__plate-inner {
+  padding: 4px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--plate);
-  text-align: center;
+  background: var(--ink);
+}
+
+.replay__plate-inner .creature {
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--rule);
+}
+
+.replay__plate-inner .creature svg {
+  display: block;
+  width: 320px;
+  height: 320px;
+  max-width: none;
 }
 
 .replay__plate-caption {
-  margin-top: 1rem;
+  margin-top: 12px;
   color: var(--mist);
   font-family: var(--font-data);
   font-size: var(--text-small);
+  text-align: center;
 }
 
 .specimen__species {
@@ -624,47 +642,204 @@
 
 /* Replay (bestiary-story 2 and 3). DOM order is the 375px order; the wide layout is CSS only. */
 .replay {
-  display: grid;
-  gap: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
 }
 
+/* Controls band (12.4 to 12.6) */
 .replay__controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .replay__toggles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
-.replay__toggle[aria-pressed="true"] {
+.replay .replay__toggle {
+  min-height: 44px;
+  padding: 0 10px;
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--bone-dim);
+  font-size: var(--text-small);
+}
+
+.replay .replay__toggle[aria-pressed="true"] {
   border-color: var(--bone);
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 700;
 }
 
+/* The main button is never ember (12.5). */
+.replay .replay__main {
+  min-width: 240px;
+  height: 48px;
+}
+
+.replay .button--primary.replay__main {
+  border-color: var(--bone);
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.replay .button--secondary.replay__main {
+  border-color: var(--mist);
+  background: transparent;
+  color: var(--bone);
+}
+
+/* Body (12.7, 12.9): one column below 1024px, two columns from there. */
 .replay__stage {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 16px;
   align-items: start;
 }
 
 .replay__creature,
+.replay__left,
 .replay__text,
 .replay__promise,
 .replay__marks-panel {
   min-width: 0;
 }
 
-.replay__under {
+.replay__creature {
   display: grid;
   justify-items: center;
-  gap: 0.25rem;
-  margin-top: 1rem;
   text-align: center;
+}
+
+.replay__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 16px 28px;
+}
+
+.replay__text {
+  flex: 1 1 100%;
+}
+
+.replay__promise {
+  flex: 1.6 1 400px;
+}
+
+.replay__marks-panel {
+  flex: 1 1 280px;
+}
+
+/* Status row (12.11): the seal, then two lines, in a zone that holds 48px. */
+.replay__under {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  justify-content: center;
+  justify-items: start;
+  align-content: center;
+  min-height: 48px;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.replay__under-seal {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+  margin-right: 10px;
+}
+
+.replay__under-seal svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  max-width: none;
+}
+
+.replay__under-label,
+.replay__under-sub {
+  grid-column: 2;
+}
+
+.replay .replay__under-label {
+  color: var(--bone);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.replay[data-step="unnoticed"] .replay__under-label {
+  color: var(--ember);
+}
+
+.replay[data-step="caught"] .replay__under-label {
+  color: var(--verdigris);
+}
+
+.replay .replay__under-sub {
+  color: var(--bone-dim);
+}
+
+@media (min-width: 1024px) {
+  .replay__stage {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 0;
+    padding: 0;
+  }
+
+  .replay__left {
+    order: 1;
+    gap: 20px 28px;
+    padding: 22px 24px 24px;
+  }
+
+  .replay__creature {
+    order: 2;
+    padding: 22px 20px 24px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .replay__text {
+    min-height: 96px;
+  }
+}
+
+@media (max-width: 767px) {
+  .replay__controls {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .replay__toggles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .replay .replay__toggle {
+    padding: 0 4px;
+    text-align: center;
+  }
+
+  .replay .replay__main {
+    width: 100%;
+  }
+
+  .replay__plate-inner .creature svg {
+    width: 200px;
+    height: 200px;
+  }
 }
 
 .replay__under-label,
@@ -720,10 +895,20 @@
 .replay__marks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.replay__marks li {
+  display: flex;
+  line-height: 0;
+}
+
+.replay__mark {
+  width: 16px;
+  height: 16px;
 }
 
 .replay__shape {
@@ -748,22 +933,48 @@
   stroke-width: 2;
 }
 
+/* Footer band (12.21): one row from 768px, stacked below it. */
 .replay__footer {
-  display: grid;
-  gap: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 24px;
+  border-top: 1px solid var(--rule);
   color: var(--mist);
   font-family: var(--font-data);
   font-size: var(--text-small);
+}
+
+@media (max-width: 767px) {
+  .replay__footer {
+    display: grid;
+    gap: 0;
+    padding: 6px 10px;
+  }
 }
 
 .replay__footer p {
   margin: 0;
 }
 
+.replay__marks-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 20px;
+}
+
+.replay__marks-panel > p,
+.replay__group-label {
+  flex: 1 1 100%;
+  margin: 0;
+  line-height: 1.4;
+}
+
 .replay__group {
   display: grid;
-  gap: 0.25rem;
-  margin-top: 0.75rem;
+  gap: 4px;
 }
 
 .replay__tests-label {
@@ -776,10 +987,6 @@
 .replay__story {
   margin: 0;
   color: var(--bone-dim);
-}
-
-.replay__main {
-  min-width: 12rem;
 }
 
 .witness,
