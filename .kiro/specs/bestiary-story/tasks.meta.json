@@ -110,6 +110,95 @@
         "chatSessionId": "sess_cc58e00a-d9e3-40ca-a84c-d0e4f71c6459",
         "timestamp": 1796098137574
       }
+    ],
+    "3.9 Strike exactly the characters the bug removes": [
+      {
+        "executionId": "81265053-97f3-48f4-8907-de51c8a5daef",
+        "chatSessionId": "sess_10703d16-a00c-479f-b79c-8d1739536bc3",
+        "timestamp": 1796098789835
+      }
+    ],
+    "6.2 Implement `Replay.tsx`, `PromiseBlock.tsx` and `MarksPanel.tsx`": [
+      {
+        "executionId": "0859e9d6-b45d-415b-bee1-1aec63b1de07",
+        "chatSessionId": "sess_f7164777-724d-4d08-b350-c93d00f1e40b",
+        "timestamp": 1796099059340
+      }
+    ],
+    "6.3 Implement `WitnessBlock.tsx`": [
+      {
+        "executionId": "c94bafcb-05ab-422b-b5ad-c431651188d9",
+        "chatSessionId": "sess_6899e650-97fb-4d0b-95bd-4f9a23d7028c",
+        "timestamp": 1796099486807
+      }
+    ],
+    "6.4 Implement `CoverageBlock.tsx` with the three facts": [
+      {
+        "executionId": "ed6e8540-d5ca-4e85-a29f-01982fb041a4",
+        "chatSessionId": "sess_d50a5d81-600b-46b3-b261-c1aecb576d3b",
+        "timestamp": 1796099825579
+      }
+    ],
+    "6.5 Implement `BuiltInKiro.tsx`": [
+      {
+        "executionId": "b1359e1c-ea85-4901-b8e8-d19626261a7b",
+        "chatSessionId": "sess_efc85883-3bfc-46c4-96a6-6a67c23e1961",
+        "timestamp": 1796100167290
+      }
+    ],
+    "6.6 Implement the \"Load your own run.\" block": [
+      {
+        "executionId": "2b5b1d28-6e93-4010-8e93-ce9cb31e578a",
+        "chatSessionId": "sess_a308bf01-b015-47ed-bc83-3b2eeb7b97e3",
+        "timestamp": 1796100400907
+      }
+    ],
+    "6.7 Rewrite `Landing.tsx` and add `FallbackHeadline.tsx`": [
+      {
+        "executionId": "9df4ec98-39e6-4124-942e-de741b6b9a49",
+        "chatSessionId": "sess_7ea6985b-a4df-4a35-91e3-05f56ea87489",
+        "timestamp": 1796100629741
+      },
+      {
+        "executionId": "58905194-3097-4835-9696-48be4202018a",
+        "chatSessionId": "sess_7ea6985b-a4df-4a35-91e3-05f56ea87489",
+        "timestamp": 1796100895139
+      }
+    ],
+    "6.8 Test the block order, the Landing creature size and the story prop": [
+      {
+        "executionId": "d0df8473-1629-4c08-a97a-82edf6933aa1",
+        "chatSessionId": "sess_b0d8b454-78e0-453e-a177-bb2010e95b81",
+        "timestamp": 1796101169940
+      }
+    ],
+    "7.1 Added test 1: the first screen fits at 1280x800 and 375x812": [
+      {
+        "executionId": "ed4ad252-9ba7-4a48-a485-c1cf88398cd1",
+        "chatSessionId": "sess_f1b07d59-f415-4818-8d5c-2d7571184978",
+        "timestamp": 1796101460678
+      }
+    ],
+    "7.2 Added test 2: every number is explained by the runs and the story": [
+      {
+        "executionId": "adcb088a-e237-4d68-8f21-efe0e40b113a",
+        "chatSessionId": "sess_4810b36e-b81f-4450-a53f-c58e8defb27a",
+        "timestamp": 1796101685931
+      }
+    ],
+    "7.3 Added test 3: the three steps": [
+      {
+        "executionId": "0c68d507-6e43-4a8a-9a04-fd3f9ecc6e66",
+        "chatSessionId": "sess_e62fa876-66dd-4a21-b2c0-4af3767d30cd",
+        "timestamp": 1796102023193
+      }
+    ],
+    "7.4 Added test 4: no horizontal overflow in every Step at 375, 768 and 1280": [
+      {
+        "executionId": "b1eef1d6-62a3-4bb3-b326-fec765885241",
+        "chatSessionId": "sess_78d6a73e-e5f5-42cf-b801-790bd3b2bd14",
+        "timestamp": 1796102258182
+      }
     ]
   }
 }

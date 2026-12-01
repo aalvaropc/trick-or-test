@@ -2,7 +2,7 @@
 
 ## Overview
 
-The plan has two groups, each delivered as one pull request that leaves the site working. Group 1 (tasks 1 to 8) replaces the Landing_Screen with the Replay and adds the Story_File. Group 2 (tasks 9 to 13) adds IBM Plex Sans and confines the amber colour token to the Lock_Log. Every task is required, including every property test. The agent never merges a pull request, and the owner takes the screenshots and compares them with the mockups in `.trickortest/mockups/`.
+The plan has two groups, each delivered as one pull request that leaves the site working. Group 1 (tasks 1 to 8) replaces the Landing_Screen with the Replay, adds the Story_File and composes the page as Requirement 12 states (tasks 7.5 to 7.10). Group 2 (tasks 9 to 13) adds IBM Plex Sans and confines the amber colour token to the Lock_Log. Every task is required, including every property test. The agent never merges a pull request, and the owner takes the screenshots and compares them with the mockups in `.trickortest/mockups/`.
 
 Decisions already taken, which no task reopens: the Story_File is `apps/viewer/data/story.json`, imported at build time as typed data; the viewer gets no schema library and no `zod`; the page makes no network request for a story file; this spec changes no file outside `apps/viewer`, `.kiro/specs/bestiary-story` and `.kiro/steering/bestiary.md`, except the root `package-lock.json`, which changes only through `npm install` (Requirement 10, criterion 10).
 
@@ -200,31 +200,97 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/landing/block-order.test.tsx test/ui/creature-sizes-landing.test.tsx test/screens/landing/story-prop.test.tsx` passes_
 
 - [ ] 7. Browser_Suite additions (Playwright, never part of `npm run check`)
-  - [ ] 7.1 Added test 1: the first screen fits at 1280x800 and 375x812
+  - [x] 7.1 Added test 1: the first screen fits at 1280x800 and 375x812
     - Create `apps/viewer/e2e/landing-fit.e2e.ts`, reusing `helpers/routes.ts` viewports. Name: `3.11 Landing fits with no horizontal overflow at 1280x800 and 375x812`. At 375 px also assert the block order of 3.11 from the DOM positions of the controls, plate, heading, promise and marks.
     - _Requirements: 3.11, 10.9_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- landing-fit` passes_
 
-  - [ ] 7.2 Added test 2: every number is explained by the runs and the story
+  - [x] 7.2 Added test 2: every number is explained by the runs and the story
     - Create `apps/viewer/e2e/landing-numbers.e2e.ts` in the manner of `prime-fixture.e2e.ts`. Build the allow-list from the two committed Demo_Runs, the computed values of 2.1, 3.2, 3.4, 6.1, 6.11 and 6.12, and the committed Story_File links (line numbers, commit prefix), scan the visible text of the Landing for any digit run the list does not explain, and self-check by injecting a decoy number that the test expects to be flagged. Name: `1.3 the Landing shows only numbers the Demo_Runs and the Story_File explain`.
     - _Requirements: 1.3, 7.4, 7.7_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- landing-numbers` passes_
 
-  - [ ] 7.3 Added test 3: the three steps
+  - [x] 7.3 Added test 3: the three steps
     - Create `apps/viewer/e2e/landing-steps.e2e.ts`. Click each toggle and the main button through its three labels. Assert `aria-pressed`, the labels, that the live region changes once per Step change and not on a repeat click, that focus stays on the activated button, and that computed transition duration is 0s and animation is none, also under reduced motion. Name: `2.2 the three Steps are reachable by toggle and by the main button`.
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.8, 2.9, 2.11_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- landing-steps` passes_
 
-  - [ ] 7.4 Added test 4: no horizontal overflow in every Step at 375, 768 and 1280
+  - [x] 7.4 Added test 4: no horizontal overflow in every Step at 375, 768 and 1280
     - Create `apps/viewer/e2e/landing-overflow.e2e.ts` with its own width list of 375, 768 and 1280. For each width and each Step, click to the Step and assert `scrollWidth` is not greater than the viewport width. Name: `10.9 the Replay has no horizontal overflow at 375, 768 and 1280 in every Step`.
     - _Requirements: 10.9_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- landing-overflow` passes_
+
+  - [ ] 7.5 Composition (a): the header and the page padding
+    - Rules shared by tasks 7.5 to 7.10, which this task and each of the others follow:
+      - Write the browser test first, in the new file this task names under `apps/viewer/e2e/`, and run it to see it fail for the right reason. Then change the style sheets and components. Never edit a test file of an earlier task and never edit a committed test. A sealed test that fails stops the task: name it and report to the owner, as in the conventions.
+      - The task runs BOTH validation commands itself, `npm run check` and `npm run test:browser -w trick-or-test-viewer`, because the owner's gate runs only the first.
+      - Composition is made with style sheets, wrappers, class names and attributes only, keeps the DOM order of criterion 3.11, leaves `CREATURE_SIZES` unchanged, adds no animation or transition, no colour outside `tokens.css` and no inline `style` attribute (criterion 12.36). Every size, gap and breakpoint is the number of Requirement 12. A measure may be read from `.trickortest/mockups/Main.dc.html` (wide) and `.trickortest/mockups/Landing-375.dc.html` (narrow); no spec text, test name or source file refers to them.
+      - Breakpoints are the three of the design: `(min-width: 1024px)`, `(min-width: 768px)` and `(max-width: 767px)`. No `@container` query.
+    - Test first in the new file `apps/viewer/e2e/landing-header.e2e.ts`, with the viewports of `helpers/routes.ts` or its own widths: `12.1 the header row shows the mark and the nav on one row at the stated heights`; `12.2 the eyebrow, h1 and lede stack under the header row in order with the stated gaps`; `12.32 side padding and content width: 48px wide, 16px narrow, content at most 1280px`. The test also reads the computed font sizes, colours and the DOM order of the five header children.
+    - Edit `apps/viewer/src/styles/layout.css` or `apps/viewer/src/styles/screens.css`, whichever holds the rule being extended, adding rules scoped under `.page[data-screen="landing"] .page__header` (grid areas `mark nav`, `title title`, `eyebrow eyebrow`, `lede lede`; `grid-area` on `.page__mark`, `.page__title`, `.page__nav`, `.landing__eyebrow`, `.landing__intro`) and the Landing side padding and `max-width`. Leave the unscoped `.page__header` flex rule as it is, so the other screens keep their header. The `.landing__intro` rule changes its `max-width` only inside the Landing scope. Add no wrapper and change no component: the five classes already exist. If a component edit turns out to be needed, stop and report before making it.
+    - Scope check for 12.35: run the sealed non-Landing design tests (`ScreenFrame.design.test.tsx`, `Verdict.design.test.tsx`, `Hunt.design.test.tsx`, `Specimen.design.test.tsx`, `PlainView.design.test.tsx`) unedited and see them pass. This is the way 12.35 is verified; it has no browser test of its own.
+    - Commit with the chain of the conventions, staging exactly `apps/viewer/e2e/landing-header.e2e.ts` and the one or two style sheets this task changed (`apps/viewer/src/styles/layout.css`, `apps/viewer/src/styles/screens.css`), subject `feat(viewer): compose the Landing header and page padding`.
+    - _Requirements: 12.1, 12.2, 12.32 (side padding and content width), 12.35, 12.36_
+    - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
+
+  - [ ] 7.6 Composition (b): the Replay panel, bands, two columns, plate and first screen
+    - Follow the shared rules written under task 7.5.
+    - Test first in the new file `apps/viewer/e2e/landing-replay-layout.e2e.ts`: `12.3 the Replay panel has three bands separated by rules`; `12.4 the controls band shows toggles left and the main button right from 768px`; `12.5 the main button look per Step and no ember control`; `12.6 narrow: toggles share one row, the main button is full width below them`; `12.7 wide: two columns, right column 400px with a left rule`; `12.9 narrower than 1024px: one column in the 3.11 order`; `12.10 the plate is a double frame sized 320px wide and at most 200px narrow`; `12.11 the status row shows a 28px seal and two lines with a 48px reserved zone`; `12.12 the plate frame has the same box on the three Steps`; `12.13 at 1280x800 and 375x812 the controls, heading and line, and plate are above the fold`; `12.14 the Replay is at most 760px tall at 1280px on each Step`; `12.21 the footer band is one row from 768px and stacks narrower`; `12.34 no route is wider than its viewport at 375, 768 and 1280 after this task's edits`.
+    - Edit `apps/viewer/src/styles/screens.css` (the `.replay*` rules, with `order`, the panel, the bands, the toggles, the main button, the plate frames, the status row, the footer) and, where a rule needs it, `apps/viewer/src/styles/layout.css`. Do not touch `tokens.css`.
+    - Edit the components in `apps/viewer/src/screens/landing/`: `Replay.tsx` adds the wrapper `<div className="replay__left">` around `.replay__text`, `.replay__promise` and `.replay__marks-panel`, and gives the main button `button button--secondary replay__main` on the Caught Step and `button button--primary replay__main` on the others (criterion 12.5, no ember control); `CreaturePlate.tsx` adds the wrapper `<div className="replay__plate-inner">` around the `Creature` only and a `<span className="replay__under-seal">` around the `SealDrawing` of the status. Every new class gets a rule in the style sheets (criterion 10.7). Add no key to `CREATURE_SIZES`: CSS scales the existing svg.
+    - Check before editing that no committed test reads the parent of a moved node. The committed `block-order.test.tsx`, `Replay.test.tsx`, `Replay.design.test.tsx` and `CreaturePlate.test.tsx` use descendant lookups, so they must pass unedited. If one fails, stop and report.
+    - Commit with the chain of the conventions, staging exactly `apps/viewer/e2e/landing-replay-layout.e2e.ts`, `apps/viewer/src/styles/screens.css`, `apps/viewer/src/styles/layout.css` (only if changed), `apps/viewer/src/screens/landing/Replay.tsx` and `apps/viewer/src/screens/landing/CreaturePlate.tsx`, subject `feat(viewer): compose the Replay panel, columns and plate`.
+    - _Requirements: 12.3, 12.4, 12.5, 12.6, 12.7, 12.9, 12.10, 12.11, 12.12, 12.13, 12.14, 12.21, 12.34, 12.36_
+    - This task creates the `.replay__left` wrapper that criterion 12.8 needs. Task 7.7 writes the test of 12.8 and places the promise and the marks side by side.
+    - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
+
+  - [ ] 7.7 Composition (c): the Step heading, the promise and the marks
+    - Follow the shared rules written under task 7.5.
+    - Tests first. Browser test in the new file `apps/viewer/e2e/landing-promise-marks.e2e.ts`: `12.8 the promise and the marks panel are side by side at 1265px (721px available) and at 1280px (736px available), with a 28px gap, and stacked with a 24px gap below the width where the 708px row no longer fits`; `12.15 the Step heading and line colour the stated words only`; `12.16 the promise shows the id and Criterion_Text together with the boxed source line`; `12.17 marks are 12px in a 16px cell and groups flow with the stated gaps`; `12.18 marks are coloured per Step and New tests per killingTests`; `12.19 a single New-test file shows the file name once with no group label`; `12.20 the caption zone reserves the tallest Step's height`. Unit test in the new file `apps/viewer/test/screens/landing/marks.single-file.test.ts`: `12.19 newTestGroups gives one group with an empty label when all New tests are in one file`; `12.19 newTestGroups keeps one labelled group per file when the New tests are in several files`.
+    - Logic change in `apps/viewer/src/screens/landing-marks.ts`, as the design says: `newTestGroups` returns one group with `label: ""` when exactly one file holds the New tests. The committed `marks.test.ts`, `marks.property.test.ts` and `Replay.test.tsx` must pass unedited; if one fails, stop and report instead of editing it. `newTestsLabel` already shows the file name once and stays as it is.
+    - Emphasis spans for 12.15 and the "Removed:" word for 12.16 need a split of a string, not a different string. Add a small pure helper in `apps/viewer/src/screens/landing-text.ts` that returns the parts of a Step heading or line around the named words, and leave the return type of `stepHeading` and `stepLine` as it is, so that the committed `step-text.test.ts` and `step-text.property.test.ts` pass unedited. If that cannot be done without editing a committed test, stop and report.
+    - Edit the components `apps/viewer/src/screens/landing/Replay.tsx`, `PromiseBlock.tsx` and `MarksPanel.tsx`: the emphasis `<span>` elements, the id and Criterion_Text as inline elements inside one `<p>` (no `<p>` inside `<p>`), the "Removed:" span, and `data-` attributes only where a style needs one. The promise and the marks panel are placed side by side by one flex row with `flex-wrap: wrap`, `column-gap: 28px`, `row-gap: 24px`, `flex: 1.6 1 400px` and `flex: 1 1 280px` (the `min-width: 0` of the design on both), with no media query for 1265px. The arithmetic of the design's "Promise and marks side by side (12.8)" decides this: the row needs 400 + 280 + 28 = 708 px; at 1265 px the left column leaves 721 px (1265 − 96 page padding − 400 right column − 48 left column padding) and at 1280 px it leaves 736 px, so the row is side by side at both, and wraps to a stack with a 24 px gap only when the column is narrower than 708 px. No rule may add width inside the left column: no extra padding, margin or border on `.replay__promise`, `.replay__marks-panel` or the flex row beyond the 28 px column gap. The e2e test measures the bounding boxes of the two at 1265 px and at 1280 px.
+    - Edit `apps/viewer/src/styles/screens.css` for these rules.
+    - Commit with the chain of the conventions, staging exactly `apps/viewer/e2e/landing-promise-marks.e2e.ts`, `apps/viewer/test/screens/landing/marks.single-file.test.ts`, `apps/viewer/src/screens/landing-marks.ts`, `apps/viewer/src/screens/landing-text.ts`, `apps/viewer/src/screens/landing/Replay.tsx`, `apps/viewer/src/screens/landing/PromiseBlock.tsx`, `apps/viewer/src/screens/landing/MarksPanel.tsx` and `apps/viewer/src/styles/screens.css`, subject `feat(viewer): compose the Step text, promise and marks`.
+    - _Requirements: 12.8, 12.15, 12.16, 12.17, 12.18, 12.19, 12.20, 12.36; 3.9 for the single-file label_
+    - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
+
+  - [ ] 7.8 Composition (d): "One input, two answers."
+    - Follow the shared rules written under task 7.5.
+    - Test first in the new file `apps/viewer/e2e/landing-witness-layout.e2e.ts`: `12.22 One input two answers starts with its heading then two columns wide, stacks narrower`; `12.23 the table right-aligns values and the fourth column is as narrow as its content`; `12.24 the opening line size and its three numbers in the data font`; `12.25 Why nobody noticed sizes and the quoted-line box`.
+    - Edit `apps/viewer/src/screens/landing/WitnessBlock.tsx`: move the heading and the opening line to be direct children of `<section className="witness">`; add `<div className="witness__columns">` holding `.witness__input` (the label and the call) and the new `<div className="witness__right">` (the table Panel with the note, then `.witness__why`); add `data-differs` on the "Bug gives" cell; wrap each filled number of the opening line in `<span className="witness__number">`. The filled-number positions come from a small pure helper next to `fillHoles` in `apps/viewer/src/screens/landing-story.ts`, added without changing the return type of `fillHoles` (the committed `story-helpers.test.ts` and `story-helpers.property.test.ts` pass unedited).
+    - Edit `apps/viewer/src/styles/screens.css`: the two columns (`flex: 0 1 380px` and `flex: 1 1 420px`, gap 24px, column direction under 1024px), drop `width: 2rem` from `.witness__differs`, the ember and bold differing value, the sizes of 12.24 and 12.25. Every new class gets a rule.
+    - The committed `WitnessBlock.test.tsx` uses descendant and class lookups; it must pass unedited. If it fails, stop and report.
+    - Commit with the chain of the conventions, staging exactly `apps/viewer/e2e/landing-witness-layout.e2e.ts`, `apps/viewer/src/screens/landing/WitnessBlock.tsx`, `apps/viewer/src/screens/landing-story.ts` (only if changed) and `apps/viewer/src/styles/screens.css`, subject `feat(viewer): compose One input, two answers`.
+    - _Requirements: 12.22, 12.23, 12.24, 12.25, 12.36; 5.1 for the unchanged content and order_
+    - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
+
+  - [ ] 7.9 Composition (e): the coverage rows and the three facts
+    - Follow the shared rules written under task 7.5.
+    - Test first in the new file `apps/viewer/e2e/landing-coverage-layout.e2e.ts`: `12.26 the Before and After rows show an 80px label column beside the groups, and the label above them narrow`; `12.27 Seals are 20px with the stated gaps, all Seals of a row are on one line at 1280px, and no group splits`; `12.28 the three facts are equal columns of 32px gap wide and stack narrower than 768px`.
+    - Edit `apps/viewer/src/styles/screens.css` only: the Panel around the rows, the flex row and its label column, the 20px Seals (`.coverage__seal svg` sized by CSS, not through `CREATURE_SIZES`), the gaps, `break-inside: avoid` on the group, the three-column facts from 768px with the `border-top` and padding, and the font sizes. Change `CoverageBlock.tsx` only if a style cannot be reached without a class or attribute, and then only by adding it. The committed `CoverageBlock.test.tsx` passes unedited.
+    - Commit with the chain of the conventions, staging exactly `apps/viewer/e2e/landing-coverage-layout.e2e.ts`, `apps/viewer/src/styles/screens.css` and `apps/viewer/src/screens/landing/CoverageBlock.tsx` (only if changed), subject `feat(viewer): compose the coverage rows and facts`.
+    - _Requirements: 12.26, 12.27, 12.28, 12.36; 6.3 for the unchanged grouping_
+    - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
+
+  - [ ] 7.10 Composition (f): "Built inside Kiro.", "Load your own run.", the end of the page and the two page heights
+    - Follow the shared rules written under task 7.5. Two items of the design are "Blocked by a committed test" and this task reflects them as follows.
+      - 12.30 is built with the flex approximation on the five existing children of `.load-run`, with no wrapper. The committed `drop-zone.test.tsx` reads `block.children` by index, so a wrapper that groups the children would break it. The heading and the Fixed sentence take `flex: 1 1 340px`, the drop zone, the privacy line and the file-names line take `flex: 1 1 380px`, with `gap: 24px 48px` from 768px and `flex-direction: column` with `gap: 20px` narrower. The e2e test checks the bounding boxes of the left group against the right group, not a DOM grouping. Say in the commit body that exact boxing is blocked by `drop-zone.test.tsx`.
+      - 12.32 does not change `--section-gap`, which `tokens.design.test.ts` pins to 2.5rem. Scope `.page[data-screen="landing"] .page__main { gap: 0 }` and give each of `.witness`, `.coverage`, `.built`, `.load-run` and `.landing__end-row` its own `margin-top` (96px wide, 72px narrow), with the bottom space of 96px wide and 56px narrow, and the heading sizes and gaps of 12.32.
+    - Test first in the new file `apps/viewer/e2e/landing-end-layout.e2e.ts`: `12.29 Built inside Kiro entries are equal columns wide and stack narrower`; `12.30 Load your own run is one Panel, two columns wide and one column narrower (flex approximation)`; `12.31 the provenance line and Font licences share one row with a rule above`; `12.32 the block gaps, the bottom space, the block heading sizes and the line under a block heading`; `12.33 the full page height is at most 4000px at 1280x800 and at most 6800px at 375x812 on every Step`. The 12.32 side padding and content width are checked by task 7.5 and are not repeated here.
+    - Edit `apps/viewer/src/screens/Landing.tsx` to add `<div className="landing__end-row">` around the provenance line and the `FontLicences` call, and nothing else. The committed `block-order.test.tsx` and `demo-links.test.tsx` locate these by text and by `closest`, so they pass unedited. Do not add a digit literal to `Landing.tsx` (the sealed `cross-cutting.test.tsx` scans it).
+    - Edit `apps/viewer/src/styles/screens.css` and `apps/viewer/src/styles/layout.css` for the rules above and for `.built__entries`, `.built__entry`, `.load-run` and `.landing__end-row`. Do not edit `tokens.css`.
+    - If this task needs a change that conflicts with another committed test, stop, name the test and report.
+    - Verification of 12.35 and 12.36 for the whole composition: run the sealed non-Landing design tests, `class-rules.test.ts`, `creature-sizes-table.test.ts`, `tokens.design.test.ts`, `block-order.test.tsx` and `Replay.design.test.tsx` unedited and see them pass, and confirm that `CREATURE_SIZES` is unchanged in `git diff` across tasks 7.5 to 7.10.
+    - Commit with the chain of the conventions, staging exactly `apps/viewer/e2e/landing-end-layout.e2e.ts`, `apps/viewer/src/screens/Landing.tsx`, `apps/viewer/src/styles/screens.css` and `apps/viewer/src/styles/layout.css`, subject `feat(viewer): compose the end of the Landing and its page heights`.
+    - _Requirements: 12.29, 12.30, 12.31, 12.32 (block gaps, bottom space, heading sizes), 12.33, 12.35, 12.36_
+    - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` both pass, both run by this task_
 
 - [ ] 8. Checkpoint - Group 1 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. If a sealed test or an existing Browser_Suite test (`screenshots.e2e.ts`, `prime-fixture.e2e.ts`, `overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts`) fails, stop, name it and report to the owner under the sealed-test convention.
   - Make no commit and take no screenshot. The owner takes the screenshots and compares them with `.trickortest/mockups/`, then merges Group 1.
   - Ensure all tests pass, ask the user if questions arise.
-  - _Requirements: 10.9, 11.4, 11.5_
+  - _Requirements: 10.9, 11.4, 11.5, 12.33, 12.34_
   - _Validation: `npm run check` and `npm run test:browser -w trick-or-test-viewer` pass_
 
 - [ ] 9. Group 2 start: retire the font licence test
@@ -278,7 +344,7 @@ Conventions for every task:
 
 ## Notes
 
-- Every task is required. The four browser tests (7.1 to 7.4) and every property test (Properties 1 to 14, written in tasks 2.1, 3.1, 3.2, 3.4, 3.5, 3.6, 3.7, 3.8 and 3.9) are required, never optional.
+- Every task is required. The four browser tests (7.1 to 7.4), the six composition tasks of Requirement 12 (7.5 to 7.10, each with its own browser test written first and each running `npm run check` and `npm run test:browser -w trick-or-test-viewer` itself) and every property test (Properties 1 to 14, written in tasks 2.1, 3.1, 3.2, 3.4, 3.5, 3.6, 3.7, 3.8 and 3.9) are required, never optional.
 - Property numbers refer to the Correctness Properties of `design.md`: 1 topology, 2 determinism, 3 absent option, 4 closed-eye differs, 5 mark partition, 6 diff round trip, 7 pluralisation, 8 ghost never the Star, 9 witness rows, 10 holes, 11 safe links, 12 score branch, 13 count phrase, 14 promise line.
 - Group 1 is tasks 1 to 8. Group 2 is tasks 9 to 13 and starts only after the owner has merged Group 1. Each group is one pull request that the owner merges.
 - No task commits `requirements.md`, `design.md` or `tasks.md`.
@@ -315,12 +381,18 @@ Conventions for every task:
     { "id": 24, "tasks": ["7.2"] },
     { "id": 25, "tasks": ["7.3"] },
     { "id": 26, "tasks": ["7.4"] },
-    { "id": 27, "tasks": ["9.1"] },
-    { "id": 28, "tasks": ["10.1"] },
-    { "id": 29, "tasks": ["10.2"] },
-    { "id": 30, "tasks": ["11.1"] },
-    { "id": 31, "tasks": ["11.2"] },
-    { "id": 32, "tasks": ["13.1"] }
+    { "id": 27, "tasks": ["7.5"] },
+    { "id": 28, "tasks": ["7.6"] },
+    { "id": 29, "tasks": ["7.7"] },
+    { "id": 30, "tasks": ["7.8"] },
+    { "id": 31, "tasks": ["7.9"] },
+    { "id": 32, "tasks": ["7.10"] },
+    { "id": 33, "tasks": ["9.1"] },
+    { "id": 34, "tasks": ["10.1"] },
+    { "id": 35, "tasks": ["10.2"] },
+    { "id": 36, "tasks": ["11.1"] },
+    { "id": 37, "tasks": ["11.2"] },
+    { "id": 38, "tasks": ["13.1"] }
   ]
 }
 ```
