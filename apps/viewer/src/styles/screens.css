@@ -289,6 +289,23 @@
   margin-top: 1rem;
 }
 
+.replay__plate {
+  min-width: 0;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--plate);
+  text-align: center;
+}
+
+.replay__plate-caption {
+  margin-top: 1rem;
+  color: var(--mist);
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+}
+
 .specimen__species {
   font-family: var(--font-display);
   font-size: var(--text-h2);
