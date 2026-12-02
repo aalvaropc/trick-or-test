@@ -60,6 +60,76 @@
   animation: creature-appear var(--motion-appear) var(--motion-ease-out) 1 both;
 }
 
+/* The Step motion of the plate (bestiary-story 52). Only opacity and the lift of the lids by
+   --motion-rise change; the svg is never scaled or moved. Each rule has three classes and an
+   element, which beat `.replay *`. */
+@keyframes wake-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  40%,
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-rise) * -1));
+  }
+}
+
+@keyframes wake-in {
+  from,
+  30% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Shared by the eyes (the first 35 percent) and the living drawing (the rest). */
+@keyframes decay-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes decay-in {
+  from,
+  35% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.replay .creature--wake-out path[data-kind="eye"] {
+  animation: wake-out var(--motion-step) var(--motion-ease-in-out) 1 both;
+}
+
+.replay .creature--wake-in svg {
+  animation: wake-in var(--motion-step) var(--motion-ease-out) 1 both;
+}
+
+.replay .creature--decay-out circle {
+  animation: decay-out calc(var(--motion-step) * 0.35) var(--motion-ease-in-out) 1 both;
+}
+
+.replay .creature--decay-out svg {
+  animation: decay-out calc(var(--motion-step) * 0.65) var(--motion-ease-in-out)
+    calc(var(--motion-step) * 0.35) 1 both;
+}
+
+.replay .creature--decay-in svg {
+  animation: decay-in var(--motion-step) var(--motion-ease-in-out) 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

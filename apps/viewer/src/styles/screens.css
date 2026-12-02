@@ -198,13 +198,25 @@
 }
 
 .replay__plate-inner {
+  display: grid;
   padding: 4px;
   border: 1px solid var(--rule);
   background: var(--ink);
 }
 
+/* The Outgoing drawing of a Step motion lies in the same cell as the Incoming one (52.5). */
+.replay__plate-outgoing {
+  display: contents;
+}
+
+/* The Incoming drawing is a direct child and paints over the Outgoing one. */
+.replay__plate-inner > .creature {
+  z-index: 1;
+}
+
 .replay__plate-inner .creature {
   display: block;
+  grid-area: 1 / 1;
   padding: 8px;
   border: 1px solid var(--rule);
 }
