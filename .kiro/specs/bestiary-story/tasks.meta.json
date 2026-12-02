@@ -704,6 +704,25 @@
         "chatSessionId": "sess_d50b2697-1677-4183-891b-5a87fe1d44c3",
         "timestamp": 1796200255109
       }
+    ],
+    "36.4 Compose the Plain view as the approved mockup": [
+      {
+        "executionId": "3b843a36-4a32-4e14-a550-5c9003bac3db",
+        "chatSessionId": "sess_f90a38fe-452a-49c3-b209-2b21c7830c6b",
+        "timestamp": 1796201932401
+      },
+      {
+        "executionId": "95d53348-946b-48e1-bcb7-7464f893cb35",
+        "chatSessionId": "sess_f90a38fe-452a-49c3-b209-2b21c7830c6b",
+        "timestamp": 1796202723372
+      }
+    ],
+    "36. The shell and the composition of the Plain view": [
+      {
+        "executionId": "95d53348-946b-48e1-bcb7-7464f893cb35",
+        "chatSessionId": "sess_f90a38fe-452a-49c3-b209-2b21c7830c6b",
+        "timestamp": 1796202723755
+      }
     ]
   }
 }

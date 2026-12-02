@@ -933,6 +933,8 @@ This requirement states the numbers for the Plain_View. Wide is 1024 px or more,
 14. WHEN the number of the count "survived" is not 0, THE Plain_View SHALL draw that number in the ember colour token and in bold, weight 700. WHEN that number is 0, THE Plain_View SHALL draw it in the bone colour token as the other counts. THE row of counts SHALL have a rule of 1 px in the rule colour token above it and a rule of 1 px in the same colour token under it, with 20 px of padding, as in the approved mockup.
 15. AT 1280 by 800 px, THE page of the Plain_View SHALL have a `scrollHeight` of the document of at most 8500 px, for each of the two demo runs.
 
+Criteria 34.13, 34.14 and 34.15 are not met in this group: the sealed `prose-font-scope-plain.test.ts` keeps the data font in the cells of Kind of change, and the number of survived would need an attribute in `PlainView.tsx`, which task 36.4 did not change.
+
 ### Requirement 35: What must not change in the History and the Plain view, and its words
 
 **User Story:** As a maintainer, I want the parts of the Viewer that these two groups do not touch to stay as they are, the committed tests that fix them named, and the words of the two screens checked, so that no task breaks one by accident.

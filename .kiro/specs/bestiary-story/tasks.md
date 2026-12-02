@@ -918,7 +918,7 @@ Conventions for every task:
   - _Requirements: 32.8, 32.9, 36.3_
   - _Validation: `npm run check` passes_
 
-- [ ] 34. Group 6 start: retire the tests of the old Plain view
+- [x] 34. Group 6 start: retire the tests of the old Plain view
   - [x] 34.1 Delete the retired Plain view test file and nothing else
     - Start from the updated main branch once the owner has merged Group 5. Group 6 is Requirements 33 and 34, with 35 and 36 for the shared rules, and one pull request, the Plain view. It has 5 work tasks (34.1, 35.1, 36.1, 36.2 and 36.3), one more than the 4 the owner expected, because the retested behaviours and the composition each stay under six source files and each in a commit of its own.
     - Shared rules for every task of Group 6 (tasks 34 to 37). The shared rules written under task 15.1, the Conventions above and the rules of task 28.1 apply unchanged: tests first and seen to fail for the right reason; browser tests only through `npm run test:browser -w trick-or-test-viewer` (with `-- <file name>` for one file, never `npx playwright`); one command on each `_Validation:` line; the commit chain with the `(Kiro)` author suffix and scope `viewer`, staging only the files the task names and never the three spec documents; JSON read with `jq` or `python3 -c` on one line with only `json`, `sys` and `re`, never a heredoc, a redirect or a probe script; a rule for every class a source adds (`class-rules.test.ts`); no inline `style`; no font size under 14 px; no sentence over 20 words and no exclamation mark; each part of a row in an element of its own.
@@ -930,7 +930,7 @@ Conventions for every task:
     - _Requirements: 36.2, 36.3_
     - _Validation: `npm run check` passes with this commit applied_
 
-- [ ] 35. Pure core of the Plain view (no `react` import)
+- [x] 35. Pure core of the Plain view (no `react` import)
   - [x] 35.1 Implement the Caught by text, the Kind of change text and the opening sort, with their property tests
     - Example tests first, each in its own new file under `apps/viewer/test/plain-view/`:
       - `caught-by.test.ts`: `33.6 both reads both kinds of test`; `33.6 properties-only reads property tests only`; `33.6 examples-only reads example tests only`; `33.6 unattributed and an absent class read nothing`.
@@ -946,7 +946,7 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/plain-view/caught-by.test.ts test/plain-view/kind-of-change.test.ts test/plain-view/sort-state.test.ts test/plain-view/rows.property.test.ts test/plain-view/sort-columns.property.test.ts` passes_
     - _Validation: `npm test -w trick-or-test-viewer -- test/plain-view/columns.test.ts test/plain-view/sort.test.ts test/plain-view/sort.permutation.property.test.ts test/plain-view/state-cell.test.ts test/bestiary/counts.property.test.ts` still passes unedited_
 
-- [ ] 36. The shell and the composition of the Plain view
+- [x] 36. The shell and the composition of the Plain view
   - [x] 36.1 Rewrite the Plain view shell: headers, lead, Bug link, cell texts and opening sort
     - Tests first, all in new files under `apps/viewer/test/screens/`:
       - `PlainView.headers.test.tsx`: `33.5 the seven visible headers read Bug, Kind of change, Result, Status, Promise, File and line, Caught by, in this order`; `33.5 each th holds one button of type button as its direct child`; `33.5 the sorted header shows its direction word after its label`; `33.1 the h1 is Plain view`.
@@ -986,7 +986,7 @@ Conventions for every task:
     - _Requirements: 34.1, 34.2, 34.3, 34.4, 34.5, 34.6, 34.7, 34.8, 34.9, 34.10, 34.11, 35.8, 35.9, 35.10, 35.13_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- plain-view-layout` passes_
 
-  - [ ] 36.4 Compose the Plain view as the approved mockup
+  - [x] 36.4 Compose the Plain view as the approved mockup
     - This task closes three differences between the built Plain view and the approved mockup at 1280px, Requirement 34, criteria 34.12 to 34.15. Read those criteria and the sections "plain.css (Requirement 34)" and "Prose classes of the Plain view" of `design.md` first. It changes `apps/viewer/src/styles/plain.css` only.
     - Browser test first in the new file `apps/viewer/e2e/plain-polish-layout.e2e.ts`, both demo runs, at 1280px, one test per point. Each test is seen to fail for the right reason before any style change: `34.12 a header button is in its own case with normal letter spacing, bone, underlined, data font 14px, and the direction word of the sorted column is mist, not underlined, preceded by one visible space (the button reads Result descending and the word starts to the right of the label)`; `34.13 the Kind of change cells are IBM Plex Sans at 16px weight 400, the column is at least 280px wide, a text takes at most two lines, and the Bug ids stay whole`; `34.14 the survived number is ember and bold when it is not 0, and the row of counts has a 1px rule above and under it with 20px padding`; `34.15 the page is at most 8500px tall at 1280x800`. Measure the visible space with bounding boxes (the gap between the label text and the direction word), not with the text content. The file also keeps `34.7 the scrollWidth of .table-scroll is at most its clientWidth at 1280px` true, because the 280px column could break it.
     - Then edit `plain.css` only, with rules scoped under `.page[data-screen="plain"]`, so that each point of 34.12 to 34.15 holds.
@@ -998,7 +998,7 @@ Conventions for every task:
     - _Requirements: 34.7, 34.12, 34.13, 34.14, 34.15, 35.10_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- plain-polish-layout` passes_
 
-- [ ] 37. Checkpoint - Group 6 complete
+- [x] 37. Checkpoint - Group 6 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. If a sealed test or a sealed browser test fails (`plain-numbers.e2e.ts`, `screenshots.e2e.ts`, `overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts` and the files of Groups 1 to 5 included), stop, name it and report to the owner under the sealed-test convention.
   - Make no commit and change no tracked file. The owner takes the screenshots and compares them with the approved mockup of the Plain view, then merges Group 6.
   - Ensure all tests pass, ask the user if questions arise.
