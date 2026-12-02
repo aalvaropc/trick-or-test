@@ -10,7 +10,7 @@ This spec grows by several messages. **The first message defines the Landing_Scr
 
 The stack, the commands and the engineering rules are defined in `.kiro/steering/tech.md`. The file layout and the boundary between workspaces are defined in `.kiro/steering/structure.md`. The product vocabulary and rules are defined in `.kiro/steering/product.md`. The visual system is defined in `.kiro/steering/bestiary.md`, which Requirement 9 amends. The static mockups that this spec draws from live in `.trickortest/mockups/` (`Main.dc.html`, `Landing-375.dc.html`, `Stage-triptych.dc.html`); they are canvas programs read as source for exact text, block order and sizing, are git-ignored, and are never committed or referenced from source.
 
-Requirements 1 to 11 give the content and the order of the Landing_Screen. Requirement 12 gives its composition: sizes, columns, bands, colours of each element, breakpoints and page heights, in words and numbers, so that each rule can be measured in a browser. It changes the Landing_Screen only; the other screens keep their header and spacing, except as Requirement 17 states for the bar. It adds no text, no colour token and no animation.
+Requirements 1 to 11 give the content and the order of the Landing_Screen. Requirement 12 gives its composition: sizes, columns, bands, colours of each element, breakpoints and page heights, in words and numbers, so that each rule can be measured in a browser. It changes the Landing_Screen only; the other screens keep their header and spacing, except as Requirement 17 states for the bar. It adds no text, no colour token and no animation. (Edited by the tenth message: the motion of Requirements 50 to 52 is excepted, as Requirement 53, criterion 7 states.)
 
 Requirements 13 to 21 are the second message. Requirement 13 gives the links of the bar. Requirements 14 to 16 give the content of the Verdict_Screen, block by block. Requirements 17 and 18 give the composition of the bar and of the Verdict_Screen in words and numbers, so that each rule can be measured in a browser. Requirement 19 lists what must not change and which committed tests decide it. Requirement 20 retires the committed tests that this group makes obsolete. Requirement 21, the last, adds the run switch and the file links of a demo run; it is separate so that it can be cut alone. The Verdict_Screen is read from the approved mockup of the Verdict (state before the hunt and state after the hunt), a canvas program under `.trickortest/mockups/` that is git-ignored and is never committed, never named in a test and never referenced from source. Every number and name that the mockup types by hand is read from the open Run in the product. Where the mockup and Requirements 13 to 21 differ, Requirements 13 to 21 win. The words of the Verdict_Screen are the words of the mockup (planted bug, caught, got through, set aside, no bug planted, stray); they are not the words of the Viewer spec (monster, kill class, skipped, unattacked).
 
@@ -26,6 +26,8 @@ Requirements 37 to 43 are the fifth message. They are the seventh group of this 
 
 Requirements 44 to 47 are the sixth message. They are the eighth group of this spec, a small one: the tab names. Requirement 44 gives the document titles of the five screens. Requirement 45 lists what must not change. Requirement 46 retires three committed test files and no other, and states which rules their successors keep. Requirement 47 adds a browser test that reads the document title of each route. Nothing in Requirements 44 to 47 is true only of one spec. Requirement 44 replaces, for the document title of the Autopsy_Screen and of the History_Screen alone, the statements that those titles do not change (Requirement 13, criterion 5; Requirement 22, criterion 1; Requirement 30, criterion 1; Requirement 35, criterion 2). Groups 1 to 7 are built and their tests are sealed.
 Requirements 48 and 49 are the ninth message. They are the ninth group of this spec, a very small one: the link "This page's spec" of the Landing points to this spec. Requirement 48 gives the new target and what must not change. Requirement 49 retires one committed test file and no other, and states which rules its successor keeps. Requirement 48 replaces the target of one link named in Requirement 7, criterion 9, and nothing else. Groups 1 to 8 are built and their tests are sealed.
+
+Requirements 50 to 55 are the tenth message. They are the tenth group of this spec: motion. Requirement 50 gives the motion tokens and the cross-fade between screens. Requirement 51 gives the appearance of the Landing creature when the page loads. Requirement 52 gives the change of that creature when the Step changes, and says what going back does. Requirement 53 gives reduced motion and lists what must not change. Requirement 54 retires three committed test files, with the owner's approval and no others, and states which rules their successors keep. Requirement 55 adds a browser test of the three moves and of reduced motion. The group adds no visible text. Nothing in Requirements 50 to 55 is true only of one spec. Requirements 50 to 52 replace, for the motion they state alone, the words of criteria 2.8 and 12.36 and of the introduction and criterion 12.38 of Requirement 12 that forbid animation (Requirement 53, criterion 7). Groups 1 to 9 are built and their tests are sealed, except the three files that Requirement 54 retires.
 
 ## Glossary
 
@@ -123,6 +125,21 @@ Terms of Requirements 44 to 47 (the sixth message):
 - **Retired file**: One of the three committed test files that Requirement 46 deletes: `test/app/ScreenFrame.test.tsx` (18 tests), `test/ui/cross-cutting.test.tsx` (14 tests) and `test/screens/Hunt.test.tsx` (12 tests), all under `apps/viewer`.
 - **Successor**: A new test file that Requirement 46 creates after the deletion commit, one for each Retired file, which keeps every rule of that file.
 
+Terms of Requirements 50 to 55 (the tenth message):
+
+- **Screen group**: One of five sets of routes that draw one screen: Landing (`#/`, `#/demo/before` and `#/demo/after`), Verdict (`#/verdict`), Autopsy (`#/mutant/<id>` for any id), History (`#/hunt` and `#/history`) and Plain view (`#/plain`).
+- **Screen change**: A route change after which the Screen group differs from the one before it.
+- **Motion token**: A custom property of `apps/viewer/src/styles/motion.css`, set on `:root`, that holds a duration, a distance or an easing of this group (Requirement 50, criterion 1).
+- **Screen transition**: The view transition that `document.startViewTransition` runs for a Screen change, with its `::view-transition-*` pseudo-elements.
+- **Visit**: The life of the page in memory. A reload starts a new Visit. Nothing about a Visit is written to any browser storage.
+- **Appearance**: The fade and rise of the Landing creature drawing the first time it is drawn in a Visit (Requirement 51).
+- **Drawing**: The one `svg` of the creature inside the Landing plate. The frames, the caption and the plate are not the Drawing.
+- **Forward change**: A change of Step from Broken to Unnoticed or from Unnoticed to Caught. **Backward change**: Every other change of Step: to an earlier Step, or from Broken to Caught.
+- **Wake**: The creature change of the Forward change from Broken to Unnoticed. **Decay**: The creature change of the Forward change from Unnoticed to Caught. Together they are the **Step motion**.
+- **Outgoing drawing**: The Drawing of the Step shown before a Forward change. **Incoming drawing**: The Drawing of the Step shown after it.
+- **Motion file**: One of the three committed test files that Requirement 54 deletes: `test/screens/landing/Replay.design.test.tsx` (4 tests), `test/screens/landing/CreaturePlate.test.tsx` (5 tests) and `e2e/landing-steps.e2e.ts` (all its tests), all under `apps/viewer`.
+- **Motion successor**: A new test file that Requirement 54 creates after the deletion commit and that keeps the rules of a Motion file that still hold.
+
 ## Requirements
 
 ### Requirement 1: The Replay shows one star
@@ -150,7 +167,7 @@ Terms of Requirements 44 to 47 (the sixth message):
 5. WHEN the user activates one of the three toggle buttons, THE Replay SHALL show the Step of the activated button, regardless of which Step was shown before, and WHEN the activated toggle is the toggle of the Step already shown, THE Replay SHALL change nothing.
 6. THE Replay SHALL contain one live region that, WHEN the shown Step changes, announces the heading text of the newly shown Step (Requirement 3, criterion 2) once, and SHALL announce nothing on the first render or when an activation does not change the Step.
 7. THE Replay SHALL attach no key event handler to `document` or to `window`.
-8. WHEN the shown Step changes, THE Replay SHALL update the text, the creature and the marks of the newly shown Step without animating any change of size, position or opacity between Steps, so that the computed transition duration of every element of the Replay is 0s and its computed animation is none.
+8. WHEN the shown Step changes, THE Replay SHALL update the text, the marks and the buttons of the newly shown Step at once, SHALL change the creature as Requirement 52 states, and SHALL give every other element of the Replay a computed transition duration of 0s and a computed animation of none, with no change of size or position between Steps. (Edited by the tenth message: the earlier wording read "update the text, the creature and the marks of the newly shown Step without animating any change of size, position or opacity between Steps, so that the computed transition duration of every element of the Replay is 0s and its computed animation is none".)
 9. WHERE the user's system setting `prefers-reduced-motion: reduce` is active, THE Replay SHALL show the same three Steps and the same buttons, with every element in the state of the shown Step, a computed transition duration of 0s and a computed animation of none, so that the Replay under reduced motion is the same Replay, not a second layout.
 10. IF the Landing_Screen cannot identify a Star under criterion 1.1 or criterion 1.2, or `baselineTests` of the `before` Demo_Run is empty, or either Demo_Run fails to load, is invalid, or has not finished loading within 5 seconds counted from the start of loading (the limit of the Viewer spec's criterion 3.2), or a condition of criterion 3.13 holds, THEN THE Landing_Screen SHALL show the headline "We planted a bug. All the tests still pass." in place of criterion 1, SHALL NOT show the Replay or any block of Requirement 3, Requirement 5 or Requirement 6 that needs a Demo_Run, SHALL show under the headline the line "Open the full report:" followed by the links "before the hunt" (`#/demo/before`) and "after the hunt" (`#/demo/after`), and SHALL keep the error view, the eyebrow and the lede of criterion 12, the block "Load your own run." of criterion 6.9, and the font licences. THE two links "before the hunt" and "after the hunt" SHALL exist in every state of the Landing_Screen: inside the Replay footer of criterion 3.10 when the Replay is drawn, and under the headline otherwise.
 11. THE Replay SHALL place the three toggle buttons and then the main button in tab order, SHALL let the native Enter and Space keys activate each of them, and SHALL keep keyboard focus on the activated button when its label changes.
@@ -381,7 +398,7 @@ This requirement states the composition in numbers so that each rule can be meas
 33. ON every Step, THE Landing_Screen SHALL be at most 4000 px tall at 1280x800 and at most 6800 px tall at 375x812.
 34. ON every Step, THE Landing_Screen SHALL show no route wider than its viewport at 375, 768 and 1280 CSS pixels, as criterion 10.9 states.
 35. THE composition of this requirement SHALL change the Landing_Screen only: the other screens keep their header, spacing and styles. The exceptions are criterion 37, which changes the drawing of the Seal wherever the Viewer draws it, and the header rows of the Verdict_Screen, the Specimen_Screen, the Hunt_Screen and the Plain_View, which Requirement 17 composes. (Edited by the second message.)
-36. THE composition of this requirement, except criterion 37, SHALL be made with style sheets, wrappers, class names and attributes only, SHALL keep the DOM order of criterion 3.11 and the text of every criterion of Requirements 1 to 11 except where this document edits it, SHALL keep every committed test passing (no committed test is edited or deleted), SHALL leave `CREATURE_SIZES` unchanged and add no place to it (CSS scales the existing svg, including the Seal drawings at 28 px and 20 px), SHALL add no animation or transition, and SHALL keep the reduced-motion behaviour of criterion 2.9.
+36. THE composition of this requirement, except criterion 37, SHALL be made with style sheets, wrappers, class names and attributes only, SHALL keep the DOM order of criterion 3.11 and the text of every criterion of Requirements 1 to 11 except where this document edits it, SHALL keep every committed test passing (no committed test is edited or deleted), SHALL leave `CREATURE_SIZES` unchanged and add no place to it (CSS scales the existing svg, including the Seal drawings at 28 px and 20 px), SHALL add no animation or transition of its own, the motion of Requirements 50 to 52 excepted, and SHALL keep the reduced-motion behaviour of criterion 2.9. (Edited by the tenth message: the earlier wording read "SHALL add no animation or transition".)
 
 **Seal drawings**
 
@@ -1170,3 +1187,95 @@ In this requirement the stroke widths, dashes and paints of each Role, Level and
 5. THE Successor SHALL keep checking, against the working tree, that every path exists, that every file holds at least the line its Link_Entry names, that every Line_Text equals that line with the spaces at both ends removed, that the committed targets are those of Requirement 7, criterion 9 (line 194 of `examples/pricing/test/validation.test.ts` and the commit `51dfc4dbdaa604a607a1530bcfb582e00bd6eccf` included), and that the Repository_Address and the Repository_Branch are the committed values.
 6. THE Successor SHALL be written and run before `story.json` changes, and SHALL fail then, on the old path, in the test of the committed targets alone. THE change of `story.json` SHALL be made in the same task and the same commit as the Successor, and the Successor SHALL then pass.
 7. THE Successor SHALL write the old path in no assertion. IF the old path appears in the Successor, it SHALL appear only to check that it is absent, and the design SHALL say so where it does.
+
+### Requirement 50: The motion tokens and the change between screens
+
+**User Story:** As a visitor, I want the page to fade into the next screen instead of jumping, so that moving between screens feels continuous and nothing slides.
+
+#### Acceptance Criteria
+
+1. THE Viewer SHALL hold the motion values of this group in one place, the style sheet `apps/viewer/src/styles/motion.css`, as custom properties on `:root`: `--motion-screen` of 180ms, `--motion-appear` of 400ms, `--motion-step` of 540ms, `--motion-rise` of 6px, `--motion-ease-out` and `--motion-ease-in-out`. NO rule added by this group SHALL write a duration or an easing as a literal. THE group SHALL add no token to `tokens.css` and no colour.
+2. WHEN a Screen change happens, THE Viewer SHALL make the page update inside one call of `document.startViewTransition`, so that the old page cross-fades into the new one in about 180 ms. THE fade SHALL live on the `::view-transition-old(root)` and `::view-transition-new(root)` pseudo-elements, with an `animation-duration` read from `--motion-screen`.
+3. NO element of any screen SHALL carry an animation, a transition or a `view-transition-name` of its own because of this requirement. NOTHING SHALL move during the cross-fade: no transform, no change of size, no sideways movement, and the bar SHALL stay where it is.
+4. WHERE `document.startViewTransition` does not exist, THE Viewer SHALL change the route at once, as it does before this group.
+5. THE first draw of the page, a route change inside one Screen group (another Autopsy id, or `#/hunt` and `#/history`) and a route change that leaves the Screen group as it was SHALL be made at once, with no Screen transition.
+6. WHEN a route changes while a Screen transition runs, THE Viewer SHALL leave the page in the state of the last route, and the page update of each route change SHALL run exactly once.
+7. IF the call of `document.startViewTransition` throws, or the Screen transition is skipped or aborted, THEN the page update SHALL still have run exactly once and no error SHALL reach the console.
+8. THE Document title, the `<h1>`, the links, the DOM order, every text and the keyboard focus behaviour of every screen SHALL stay as before this group.
+9. FOR ALL sequences of routes, THE number of runs of the page update SHALL equal the number of route changes, and the page SHALL end in the state of the last route (property test over a stub of `document.startViewTransition` that runs, skips or throws).
+
+### Requirement 51: The creature of the Landing appears when the page loads
+
+**User Story:** As a visitor, I want the creature to rise gently into its plate when I arrive, so that the page opens with one quiet movement and then stays still.
+
+#### Acceptance Criteria
+
+1. WHEN the Landing plate draws its creature for the first time in a Visit, THE Drawing SHALL fade in from opacity 0 and rise by `--motion-rise` to its place in about 400 ms, with the duration `--motion-appear` and the easing `--motion-ease-out`, once.
+2. THE Appearance SHALL NOT repeat WHEN the Step changes, WHEN the user leaves the Landing_Screen and comes back, or WHEN the Landing_Screen draws again in the same Visit. A reload SHALL start a new Visit and the Appearance SHALL run again. THE Viewer SHALL write nothing to any browser storage to know this (Requirement 10, criterion 8).
+3. WHEN the Landing plate draws no creature, THE Landing_Screen SHALL run no Appearance.
+4. THE outer frame, the inner frame, the caption and the width and height of the `svg` SHALL stay unchanged at every moment of the Appearance; only the opacity and the position of the Drawing change, and the Drawing SHALL end in the place and at the opacity that it has before this group.
+5. THE Appearance SHALL carry no animation on any element other than the Drawing, and the computed animation of every other element of the Replay SHALL stay none.
+6. WHILE the Appearance runs, THE Landing_Screen SHALL meet Requirement 12, criteria 10 to 14, so that the first screen at 1280x800 and 375x812, the plate box and the height of the Replay do not change.
+
+### Requirement 52: The creature of the Landing changes when the Step changes
+
+**User Story:** As a visitor, I want the creature to wake up and then to fall to its bones as I move forward through the Replay, so that I see the test outcome happen in the drawing.
+
+#### Acceptance Criteria
+
+1. WHEN the Step changes from Broken to Unnoticed (the Wake), THE creature SHALL change in place in about 540 ms, with the duration `--motion-step`. THE lids SHALL lift by at most `--motion-rise` and fade over the first 40 percent, THE ember eyes SHALL appear from 30 percent to the end, and THE body SHALL NOT change.
+2. WHEN the Step changes from Unnoticed to Caught (the Decay), THE creature SHALL change in place in about 540 ms. THE eyes SHALL go out over the first 35 percent, and from 35 percent the living drawing SHALL fade out while the skeleton fades in.
+3. THE Step motion SHALL change opacity, and the lift of the lids by `--motion-rise`, only. THE `svg` SHALL never be scaled or moved.
+4. WHEN the Step changes by a Backward change, THE creature SHALL change at once, with no motion. THE reason is that "Replay from step 1" resets the Replay, and the motion tells only the two forward events, from Broken to Unnoticed and from Unnoticed to Caught. A change from Broken to Caught is also instant, because it passes no event between them.
+5. WHILE a Step motion runs, THE plate SHALL hold the Outgoing drawing and the Incoming drawing in the same place, one over the other, and the Outgoing drawing SHALL carry `aria-hidden="true"`. WHEN the Step motion ends, THE plate SHALL hold one `svg`, and that `svg` SHALL be the Drawing that the Step has before this group.
+6. THE outer frame of the plate SHALL keep its size and its place at every frame of the Step motion, and the width and height of each `svg` SHALL stay those of the `specimenPlate` place (Requirement 3, criterion 1).
+7. THE text, the heading, the marks, the buttons, the live region, `aria-pressed` and the keyboard focus of the Replay SHALL change at once as before this group. NOTHING else of the Replay SHALL move.
+8. WHEN a Step changes while a Step motion runs, THE earlier Step motion SHALL end at once, leaving one `svg`, and the new change SHALL follow criteria 1, 2 and 4.
+9. THE Viewer SHALL read the duration of the Step motion from `--motion-step` in the style sheet. WHERE the style sheet gives no duration, or WHERE reduced motion is active, THE change SHALL be at once.
+10. THE duration of 540 ms SHALL stay under the limit of 600 ms of `.kiro/steering/bestiary.md`. THE erase animation `.creature--erasing` of `motion.css` and its test `motion.test.tsx` SHALL stay as they are, and a Step change SHALL NOT start that animation.
+11. FOR ALL pairs of Steps, THE number of `svg` in the plate after the change ends SHALL be one, and the Step motion SHALL start if and only if the pair is Broken to Unnoticed or Unnoticed to Caught and the motion is allowed (property test).
+
+### Requirement 53: Reduced motion and what must not change
+
+**User Story:** As a visitor who asks the system for less motion, I want no part of this group to move, and I want every screen to stay as it is, so that nothing else changes.
+
+#### Acceptance Criteria
+
+1. WHERE the user's system setting `prefers-reduced-motion: reduce` is active, THE Viewer SHALL start no Screen transition, no Appearance and no Step motion. THE route and the Step SHALL change at once, THE creature SHALL be drawn in its final state, and THE computed transition duration of every element SHALL be 0s and its computed animation SHALL be none. Requirement 2, criterion 9 stays true.
+2. THE text, the DOM order, the sizes and the places of every screen SHALL stay as before this group. THE Landing_Screen SHALL keep its first screen at 1280x800 and 375x812, its plate box and its height.
+3. THE Verdict_Screen, the Autopsy_Screen, the History_Screen, the Plain_View and the bar SHALL declare no animation and no transition on their elements, so that the sealed tests `verdict-pages`, `autopsy-pages`, `history-layout`, `plain-view-layout`, `bar-layout`, `reduced-motion` and `Hunt.no-animation` keep passing. THE browser test of Requirement 55 SHALL read these values again while a Screen transition runs and after it.
+4. THE group SHALL add no dependency, no colour outside the tokens of `tokens.css`, no inline `style` attribute, and no class name that matches `/anim|transition/i`. EVERY duration and easing it uses SHALL come from the Motion tokens.
+5. THE rule of the Replay that sets transition none and animation none on every element SHALL stay for every element except those that the motion rules of Requirements 51 and 52 name, which are the Drawings of the plate.
+6. NO committed test other than the three Motion files was found to block a point of Requirements 50 to 52. This was checked by reading the tests, and the design SHALL list what was checked. IF a committed test blocks a point when a task runs, THEN the task SHALL stop, name that test and leave the decision to the owner, and SHALL NOT narrow a point without saying so. THE residual risk is that sealed browser tests that click during the 180 ms Screen transition retry until it ends.
+7. THIS requirement takes precedence over criterion 2.8, criterion 12.36, the words "no animation or transition" of criterion 12.38 and the sentence "It adds no text, no colour token and no animation" in the introduction of Requirement 12, for the motion of Requirements 50 to 52 alone. THE words that this group edits are marked "Edited by the tenth message".
+
+### Requirement 54: Retiring the three tests and their successors
+
+**User Story:** As a maintainer, I want the three tests that forbid motion removed in their own commit and written again with every rule that still holds, so that the history shows what changed and no check is lost.
+
+#### Acceptance Criteria
+
+1. THE first task of the group SHALL delete the three Motion files, `apps/viewer/test/screens/landing/Replay.design.test.tsx` (4 tests), `apps/viewer/test/screens/landing/CreaturePlate.test.tsx` (5 tests) and `apps/viewer/e2e/landing-steps.e2e.ts` (all its tests; it holds one test, "2.2 the three Steps are reachable by toggle and by the main button", which walks both motion settings), with the owner's approval, and SHALL make no other change, so that its commit holds only deletions. The owner approved these three files and no other.
+2. THE commit body SHALL name each file, its number of tests and the criteria it guarded: 2.8, 10.5, 10.7 and 2.9 for `Replay.design.test.tsx`; 3.1, 3.16 and 2.8 for `CreaturePlate.test.tsx`; 2.2 to 2.5, 2.6, 2.8 and 2.11 for `landing-steps.e2e.ts`.
+3. WHEN that commit is applied, THE command `npm run check` SHALL pass with that commit applied.
+4. EACH Motion successor SHALL be a new file created after the deletion commit, in the same folder as its Motion file, and SHALL keep every rule of that file that still holds, test by test. THE name of each test SHALL start with the criterion id it guards. NO assertion SHALL be removed, loosened or made conditional beyond what motion changes, and the design SHALL map each retired test to its successor test and say in one line what changes in it.
+5. THE successors SHALL keep these rules: no inline style on any Step; no colour literal in the style sheets of the Replay; the Replay under reduced motion is the same Replay with the same four buttons; the `svg` at the `specimenPlate` size of 320, with equal width and height; one `svg` on every Step once a change has ended; the caption equal on all Steps; the closed lids on Broken, the lit eyes on Unnoticed and the skeleton on Caught; the three Steps reachable by the toggle and by the main button, in tab order, with Enter and Space; and the live region announcing once.
+6. THE changes that motion makes in the successors SHALL be these, one line each in the design: the rule `.replay *` keeps transition none and animation none for every element except those that the motion rules name; "switching Step starts no animation" becomes "switching Step starts the Step motion of Requirement 52 only for the two forward changes, and none for a remount, a backward change or reduced motion"; and `motionOffenders` of the browser test allows the plate Drawings only while a change runs and reports them after it.
+7. THE Motion successors SHALL be written after the code that they read exists, in the order the tasks give, and no committed test file other than the three Motion files SHALL be deleted or edited by the group.
+
+### Requirement 55: A browser test of the three moves and of reduced motion
+
+**User Story:** As a maintainer, I want a real browser to read the three moves and reduced motion, so that the motion is checked in the built site and not only in a unit test.
+
+#### Acceptance Criteria
+
+1. THE Browser_Suite SHALL gain one new file that opens the built site at 1280x800 and at 375x812 and reads, in a real browser: the cross-fade between screens, the Appearance on load, the Wake, the Decay, the instant Backward change, and reduced motion.
+2. THE test SHALL read the cross-fade as an animation of about 180 ms on the `::view-transition-*` pseudo-elements, taken inside the page from `document.getAnimations()` once the Screen transition is ready.
+3. THE test SHALL check that the Appearance runs once on load and not again when the Step changes or when the user leaves the Landing_Screen and comes back.
+4. THE test SHALL check, for the Wake and the Decay, that the plate holds two drawings during the change and one after it, and that the drawing after the change equals the drawing under reduced motion.
+5. THE test SHALL check that a Backward change leaves one `svg` at once, with no motion.
+6. THE test SHALL check that the plate box and the width and height of the `svg` do not change at any frame of the Appearance, the Wake or the Decay.
+7. THE test SHALL check that, under `prefers-reduced-motion: reduce`, none of the three moves runs, and that the route and the Step change at once.
+8. THE test SHALL read the computed `transition-duration` and `animation-name` of the elements of the Verdict_Screen, the Autopsy_Screen, the History_Screen and the Plain_View while a Screen transition runs and after it, and SHALL show that they hold (Requirement 53, criterion 3).
+9. THE test SHALL keep a self-check that proves it can fail: a duration or a drawing count that differs from the expected one SHALL be reported as a mismatch.
+10. THE test SHALL stay in the Browser_Suite and out of `npm run check`, SHALL touch no committed test file, SHALL name each test after the criterion it guards, and SHALL pass with `npm run test:browser -w trick-or-test-viewer`.
