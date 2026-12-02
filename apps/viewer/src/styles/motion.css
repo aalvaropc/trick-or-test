@@ -1,3 +1,23 @@
+:root {
+  --motion-screen: 180ms;
+  --motion-appear: 400ms;
+  --motion-step: 540ms;
+  --motion-rise: 6px;
+  --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The cross-fade between screens uses the root view transition. The user agent
+   supplies the keyframes; only the timing is set here. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--motion-screen);
+    animation-timing-function: var(--motion-ease-in-out);
+  }
+}
+
 /* Erase-to-bones: a creature that has just been killed loses its fill and
    thins its strokes. CSS only, 600ms, one at a time (see Creature.tsx). */
 @keyframes erase-to-bones {
@@ -28,5 +48,11 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
