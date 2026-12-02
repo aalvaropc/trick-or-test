@@ -12,11 +12,11 @@ The viewer looks like a naturalist's field book of monsters: ink engravings on a
 | Channel                      | Encodes                                                              |
 | ---------------------------- | -------------------------------------------------------------------- |
 | Species (body shape)         | The type of mutation                                                 |
-| State (eyes, bones, opacity) | The test outcome                                                     |
+| State (eyes, bones, mist)    | The test outcome                                                     |
 | The glyph inside the body    | The exact code change, for example `>=` to `>`                       |
 | The seal on a requirement    | Requirement coverage                                                 |
 | Colour                       | Reinforces state. Always paired with a shape and a text label        |
-| Seed (the mutant id)         | Small variations that make each creature recognisable. Never meaning |
+| Seed (the mutant id)         | Only the id of the hatch pattern. Never meaning                      |
 
 ## Species
 
@@ -28,7 +28,7 @@ The viewer looks like a naturalist's field book of monsters: ink engravings on a
 | Hollow       | BlockStatement, ArrayDeclaration, ObjectLiteral, StringLiteral, ArrowFunction | An outline with an empty ribcage                                     | `{}`, `[]` or `""`                           |
 | Impostor     | MethodExpression, Regex, OptionalChaining                                     | A body holding a mask slightly off its face                          | The swapped call, for example `min` to `max` |
 | Oathbreaker  | Spec mutants                                                                  | Carries a torn scroll                                                | The criterion id, for example `4.3`          |
-| Unclassified | Any other name                                                                | Plain shape with a dotted outline                                    | `?`                                          |
+| Unclassified | Any other name                                                                | An egg cracked open                                                  | `?`                                          |
 
 The mapping lives in one table in code. Unknown names map to Unclassified and never throw. Check the names against a real report before relying on them.
 
@@ -37,9 +37,9 @@ The mapping lives in one table in code. Unknown names map to Unclassified and ne
 | State       | Report status       | Drawn as                                                   | Label                    |
 | ----------- | ------------------- | ---------------------------------------------------------- | ------------------------ |
 | Survivor    | `Survived`          | Full ink, lit eyes, sitting on its line of code            | "survived"               |
-| Killed      | `Killed`, `Timeout` | Bones only, thin stroke, the killing test named underneath | "killed by <test>"       |
-| In the dark | `NoCoverage`        | Filled silhouette, no eyes                                 | "no test runs this code" |
-| Ghost       | `Ghost`             | Dashed outline at 40% opacity                              | "ghost, not counted"     |
+| Killed      | `Killed`, `Timeout` | Its skeleton in the same place, thin bone stroke, no eyes, the killing test named underneath | "killed by <test>"       |
+| In the dark | `NoCoverage`        | A solid mist shape, no eyes                                | "no test runs this code" |
+| Ghost       | `Ghost`             | An outline dotted in mist, no fill, no opacity             | "ghost, not counted"     |
 
 Any other status is not drawn. It is listed in the plain view as "not counted".
 
@@ -76,9 +76,18 @@ Any other status is not drawn. It is listed in the plain view as "not counted".
 
 ## Drawing rules
 
-- `creature(species, seed, state)` returns an SVG string. It is pure and deterministic: the same arguments give identical output. No `Math.random()` and no dates; use a seeded generator derived from the mutant id.
-- Fixed `viewBox`. The body is three to five cubic curves with seeded jitter. Shade is an SVG pattern of parallel lines.
-- A species must stay recognisable for every seed. Jitter changes proportions, never topology.
+- `creature(species, seed, state)` returns an SVG string. It is pure and deterministic: the same arguments give identical output. No `Math.random()` and no dates.
+- The drawing is made of layers at three levels: L, M and S. The render size picks the level: 200 or more, 80 to 199, under 80.
+- Fixed `viewBox`. Each species has one drawing. There is no jitter and no opacity.
+- There are four states.
+  - Survived: lit eyes, full ink.
+  - Killed: the skeleton of the same species in the same place, thin bone stroke, no eyes.
+  - In the dark: a solid mist shape, no eyes.
+  - Ghost: an outline dotted in mist, no fill, no opacity.
+- The eyes are ember: a ring with a pupil. When closed, they are lids.
+- The seed decides only the id of the hatch pattern. It never changes the shape and never carries meaning.
+- The glyph rule is unchanged: the glyph inside the body shows the exact code change.
+- A species is recognisable at every level and in every state.
 - Each SVG has `role="img"` and a `<title>`: "<Species>, <state>: <file>:<line>".
 - Eyes follow the pointer only on the Specimen screen.
 - When a creature dies, its strokes erase down to bones in 600ms or less. One animation at a time.
