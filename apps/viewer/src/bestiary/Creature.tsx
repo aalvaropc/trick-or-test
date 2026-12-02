@@ -17,6 +17,8 @@ export type CreatureProps = {
   mutant: CreatureMutant;
   place: CreaturePlace;
   closedEyeSurvivor?: boolean | undefined;
+  /** One motion class, `creature--<motion>`. Absent: the output is unchanged. */
+  motion?: "appear" | "wake-in" | "wake-out" | "decay-in" | "decay-out" | undefined;
 };
 
 /** Length of the erase animation; keep equal to the duration in styles/motion.css (10.8). */
@@ -36,6 +38,7 @@ export function Creature({
   mutant,
   place,
   closedEyeSurvivor,
+  motion,
 }: CreatureProps) {
   const reduced = useSyncExternalStore(
     subscribeReducedMotion,
@@ -63,10 +66,11 @@ export function Creature({
   }, [state, reduced]);
 
   const options = { closedEyeSurvivor };
+  const base = erasing && !reduced ? "creature creature--erasing" : "creature";
 
   return (
     <span
-      className={erasing && !reduced ? "creature creature--erasing" : "creature"}
+      className={motion === undefined ? base : `${base} creature--${motion}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: the only value is the escaped string from creature() (12.9)
       dangerouslySetInnerHTML={{
         __html: withSize(
