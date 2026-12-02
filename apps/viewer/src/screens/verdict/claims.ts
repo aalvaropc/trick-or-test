@@ -105,3 +105,11 @@ export function claimsLegend(rows: readonly ClaimRow[]): { outcome: ClaimOutcome
     (outcome) => ({ outcome, text: OUTCOME_LEGEND[outcome] }),
   );
 }
+
+/** The claims of a test on one criterion, in claim order. Shared with the Autopsy (26.1, 26.3). */
+export function claimsOn(
+  test: BaselineTest,
+  criterionId: string,
+): NonNullable<BaselineTest["claims"]> {
+  return (test.claims ?? []).filter((c) => c.criterion === criterionId);
+}
