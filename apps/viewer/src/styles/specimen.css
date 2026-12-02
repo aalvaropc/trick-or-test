@@ -39,6 +39,26 @@
   min-height: 44px;
 }
 
+/* 22.11: one line, one centre; the separator is a style rule with 10px on each side. */
+.page[data-screen="specimen"] .specimen__breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+
+.page[data-screen="specimen"] .specimen__breadcrumb li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.page[data-screen="specimen"] .specimen__breadcrumb li + li::before {
+  content: "/";
+  margin: 0 10px;
+  color: var(--mist);
+}
+
 .page[data-screen="specimen"] .page__title {
   font-family: var(--font-display);
   font-weight: 400;
@@ -65,6 +85,12 @@
   font-family: var(--font-data);
   font-size: 14px;
   color: var(--mist);
+}
+
+/* 22.12: the spec name in bone and bold, as the Verdict sets it. */
+.page[data-screen="specimen"] .verdict__spec-name {
+  color: var(--bone);
+  font-weight: 700;
 }
 
 /* The area (27.2, 27.8, 27.9): one column, two from 1024px. */
@@ -112,9 +138,20 @@
   display: grid;
   place-items: center;
   width: 100%;
-  padding: 8px;
+  padding: 4px;
   border: 1px solid var(--rule);
-  background: var(--plate);
+  background: var(--ink);
+}
+
+/* 23.8: the inner frame, 1px + 4px + 1px + 24px = 30px a side, so 320 + 60 = 380. */
+.page[data-screen="specimen"] .specimen__creature-inner {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--rule);
 }
 
 .page[data-screen="specimen"] .specimen__creature:empty {
@@ -136,7 +173,6 @@
   .page[data-screen="specimen"] .specimen__creature {
     width: 380px;
     height: 380px;
-    padding: 0;
   }
 
   .page[data-screen="specimen"] .specimen__creature svg {
@@ -149,8 +185,15 @@
   margin: 0;
   font-family: var(--font-data);
   font-size: 14px;
+  font-weight: 400;
   color: var(--bone);
   text-align: center;
+}
+
+/* 23.9: the whole caption is ember and bold for a survivor. */
+.page[data-screen="specimen"] .specimen__caption[data-state="survivor"] {
+  font-weight: 700;
+  color: var(--ember);
 }
 
 .page[data-screen="specimen"] .specimen__seal-line {
@@ -172,14 +215,24 @@
   min-width: 0;
   font-family: var(--font-data);
   font-size: 14px;
+  font-weight: 700;
+  color: var(--bone);
   overflow-wrap: anywhere;
+}
+
+.page[data-screen="specimen"] .specimen__seal-text[data-status="cracked"] {
+  color: var(--ember);
+}
+
+.page[data-screen="specimen"] .specimen__seal-text[data-status="closed"] {
+  color: var(--verdigris);
 }
 
 .page[data-screen="specimen"] .specimen__failed-count {
   margin: 8px 0 0;
   font-family: var(--font-data);
   font-size: 14px;
-  color: var(--mist);
+  color: var(--bone-dim);
   text-align: center;
 }
 
@@ -207,6 +260,8 @@
 
 .page[data-screen="specimen"] .specimen__promise {
   margin: 8px 0 0;
+  padding: 0;
+  border: 0;
   font-family: var(--font-display);
   font-size: 26px;
 }
@@ -240,15 +295,23 @@
   overflow-wrap: anywhere;
 }
 
+/* 24.12: the label is the first row inside the code box. */
 .page[data-screen="specimen"] .specimen__where {
-  margin: 0 0 12px;
+  margin: 0;
+  padding: 6px 8px 4px;
   font-family: var(--font-data);
   font-size: 14px;
+  color: var(--mist);
   overflow-wrap: anywhere;
 }
 
+.page[data-screen="specimen"] .specimen__where code {
+  color: inherit;
+}
+
 .page[data-screen="specimen"] .specimen__change-note {
-  margin: 8px 0 0;
+  margin: 0;
+  padding: 6px 8px;
   font-family: var(--font-data);
   font-size: 14px;
   color: var(--mist);
@@ -263,14 +326,21 @@
   max-width: 100%;
   border: 1px solid var(--rule);
   border-radius: 4px;
-  border-collapse: collapse;
   background: var(--plate);
   font-family: var(--font-data);
   font-size: 14px;
   overflow-x: auto;
 }
 
-.page[data-screen="specimen"] .specimen__change-box tbody {
+.page[data-screen="specimen"] .specimen__change-rows {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 4px;
+  border-collapse: collapse;
+}
+
+.page[data-screen="specimen"] .specimen__change-rows tbody {
   display: block;
 }
 
@@ -323,37 +393,50 @@
 }
 
 .page[data-screen="specimen"] .specimen__same-line-sentence {
-  margin: 20px 0 8px;
+  margin: 12px 0 4px;
 }
 
+/* 24.13: a rule above each row and under the last, 12px of padding, no gap between rows. */
 .page[data-screen="specimen"] .specimen__same-line {
-  display: grid;
-  gap: 12px;
+  display: block;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .page[data-screen="specimen"] .specimen__same-line-row {
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
   min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="specimen"] .specimen__same-line-row:last-child {
+  border-bottom: 1px solid var(--rule);
 }
 
 .page[data-screen="specimen"] .specimen__same-line-text {
+  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--font-data);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .page[data-screen="specimen"] .specimen__same-line-state {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
   color: var(--mist);
+  text-align: right;
 }
 
 .page[data-screen="specimen"] .specimen__same-line-row a {
+  flex: 0 0 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -361,7 +444,7 @@
 
 /* The proof (27.5): the input is 300px wide beside the table from 1024px, above it otherwise. */
 .page[data-screen="specimen"] .specimen__proof-opening {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
 }
 
 .page[data-screen="specimen"] .specimen__proof-columns {
@@ -381,19 +464,56 @@
 }
 
 @media (min-width: 1024px) {
+  /* 25.7: the input spans both rows, the table and the sentence share the second column. */
   .page[data-screen="specimen"] .specimen__proof-columns {
-    flex-direction: row;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 8px 24px;
+    align-items: start;
   }
 
   .page[data-screen="specimen"] .specimen__proof-columns > :first-child {
-    flex: 0 0 300px;
+    grid-column: 1;
+    grid-row: 1 / span 2;
     min-width: 0;
   }
 
   .page[data-screen="specimen"] .specimen__proof-columns > :nth-child(2) {
-    flex: 1 1 0;
+    grid-column: 2;
+    grid-row: 1;
     min-width: 0;
+  }
+
+  .page[data-screen="specimen"] .specimen__proof-columns > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+}
+
+.page[data-screen="specimen"] .specimen__proof-columns > .witness__note {
+  margin: 0;
+}
+
+/* 25.8: the name of a row whose answers differ is bold, the others are regular. */
+.page[data-screen="specimen"] .witness__table tbody th,
+.page[data-screen="specimen"] .witness__table tbody th code {
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .witness__table tbody tr:has(td[data-differs="true"]) th,
+.page[data-screen="specimen"] .witness__table tbody tr:has(td[data-differs="true"]) th code {
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .page[data-screen="specimen"] .specimen__same-line-row {
+    flex-wrap: wrap;
+  }
+
+  .page[data-screen="specimen"] .specimen__same-line-text {
+    flex-basis: 100%;
   }
 }
 

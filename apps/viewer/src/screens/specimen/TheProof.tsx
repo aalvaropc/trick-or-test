@@ -24,8 +24,10 @@ export function TheProof({ view }: { view: ProofView }) {
             )}
           </div>
         )}
+        <p className="witness__note">
+          The spec's answer was confirmed by running the original code.
+        </p>
       </div>
-      <p className="witness__note">The spec's answer was confirmed by running the original code.</p>
     </section>
   );
 }

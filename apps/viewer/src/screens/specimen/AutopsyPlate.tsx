@@ -26,16 +26,20 @@ export function AutopsyPlate({
     <figure className="specimen__plate">
       <div className="specimen__creature" ref={creatureRef}>
         {state === undefined ? null : (
-          <Creature
-            species={species}
-            seed={seed}
-            state={state}
-            mutant={mutant}
-            place="specimenPlate"
-          />
+          <div className="specimen__creature-inner">
+            <Creature
+              species={species}
+              seed={seed}
+              state={state}
+              mutant={mutant}
+              place="specimenPlate"
+            />
+          </div>
         )}
       </div>
-      <figcaption className="specimen__caption">{view.caption}</figcaption>
+      <figcaption className="specimen__caption" data-state={view.state}>
+        {view.caption}
+      </figcaption>
       {view.seal === undefined ? null : (
         <p className="specimen__seal-line">
           <SealDrawing kind={view.seal.kind} />

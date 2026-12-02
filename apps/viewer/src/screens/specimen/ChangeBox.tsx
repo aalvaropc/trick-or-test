@@ -20,7 +20,7 @@ function LineText({ line }: { line: ChangeLine }) {
 
 function Rows({ lines }: { lines: readonly ChangeLine[] }) {
   return (
-    <table className="specimen__change-box">
+    <table className="specimen__change-rows">
       <tbody>
         {lines.map((line) => (
           <tr className="specimen__change-row" key={`${line.sign}${line.lineNumber}`}>
@@ -40,7 +40,7 @@ function Rows({ lines }: { lines: readonly ChangeLine[] }) {
 /** The Change box of 24.3 to 24.8: the label, then the rows or the notices. */
 export function ChangeBox({ box }: { box: ChangeBoxView }) {
   return (
-    <>
+    <div className="specimen__change-box">
       <p className="specimen__where">
         <code>{box.file}</code>
         {" · line "}
@@ -64,6 +64,6 @@ export function ChangeBox({ box }: { box: ChangeBoxView }) {
           ) : null}
         </>
       )}
-    </>
+    </div>
   );
 }
