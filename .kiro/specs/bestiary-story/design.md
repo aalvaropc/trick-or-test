@@ -3549,7 +3549,19 @@ A local `let ran = false` guard wraps `update`, so a browser that runs the callb
 
 The two keyframes replace the cross-fade keyframes of the user agent for `root`, and the group writes no `view-transition-name`. Only the new snapshot moves, by `--motion-screen-rise` upwards. Both snapshots use the same easing, so their opacities add up to one at every frame, and both blend with `plus-lighter` as the user agent's own cross-fade does, so the page does not darken halfway. The 180 ms cross-fade of the first version was hard to see; the owner asked for a change a visitor notices. Inside the existing reduced-motion block the same three selectors get `animation: none !important` as a second guard. The sealed `motion.test.tsx`, criterion 10.7, reads that block with a greedy regex and still finds its declarations, so it keeps passing; the group names that test in its audit.
 
-A note on pointer events: while the transition runs, the pseudo-element overlay takes the pointer, so a click in those 320 ms is lost for a person. Playwright retries a click until the element is actionable, so the sealed browser tests wait it out. This is recorded as a residual risk under "Conflicts".
+A note on pointer events: while the transition runs, Chromium hit-tests every point to the root element, so a click in those 320 ms used to be lost for a person (the owner met it by switching quickly between "before the hunt" and "after the hunt"). `pointer-events: none` on `::view-transition` does not help, because the captured elements are not painted and cannot be hit. Criterion 50.12 handles it in `subscribeWithTransition`:
+
+- `startScreenTransition` takes an optional `onStart(transition)` and hands it the object `document.startViewTransition` returned, so the caller knows the running transition until its `finished` settles.
+- A `pointerdown` listener in the capture phase, for the main button with no modifier, keeps the running transition as the held transition of that press and, once the transition's `ready` has settled (it animates), calls `skipTransition()` on it. While a change into a demo address still waits for its Run (50.13) it is not skipped, because skipping then would show the live page, which is still the Landing.
+- The `click` listener first asks `linkHashOfClick` as before. When the click has no link and a press was held, the pure helper `followAfterChange` (in `screen-transition.ts`) waits for the held transition's `finished` (fulfilled or rejected), calls `document.elementFromPoint` at the click's point and, when the element is inside an `a` whose `href` is a hash route, calls `click()` on that link. The click then runs the usual path: 50.11 sees a link activation and the next change animates.
+
+Playwright's own clicks still wait for the element to be actionable, so the sealed browser tests are unchanged; the new browser test presses with `page.mouse` at fixed points, as a person does.
+
+A note on the demo addresses (50.13): `screenOfRoute` maps `#/demo/before` and `#/demo/after` to the Landing, which shows "Opening the demo run." until the Run loads and a script sets `#/verdict`. Before 50.13, the links "before the hunt" and "after the hunt" started the transition on the demo address, so the new snapshot showed the Landing for the time of the load (about 150 ms locally) under the fading Verdict, and then the Verdict of the other Run; from the Landing they started none. Now `subscribeWithTransition` treats a link activation to a demo address as a change into the Verdict:
+
+- `to` is `"verdict"`, and `startScreenTransition` gets `waitFor`, a promise that the next hash change resolves right after its own update has run, or a timer of `DEMO_WAIT_MS` (1500 ms).
+- `startScreenTransition` with `waitFor` passes the browser a callback that runs the update and returns `waitFor`, so the browser keeps the old frame until the Verdict is drawn, and it animates even when `from` and `to` are both the Verdict (the change of Run).
+- The title is still set from the screen of the demo address at the moment of the change (50.10); `ScreenFrame` sets the Verdict's title when it draws.
 
 ## The Appearance of the creature
 
@@ -3763,7 +3775,7 @@ No committed test other than the three retired files blocks a point of Requireme
 
 **Residual risks named for the owner.**
 
-- Sealed browser tests that click during the 320 ms screen change retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail.
+- Sealed browser tests that click during the 320 ms screen change retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail. For a person the click is no longer lost (50.12).
 - For 400 ms after load, the svg of the Landing is at a lower opacity and offset by `--motion-rise`. The sealed fit tests read svg width and height only, which a transform does not change.
 - If any test above fails in the task that runs the browser suite, the task stops, names that test and leaves the decision to the owner. It does not narrow a point without saying so (Requirement 53, criterion 6).
 
