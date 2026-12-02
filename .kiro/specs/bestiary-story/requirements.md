@@ -1190,13 +1190,13 @@ In this requirement the stroke widths, dashes and paints of each Role, Level and
 
 ### Requirement 50: The motion tokens and the change between screens
 
-**User Story:** As a visitor, I want the page to fade into the next screen instead of jumping, so that moving between screens feels continuous and nothing slides.
+**User Story:** As a visitor, I want the page to fade and rise into the next screen instead of jumping, so that I see the screen change and nothing slides sideways.
 
 #### Acceptance Criteria
 
-1. THE Viewer SHALL hold the motion values of this group in one place, the style sheet `apps/viewer/src/styles/motion.css`, as custom properties on `:root`: `--motion-screen` of 180ms, `--motion-appear` of 400ms, `--motion-step` of 540ms, `--motion-rise` of 6px, `--motion-ease-out` and `--motion-ease-in-out`. NO rule added by this group SHALL write a duration or an easing as a literal. THE group SHALL add no token to `tokens.css` and no colour.
-2. WHEN a Screen change happens, THE Viewer SHALL make the page update inside one call of `document.startViewTransition`, so that the old page cross-fades into the new one in about 180 ms. THE fade SHALL live on the `::view-transition-old(root)` and `::view-transition-new(root)` pseudo-elements, with an `animation-duration` read from `--motion-screen`.
-3. NO element of any screen SHALL carry an animation, a transition or a `view-transition-name` of its own because of this requirement. NOTHING SHALL move during the cross-fade: no transform, no change of size, no sideways movement, and the bar SHALL stay where it is.
+1. THE Viewer SHALL hold the motion values of this group in one place, the style sheet `apps/viewer/src/styles/motion.css`, as custom properties on `:root`: `--motion-screen` of 320ms, `--motion-screen-rise` of 8px, `--motion-appear` of 400ms, `--motion-step` of 540ms, `--motion-rise` of 6px, `--motion-ease-out` and `--motion-ease-in-out`. NO rule added by this group SHALL write a duration or an easing as a literal. THE group SHALL add no token to `tokens.css` and no colour.
+2. WHEN a Screen change happens, THE Viewer SHALL make the page update inside one call of `document.startViewTransition`, so that the old page fades out while the new one fades in and rises by `--motion-screen-rise` into place, in about 320 ms. THE motion SHALL live on the `::view-transition-old(root)` and `::view-transition-new(root)` pseudo-elements, with a duration read from `--motion-screen`. ONLY the new snapshot SHALL move, and only upwards.
+3. NO element of any screen SHALL carry an animation, a transition or a `view-transition-name` of its own because of this requirement. NOTHING ELSE SHALL move during the change: no change of size, no sideways movement, and no transform other than the rise of the new snapshot.
 4. WHERE `document.startViewTransition` does not exist, THE Viewer SHALL change the route at once, as it does before this group.
 5. THE first draw of the page, a route change inside one Screen group (another Autopsy id, or `#/hunt` and `#/history`) and a route change that leaves the Screen group as it was SHALL be made at once, with no Screen transition.
 6. WHEN a route changes while a Screen transition runs, THE Viewer SHALL leave the page in the state of the last route, and the page update of each route change SHALL run exactly once.
@@ -1272,7 +1272,7 @@ In this requirement the stroke widths, dashes and paints of each Role, Level and
 #### Acceptance Criteria
 
 1. THE Browser_Suite SHALL gain one new file that opens the built site at 1280x800 and at 375x812 and reads, in a real browser: the cross-fade between screens, the Appearance on load, the Wake, the Decay, the instant Backward change, and reduced motion.
-2. THE test SHALL read the cross-fade as an animation of about 180 ms on the `::view-transition-*` pseudo-elements, taken inside the page from `document.getAnimations()` once the Screen transition is ready.
+2. THE test SHALL read the screen change as an animation of about 320 ms on the `::view-transition-*` pseudo-elements, with the new snapshot rising by `--motion-screen-rise` and the old one fading in place, taken inside the page from `document.getAnimations()` once the Screen transition is ready.
 3. THE test SHALL check that the Appearance runs once on load and not again when the Step changes or when the user leaves the Landing_Screen and comes back.
 4. THE test SHALL check, for the Wake and the Decay, that the plate holds two drawings during the change and one after it, and that the drawing after the change equals the drawing under reduced motion.
 5. THE test SHALL check that a Backward change leaves one `svg` at once, with no motion.
