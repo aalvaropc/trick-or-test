@@ -23,12 +23,21 @@ function Rows({ lines }: { lines: readonly ChangeLine[] }) {
     <table className="specimen__change-rows">
       <tbody>
         {lines.map((line) => (
-          <tr className="specimen__change-row" key={`${line.sign}${line.lineNumber}`}>
+          <tr
+            className="specimen__change-row"
+            data-sign={line.sign}
+            key={`${line.sign}${line.lineNumber}`}
+          >
             <td className="specimen__change-number">{line.lineNumber}</td>
             <td className="specimen__change-sign">{line.sign}</td>
             <td className="specimen__change-line">
               <LineText line={line} />
-              {line.suffix === undefined ? null : ` ${line.suffix}`}
+              {line.suffix === undefined ? null : (
+                <>
+                  {" "}
+                  <span className="specimen__change-state">{line.suffix}</span>
+                </>
+              )}
             </td>
           </tr>
         ))}
