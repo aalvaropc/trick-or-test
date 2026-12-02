@@ -115,7 +115,7 @@ export function PlainView() {
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={VIEW_COLUMNS.length}>this run has no mutants</td>
+                <td colSpan={VIEW_COLUMNS.length}>this run has no bugs</td>
               </tr>
             ) : (
               rows.map((r) => (
