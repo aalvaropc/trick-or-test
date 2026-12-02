@@ -176,3 +176,102 @@
     flex: 0 0 300px;
   }
 }
+/* The tests of the bug (Requirement 26). */
+.page[data-screen="specimen"] .specimen__claim-intro,
+.page[data-screen="specimen"] .specimen__caught-sentence,
+.page[data-screen="specimen"] .specimen__no-names {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__test-boxes,
+.page[data-screen="specimen"] .specimen__test-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.page[data-screen="specimen"] .specimen__test-box {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  padding: 18px;
+}
+.page[data-screen="specimen"] .specimen__test-file {
+  margin: 0 0 8px;
+  font-family: var(--font-data);
+  color: var(--mist);
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__test-name {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__claim-ids {
+  margin: 0 0 8px;
+  font-family: var(--font-data);
+  color: var(--mist);
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__claim-id {
+  color: var(--bone);
+}
+.page[data-screen="specimen"] .specimen__claim-sentence {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__claim-sentence[data-outcome="not-held"] {
+  color: var(--ember);
+  font-weight: 700;
+}
+.page[data-screen="specimen"] .specimen__claim-sentence[data-outcome="not-held"]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  background: currentColor;
+  clip-path: polygon(
+    10% 0,
+    50% 40%,
+    90% 0,
+    100% 10%,
+    60% 50%,
+    100% 90%,
+    90% 100%,
+    50% 60%,
+    10% 100%,
+    0 90%,
+    40% 50%,
+    0 10%
+  );
+}
+.page[data-screen="specimen"] .specimen__claim-note {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__caught-group {
+  margin: 0 0 16px;
+  min-width: 0;
+}
+.page[data-screen="specimen"] .specimen__test-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.page[data-screen="specimen"] .specimen__test-code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page[data-screen="specimen"] .specimen__test-kind {
+  min-width: 0;
+  color: var(--mist);
+}
+.page[data-screen="specimen"] .specimen__hidden-note,
+.page[data-screen="specimen"] .specimen__kill-class-note {
+  margin: 16px 0 0;
+  color: var(--mist);
+}

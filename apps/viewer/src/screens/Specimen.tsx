@@ -9,6 +9,9 @@ import {
 import { AutopsyPlate } from "./specimen/AutopsyPlate.js";
 import { BUG_NOT_FOUND } from "./specimen/autopsy-headline.js";
 import { Breadcrumb } from "./specimen/Breadcrumb.js";
+import { CaughtBy } from "./specimen/CaughtBy.js";
+import { ClaimTests } from "./specimen/ClaimTests.js";
+import { CoveredBy } from "./specimen/CoveredBy.js";
 import { buildAutopsyView } from "./specimen/specimen-view.js";
 import { TheBug } from "./specimen/TheBug.js";
 import { ThePromise } from "./specimen/ThePromise.js";
@@ -79,6 +82,11 @@ export function Specimen({ mutantId }: { mutantId: string }) {
           {view.promise === undefined ? null : <ThePromise view={view.promise} />}
           <TheBug view={view} />
           {view.proof === undefined ? null : <TheProof view={view.proof} />}
+          {view.claimTests === undefined ? null : (
+            <ClaimTests heading={view.claimTests.heading} rows={view.claimTests.rows} />
+          )}
+          {view.caughtBy === undefined ? null : <CaughtBy view={view.caughtBy} />}
+          {view.coveredBy === undefined ? null : <CoveredBy view={view.coveredBy} />}
         </div>
       </div>
       <Foot />
