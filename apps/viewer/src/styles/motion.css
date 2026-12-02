@@ -1,5 +1,6 @@
 :root {
-  --motion-screen: 180ms;
+  --motion-screen: 320ms;
+  --motion-screen-rise: 8px;
   --motion-appear: 400ms;
   --motion-step: 540ms;
   --motion-rise: 6px;
@@ -7,14 +8,46 @@
   --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* The cross-fade between screens uses the root view transition. The user agent
-   supplies the keyframes; only the timing is set here. */
+/* The change between screens uses the root view transition: the old page fades out while the
+   new one fades in and rises by --motion-screen-rise into place. Only the two snapshots move,
+   never an element of a screen. Both use the same easing, so their opacities always add up to
+   one, and they blend with plus-lighter as the user agent's own cross-fade does. */
+@keyframes screen-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-screen-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(root) {
     animation-duration: var(--motion-screen);
-    animation-timing-function: var(--motion-ease-in-out);
+    animation-timing-function: var(--motion-ease-out);
+  }
+
+  ::view-transition-old(root) {
+    animation: screen-out var(--motion-screen) var(--motion-ease-out) both;
+    mix-blend-mode: plus-lighter;
+  }
+
+  ::view-transition-new(root) {
+    animation: screen-in var(--motion-screen) var(--motion-ease-out) both;
+    mix-blend-mode: plus-lighter;
   }
 }
 
