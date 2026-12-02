@@ -1,0 +1,151 @@
+/* The Plain view (Requirement 34). Every rule sits under the screen scope, except those that
+   committed tests read in screens.css and layout.css. No transition, no animation, no gradient,
+   no shadow, no filter. */
+
+/* The page frame (34.1, Requirement 18 criterion 1 restated) and the data font of the code (35.10). */
+.page[data-screen="plain"] {
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 56px;
+}
+
+.page[data-screen="plain"] {
+  font-variant-ligatures: none;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="plain"] {
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-bottom: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="plain"] {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+/* The h1 (34.1, Requirement 18 criterion 2 restated). */
+.page[data-screen="plain"] .page__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 4.2vw, 54px);
+  line-height: 1.06;
+  color: var(--bone);
+}
+
+.page[data-screen="plain"] .page__main {
+  gap: 24px;
+  margin-top: 24px;
+  min-width: 0;
+}
+
+/* The lead (34.2): 18px, line height 1.5, bone-dim, under the h1 and above the counts. */
+.page[data-screen="plain"] .plain__lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+/* The prose (35.10): IBM Plex Sans at weight 400. */
+.page[data-screen="plain"] .plain__lead {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+/* The counts (34.3): one row from 1024px, the number first, then its label on one baseline. */
+.page[data-screen="plain"] .state-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.page[data-screen="plain"] .state-counts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.page[data-screen="plain"] .state-counts dt {
+  order: 1;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="plain"] .state-counts dd {
+  order: 0;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+}
+
+/* The table (34.4, 34.5): additive to the unscoped .table-scroll rules, which stay as they are. */
+.page[data-screen="plain"] .table-scroll {
+  min-width: 0;
+}
+
+.page[data-screen="plain"] .table-scroll th {
+  border-bottom: 1px solid var(--mist);
+}
+
+.page[data-screen="plain"] .table-scroll th button,
+.page[data-screen="plain"] .table-scroll th[aria-sort] button {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--bone);
+  font-weight: 700;
+  letter-spacing: normal;
+  text-align: left;
+  text-decoration: underline;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* 34.12: the direction word is an atomic inline box, so the underline of the button does not
+   reach it, and a margin of 1ch is the one visible space (the space in the markup collapses). */
+.page[data-screen="plain"] .table-scroll th button span {
+  display: inline-block;
+  color: var(--mist);
+  margin-left: 1ch;
+  text-decoration: none;
+}
+
+.page[data-screen="plain"] .table-scroll td:nth-child(1),
+.page[data-screen="plain"] .table-scroll td:nth-child(4),
+.page[data-screen="plain"] .table-scroll td:nth-child(5),
+.page[data-screen="plain"] .table-scroll td:nth-child(6) {
+  white-space: nowrap;
+}
+
+.page[data-screen="plain"] .table-scroll td:nth-child(2),
+.page[data-screen="plain"] .table-scroll td:nth-child(3),
+.page[data-screen="plain"] .table-scroll td:nth-child(7) {
+  white-space: normal;
+}
+
+/* 34.6: the Result of a survived or in-the-dark row is ember and bold, the others bone. */
+.page[data-screen="plain"] .table-scroll td[data-state="survivor"],
+.page[data-screen="plain"] .table-scroll td[data-state="in-the-dark"] {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="plain"] .table-scroll td[data-state="other"] {
+  color: var(--bone);
+  font-weight: 400;
+}

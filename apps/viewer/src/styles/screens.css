@@ -276,27 +276,6 @@
 }
 
 /* Plain view (13.17) */
-.state-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  margin: 0;
-}
-
-.state-counts > div {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.state-counts dt {
-  color: var(--mist);
-}
-
-.state-counts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 .table-scroll table {
   width: 100%;
   border-collapse: collapse;
