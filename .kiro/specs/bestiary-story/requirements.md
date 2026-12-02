@@ -22,6 +22,8 @@ Requirements 22 to 29 are the third message. They give the Autopsy, the screen o
 
 Requirements 30 to 36 are the fourth message. They are the fifth and sixth groups of this spec: the History, which is the Hunt_Screen of the Viewer spec under its product name, and the Plain_View. Requirements 30 and 31 give the content of the History, Requirement 32 gives its composition in words and numbers, so that each rule can be measured in a browser. Requirement 33 gives the content of the Plain_View and Requirement 34 its composition. Requirement 35, shared by both groups, lists what must not change, which committed tests decide it and which words leave the two screens. Requirement 36 retires two committed test files and no other. The two screens are read from the approved mockup of the History and the approved mockup of the Plain view, canvas programs that are git-ignored and are never committed, never named in a test and never referenced from source. Every number, name and line on the two screens is read from the open Run. Where a mockup and Requirements 30 to 36 differ, Requirements 30 to 36 win; the inline styles, the lock mark of a blocked row and every svg other than a creature or a Seal of the mockups are not built. A label or a block appears only when the data of the Run carries its source; when the source is absent it is not drawn, with no placeholder. Nothing in Requirements 30 to 36 is true only of one spec. Requirements 30 to 36 replace, for the Hunt_Screen and the Plain_View alone, the statement above that their content is reserved for later requirements. Groups 1 to 4 are built and their tests are sealed.
 
+Requirements 37 to 43 are the fifth message. They are the seventh group of this spec: the new drawings of the creatures. Requirement 37 gives the layers, the levels and what the seed still decides. Requirement 38 gives the four states and the plate. Requirement 39 gives the eyes, the pupil that follows the pointer and the closed eyes. Requirement 40 gives the form of the drawing: absolute paths, numbers, colours and the glyph. Requirement 41 gives the tests that tell the drawings apart, among them a browser test of the 28 small drawings. Requirement 42 lists what must not change and which committed tests decide it. Requirement 43 retires four committed test files and no other. The drawings are read from the approved drawings, which are data and a page kept in a folder that is git-ignored, so that they are never committed, never named in a test and never referenced from source. Where the approved drawings and Requirements 37 to 43 differ, Requirements 37 to 43 win. Requirements 37 to 43 replace, for the drawing of a creature alone, criteria 5.3, 5.4, 5.5, 5.8, 5.9, 5.10 and 5.17 of the Viewer spec (the seeded generator and its jitter, three to five curves, bones at half the survivor stroke, the single-colour silhouette, the dashed ghost at opacity 0.4, and the equal count of body curves). Criteria 5.1, 5.2, 5.6, 5.7, 5.11 to 5.16 and 5.18 of the Viewer spec stay. Nothing in Requirements 37 to 43 is true only of one spec. Groups 1 to 6 are built and their tests are sealed.
+
 ## Glossary
 
 - **Replay**: The three-step sequence on the Landing_Screen (Requirement 2) that shows the `before` Demo_Run, the same Demo_Run with its baseline tests run against the star, and the `after` Demo_Run.
@@ -39,7 +41,7 @@ Requirements 30 to 36 are the fourth message. They are the fifth and sixth group
 - **Repository_Branch**: The branch name held in the Story_Entry next to the Repository_Address. Its value in the committed Story_File is `main`.
 - **Link_Entry**: One link of the Story_Entry. It holds its link text and exactly one target: either a path inside the repository with an optional line number, or a commit id. A Link_Entry with a line also holds its Line_Text.
 - **Line_Text**: The text of the one source line that a Link_Entry names, with the spaces at both ends removed.
-- **Closed-eye creature**: A survivor creature drawn with its eyes closed, an option of the Creature_Generator added by this spec (Requirement 4) that leaves every drawing of today, including the open-eyed survivor, unchanged.
+- **Closed-eye creature**: A survivor creature drawn with its eyes closed, an option of the Creature_Generator added by this spec (Requirement 4) that leaves every drawing of today, including the open-eyed survivor, unchanged. (Edited by the fifth message: the Closed-eye creature draws lids in the place of the eyes (Requirement 39) and leaves every other drawing unchanged.)
 - **Wide**: A viewport 1024 CSS pixels wide or more. **Narrow**: A viewport under 768 CSS pixels wide. Between the two, the layout follows the rule of each criterion of Requirement 12 that names it.
 - **Band**: One of the three horizontal parts of the Replay panel, separated by rules: the controls band, the body and the footer band (Requirement 12, criterion 3).
 - **Panel**: A box with a 1 px rule border and the plate background colour token.
@@ -96,6 +98,20 @@ Terms of Requirements 30 to 36 (the fourth message):
 - **Sort state**: The column and the direction (`ascending` or `descending`) by which the Plain_Table is ordered.
 - **History and Plain forbidden words**: `survivors after this run`, `no new kills`, `mutant`, `kill class`, `criterion`, `species` as a header, and `hunt` outside a file name, compared without regard to case.
 - **Prose classes of the History** and **Prose classes of the Plain view**: The classes that the design lists in two tables of those names, which are set in IBM Plex Sans.
+
+Terms of Requirements 37 to 43 (the fifth message):
+
+- **Drawing data**: The layers of one Species, living and skeleton, at the three Levels, held in one file of its own under `apps/viewer/src/bestiary/`.
+- **Layer**: One entry of the Drawing data: a Role and its path data, or, for the eyes, a list of Eyes.
+- **Role**: The name of what a Layer draws. Living Roles: body, solid, limb, hatch, fine, mid, prop, curl, lines, ember, ctx and ctxfine. Skeleton Roles: bone, boneI, socket, twin, twinfine and ctx. The eyes are a Layer of their own.
+- **Level**: One of three degrees of detail of a drawing: L, M and S.
+- **Living drawing**: The Layers of a Species with its body, for the states survived, in the dark and ghost. **Skeleton**: The Layers of the same Species drawn as bones, for the state killed.
+- **Render size**: The fifth argument of the Creature_Generator, a number of CSS pixels, absent when the drawing is not sized.
+- **Plate**: A creature drawn with no Render size or with a Render size of 200 or more.
+- **Paint**: The fill, stroke, stroke width, dash, line caps and line joins of a Layer, decided by its Role, its Level and the state.
+- **Eye**: A circle of the Drawing data with a centre and a radius. **Ring**: The outer circle of a large Eye. **Pupil**: The inner circle of an Eye, which follows the pointer. **Halo**: The disc around the Pupil of a small Eye. **Lid**: The curve that replaces an Eye in the Closed-eye creature.
+- **Small drawing**: One of the 28 drawings of the seven Species in the four states at Render size 48.
+- **Token colour**: A value of `COLOR_TOKENS`.
 
 ## Requirements
 
@@ -170,10 +186,10 @@ Terms of Requirements 30 to 36 (the fourth message):
 
 #### Acceptance Criteria
 
-1. THE Creature_Generator SHALL accept an option that selects the Closed-eye creature for the survivor state, and WHILE that option is absent or false, THE Creature_Generator SHALL draw every species and state exactly as it does today (Viewer-spec Requirement 5), byte-identical for the same arguments.
-2. WHEN the Creature_Generator is called for the survivor state with the Closed-eye option, THE Creature_Generator SHALL draw the body with the same full-ink stroke and fill as an open-eyed survivor (Viewer-spec criterion 5.7), SHALL draw closed eyes in place of the lit eyes with the same number of eyes at the same positions, SHALL use no colour other than the colour tokens of `bestiary.md`, and SHALL use no lit-eye colour in any eye element.
+1. THE Creature_Generator SHALL accept an option that selects the Closed-eye creature for the survivor state, and WHILE that option is absent or false, THE Creature_Generator SHALL draw every species and state exactly as it does without the option, byte-identical for the same arguments. (Edited by the fifth message: "exactly as it does without the option" replaces "exactly as it does today (Viewer-spec Requirement 5)".)
+2. WHEN the Creature_Generator is called for the survivor state with the Closed-eye option, THE Creature_Generator SHALL draw the body with the same full-ink stroke and fill as an open-eyed survivor (Viewer-spec criterion 5.7), SHALL draw closed eyes in place of the lit eyes, the Lids of Requirement 39, criterion 4, with the same number of eyes at the same positions, SHALL use no colour other than the colour tokens of `bestiary.md`, and SHALL hold no lit-eye colour anywhere in the drawing, as Requirement 39, criterion 5 states. (Edited by the fifth message: the earlier wording read "no lit-eye colour in any eye element".)
 3. FOR ALL species, seeds and mutants, calling the Creature_Generator for the survivor state with the Closed-eye option twice with identical arguments SHALL return byte-identical strings (determinism property, as Viewer-spec criterion 5.18 already requires for every combination).
-4. FOR ALL species and seeds, the Closed-eye survivor and the open-eyed survivor of the same species and seed SHALL have the same count of body curves and the same sequence of element kinds outside the eyes (topology invariant property, consistent with Viewer-spec criterion 5.17).
+4. FOR ALL species and seeds, the Closed-eye survivor and the open-eyed survivor of the same species and seed SHALL have the same sequence of element kinds outside the eyes (topology invariant property). (Edited by the fifth message: read "the same sequence of element kinds outside the eyes" and drop "the same count of body curves".)
 5. WHEN the Creature_Generator is called for any state other than survivor with the Closed-eye option, THE Creature_Generator SHALL ignore the option and return output byte-identical to the call without it.
 6. FOR ALL species, the Closed-eye survivor SHALL differ from the open-eyed survivor of the same species and seed.
 
@@ -683,7 +699,7 @@ In this requirement K, N and the State label are as the Glossary defines them. E
 
 #### Acceptance Criteria
 
-1. THE Autopsy plate SHALL hold the creature of the Bug drawn by the Creature_Generator of today, in the creature state of the Bug (survivor, killed, in the dark or ghost), at the place `specimenPlate` (width and height attributes 320), inside one element `.specimen__plate`, in the double frame of the Landing's plate (Requirement 12, criterion 10). IF the Bug is not counted, THEN THE Autopsy plate SHALL draw no creature and no frame.
+1. THE Autopsy plate SHALL hold the creature of the Bug drawn by the Creature_Generator, in the creature state of the Bug (survivor, killed, in the dark or ghost), at the place `specimenPlate` (width and height attributes 320), inside one element `.specimen__plate`, in the double frame of the Landing's plate (Requirement 12, criterion 10). IF the Bug is not counted, THEN THE Autopsy plate SHALL draw no creature and no frame. (Edited by the fifth message: "drawn by the Creature_Generator" replaces "drawn by the Creature_Generator of today".)
 2. THE Autopsy plate SHALL show under the frame the caption "<Species> · <State label>", where `<Species>` is the Species name of the Bug, and SHALL write the state "in the dark" as "no test runs this code".
 3. WHEN the Bug is a planted bug and the coverage list holds its Criterion, THE Autopsy plate SHALL show under the caption the Seal of its promise, drawn by `SealDrawing` (class `seal__drawing`, attributes 64 by 64), and one text: "<id> guarded" or "<id> unguarded" for those two statuses, and the label of the status alone ("set aside", "no bug planted" or "unrecognised status") for the others. THE status SHALL be read as `computeCoverageView` reads it, so that a promise with a surviving planted bug is never guarded.
 4. WHEN the Verdict_File holds `baselineTests` and the state of the Bug is survivor, killed or in the dark, THE Autopsy plate SHALL show under the Seal, or under the caption when no Seal is drawn, the text "K of N tests failed", with K and N as the Glossary defines them, base-10 integers with no separator.
@@ -966,3 +982,107 @@ Criteria 34.13, 34.14 and 34.15 are not met in this group: the sealed `prose-fon
 3. WHEN either commit is applied, THE command `npm run check` SHALL pass with that commit applied. No other test file SHALL be deleted or edited by the two groups, and this requirement takes precedence over Requirement 11, criterion 4 and Requirement 19, criterion 18 for those two files only.
 4. THE behaviours that stay SHALL be tested again in new files created after the deletion commits, each test name starting with the criterion id it guards: for the History, the killed creatures in one list inside the entry, every creature drawn at 48 px, the blocked label in amber and the absence of inline animation; for the Plain_View, sorting with the mouse and with the keyboard, `aria-sort`, the not-counted row, the empty Run, the counts and the link to the Plain view on every screen.
 5. THE design SHALL map every test of the two files to the criterion that replaces it, or say that the behaviour is gone.
+
+### Requirement 37: Layers, levels and the seed
+
+**User Story:** As a visitor, I want each creature drawn from a fixed, detailed engraving of its Species, so that I recognise a Species at once at any size.
+
+In this requirement the Drawing data of a Species is one file of its own under `apps/viewer/src/bestiary/`. The design lists the Roles of every list.
+
+#### Acceptance Criteria
+
+1. THE Creature_Generator SHALL keep the signature `creature(species, seed, state, mutant, renderSize?, options?)`, SHALL stay pure, and SHALL return byte-identical strings for identical arguments, with no clock and no random source.
+2. THE Creature_Generator SHALL draw each of the seven Species from the Layers of its Drawing data and not from a body moved by the seed, and the Drawing data of each Species SHALL hold one Living drawing and one Skeleton at each of the Levels L, M and S.
+3. THE Creature_Generator SHALL read the Level from the Render size as a number: L WHEN no Render size is given or it is 200 or more, M WHEN it is from 80 to 199, and S WHEN it is under 80. THE Level SHALL NOT be read from the CSS box in which the `svg` is shown.
+4. WHEN the state is in the dark or ghost and the Level read is L, THE Creature_Generator SHALL draw the Level M in its place, with the same `viewBox`, so that the Plate shows M scaled to the Plate. THE states survived and killed SHALL draw L.
+5. THE seed SHALL move no point, no width and no dash, and SHALL decide only the identifier of the hatch pattern, `shade-<hash of the seed in hexadecimal>-<level>`. FOR ALL two seeds, the two strings SHALL differ only in that identifier and in the places that use it.
+6. THE order of the elements inside the `svg` SHALL be: the `<title>`; a `<defs>` with the hatch pattern, drawn only WHEN a drawn Layer uses it; the Layers in the order of the Drawing data; and the glyph last.
+7. THE Creature_Generator SHALL give each drawn Layer a `data-kind` equal to its Role.
+8. WHILE a Species has no Drawing data in the Viewer, THE Creature_Generator SHALL draw that Species as it does today, so that the site works after each task of the group. WHEN the Drawing data of the seventh Species is added, no drawing of today SHALL remain.
+9. THE Drawing data SHALL hold no colour value, no web address, no glyph text and no import of `react`.
+
+### Requirement 38: The four states and the Plate
+
+**User Story:** As a visitor, I want the four states of a creature to differ by shape and not only by colour, so that I read the test outcome from the drawing.
+
+In this requirement the stroke widths, dashes and paints of each Role, Level and state are the numbers of the approved drawings, listed in one table of the design, "Paint of the creatures".
+
+#### Acceptance Criteria
+
+1. WHEN the state is survived, THE Creature_Generator SHALL draw the Layers of the Living drawing in the order of the Drawing data, each in the Paint of its Role and Level, with the body filled in the ink colour token and stroked in the bone colour token, with every hatch Layer filled with the hatch pattern of the Level, and with the lit eyes of Requirement 39.
+2. WHEN the state is killed, THE Creature_Generator SHALL draw the Skeleton of the same Species at the same Level in the same place, in the thin bone stroke of the Level, with no eyes and no hatch. The Roles boneI and socket of the Skeleton are filled in the ink colour token; every other Layer of the Skeleton has no fill.
+3. WHEN the state is in the dark ("no test runs this code"), THE Creature_Generator SHALL draw the Living drawing with every closed shape filled in the mist colour token and outlined in the ink colour token (the Layer of the Role ctx excepted, criterion 5), with no eyes, no hatch, and no Layer of the Role ember.
+4. WHEN the state is ghost, THE Creature_Generator SHALL draw every outline dotted in the mist colour token with round dots, with no fill, no opacity, no eyes, no hatch and no Layer of the Role ember.
+5. THE Layer of the Role ctx, the line of code on which some Species sit, SHALL keep its dashed mist stroke in all four states.
+6. THE Creature_Generator SHALL write no `opacity` attribute anywhere in a drawing. THE root SHALL keep `xmlns`, `role` and `viewBox`, and the root `opacity` of the old ghost SHALL leave.
+7. THE fills and strokes of every drawing SHALL be Token colours, `none` or the hatch pattern, and no drawing SHALL hold the amber colour token.
+8. THE Plate SHALL be drawn at Level L for survived and killed, and, for the two other states, at Level M scaled to the Plate (Requirement 37, criterion 4).
+9. FOR ALL Species and Levels, THE Paint of each Role SHALL be the one of the table "Paint of the creatures" of the design, so that the stroke widths and dashes of the approved drawings are reproduced exactly.
+
+### Requirement 39: The eyes
+
+**User Story:** As a visitor, I want the eyes to show whether a bug is alive, to follow my pointer on the Autopsy and to close on the Landing's first step, so that the state of a creature reads from its face.
+
+#### Acceptance Criteria
+
+1. THE lit eyes of a survivor SHALL be in the ember colour token (`LIT_EYE_COLOR`, Requirement 9, criterion 2), drawn at the centre and with the radius of each Eye of the Drawing data.
+2. THE Creature_Generator SHALL draw a large Eye as a Ring with a Pupil. THE Ring SHALL be a circle filled in the ink colour token and stroked in the ember colour token, with no `data-kind`. THE Pupil SHALL be a circle filled in the ember colour token, SHALL be the only element of the Eye with `data-kind="eye"`, and `data-kind` SHALL be the first attribute of that circle. THE Creature_Generator SHALL draw a Ring for every Eye at Level L and for an Eye of radius 8 or more at Level M. Any other Eye SHALL be a Pupil disc in the ember colour token with a Halo, a disc filled in the ink colour token, around it, and the Halo SHALL carry no `data-kind`.
+3. THE eye tracking of the Autopsy_Screen (Requirement 23, criterion 5; Viewer-spec criteria 7.8 and 7.9) SHALL move exactly the elements with `data-kind="eye"`. AT the largest shift of 3 viewBox units, THE Pupil of an Eye at Level L SHALL stay inside the outer edge of its Ring.
+4. WHEN the Creature_Generator is called with the Closed-eye option and the state survived, THE Creature_Generator SHALL replace each Eye with one Lid: a path with no fill, a bone stroke, round caps and `data-kind="eye"`, centred on the Eye, for every Species and every Level. THE number of Lids SHALL equal the number of Eyes, and no Ring, no Pupil and no Halo SHALL be drawn.
+5. THE Closed-eye survivor SHALL hold no ember Token colour anywhere in its string, so that the tear of the Oathbreaker (the Layer of the Role ember) is drawn in the bone colour token in that drawing, because the committed test `amber-only-lock-log.test.ts` reads the whole string for the lit-eye colour (Requirement 9, criterion 2).
+6. WHEN the Closed-eye option is given with any state other than survived, THE Creature_Generator SHALL ignore it and return output byte-identical to the call without it (as Requirement 4, criterion 5).
+7. WHEN the state is not survived, THE Creature_Generator SHALL draw no element with `data-kind="eye"`.
+
+### Requirement 40: The form of the drawing
+
+**User Story:** As a maintainer, I want every drawing to be a small, well-formed `svg` with fixed rules for its paths, numbers, colours and glyph, so that tests can check any drawing without knowing its Species.
+
+#### Acceptance Criteria
+
+1. THE Creature_Generator SHALL write every `d` attribute with the absolute commands M, L, C, Q, A and Z only.
+2. EVERY number in a `d`, and every `cx`, `cy`, `x` and `y`, SHALL lie between -16 and 216, because `creature.well-formed.property.test.ts` reads the numbers of a `d` in pairs. THE geometry of every Layer, stroke excluded, SHALL lie inside 0 to 200 on both axes.
+3. THE Creature_Generator SHALL draw a circle of the Drawing data as a `<circle>` or as a path with absolute arcs, and an ellipse as a path with two absolute arcs.
+4. THE glyph SHALL be the last `<text>`, one element with `data-glyph`, with `data-glyph="true"` as its first attribute, `x` from 60 to 140 and `y` from 80 to 120, at the place that the Drawing data of the Species gives. ITS text, its escaping, the requirement glyph of the Oathbreaker, the size floor (drawn only with no Render size or with a Render size of 200 or more), the `font-family`, the `font-size` of 14, the `text-anchor` and the `dominant-baseline` SHALL be those of today. ITS `fill` SHALL be the bone colour token for survived and killed, the ink colour token for in the dark, and the mist colour token for ghost.
+5. THE `<title>` text and its escaping, the `viewBox` `0 0 200 200` and `role="img"` SHALL stay as they are.
+6. THE fills and strokes SHALL be Token colours, `none` or `url(#<hatch pattern>)`, with no gradient, no filter, no shadow, no opacity and no new token. THE only definition SHALL be the hatch pattern, parallel lines at one angle, in one size for each of the Levels L and M.
+7. FOR ALL two seeds, THE sequence of `data-kind` values SHALL be the same (property test).
+8. FOR ALL Species, seeds, states, mutants, Render sizes and options, THE Creature_Generator SHALL never throw and SHALL return well-formed XML with one root `svg` (invariant property).
+9. THE Creature_Generator SHALL draw only the elements `title`, `defs`, `pattern`, `line` (inside the pattern), `path`, `circle` and `text`.
+
+### Requirement 41: The drawings can be told apart
+
+**User Story:** As a maintainer, I want tests that fail when two drawings look alike or a drawing is empty or too big, so that no state or Species is lost in a redraw.
+
+#### Acceptance Criteria
+
+1. FOR EACH Species, state and Level, and for the Closed-eye creature, THE drawing SHALL be well formed, SHALL use only Token colours (and `none` and the hatch pattern), and SHALL stay inside its box (Requirement 40, criterion 2).
+2. FOR EACH Species, THE four states SHALL differ from each other at Render size 48 when every colour is removed from the strings, that is, with every colour value (a `#` and six hexadecimal digits) replaced by an empty string.
+3. THE seven Species SHALL differ from each other at Render size 48 in the survived state when every colour is removed from the strings as in criterion 2.
+4. THE Level boundaries SHALL be tested at the Render sizes 79, 80, 199 and 200 (Requirement 37, criterion 3).
+5. A browser test SHALL draw the 28 Small drawings at 48 px (Render size 48, which is Level S) and SHALL check that none is empty (at least one shape of non-zero area) and that none overflows (the geometry of every shape inside the box of its `svg`).
+6. A browser test SHALL check that the Landing_Screen keeps its first screen, its Plate box and the height of the Replay (Requirement 12, criteria 10 to 14) with the new drawings.
+7. EACH task of the group that changes a drawing SHALL have a browser test of its own.
+
+### Requirement 42: What must not change in this group
+
+**User Story:** As a maintainer, I want the places, sizes and tests that other screens read to stay as they are, so that no screen breaks when a drawing changes.
+
+#### Acceptance Criteria
+
+1. THE Viewer SHALL keep the signature, the `viewBox`, the `<title>`, the root attributes (except `opacity`), the glyph rules of Requirement 40, criterion 4, the components `Creature` and `CreatureLink` (with their words), `CREATURE_SIZES`, every place and size that the sealed tests read (the Plate of the Landing_Screen, the Card of the Verdict_Screen at 200 px, the Autopsy plate at 320 px, the Stray rows at 48 px and the History_Screen), `withSize`, `use-eye-tracking.ts` and the erase animation.
+2. EVERY committed test outside the four files of Requirement 43 SHALL stay sealed, among them the glyph tests, the size floor, the determinism test, the well-formed properties, the closed-eye properties, the requirement glyph tests, `Creature.test.tsx`, `CreatureLink.test.tsx`, the eye tracking tests, the sizes tests, the Landing tests, `amber-only-lock-log.test.ts`, `no-raw-colour.test.ts`, `CreaturePlate.test.tsx` and the Browser_Suite. IF one of them fails after a change made under this group, THEN the task SHALL stop, name that test and edit nothing, as Requirement 19, criterion 18 states.
+3. THE group SHALL add no dependency, no colour token and no inline `style`, and no source file or data file SHALL hold a raw colour value.
+4. THE group SHALL change no file outside `apps/viewer`, `.kiro/specs/bestiary-story` and `.kiro/steering/bestiary.md`. THE last task before the checkpoint SHALL amend only the section of `bestiary.md` on the creatures, in a commit of its own that stages only that file, with the scope `docs`, so that the steering file describes the new drawings: layers at three levels, the four states, the eyes and the lids, no jitter and no opacity.
+5. THE data files SHALL hold no `http://` or `https://` address.
+
+### Requirement 43: Retiring the tests this group makes obsolete
+
+**User Story:** As a maintainer, I want the four tests that fix the old drawing removed in their own commit, so that the history shows what changed and why, with no mix of deletion and new behaviour.
+
+#### Acceptance Criteria
+
+1. THE first task of the group SHALL delete these four committed test files under `apps/viewer/test/bestiary/`, with the owner's approval, and SHALL make no other change, so that its commit holds only deletions: `creature.config.test.ts` (11 tests), `creature.states.test.ts` (6 tests), `creature.test.ts` (10 tests) and `creature.closed-eye.test.ts` (4 tests). THE last file fixes one Eye for three Species that now have two, and bans a `<circle>` in a closed drawing.
+2. THE commit body SHALL name each of the four files and the criteria it guarded: 5.3 to 5.5 and 5.12 of the Viewer spec for `creature.config.test.ts`; 5.7 to 5.10, 5.12 and 5.13 for `creature.states.test.ts`; 5.1, 5.2, 5.4 to 5.6 and 5.14 to 5.17 for `creature.test.ts`; and 4.1, 4.2, 4.5 and 4.6 of this spec for `creature.closed-eye.test.ts`.
+3. WHEN that commit is applied, THE command `npm run check` SHALL pass with that commit applied. No other test file SHALL be deleted or edited by the group, and this requirement takes precedence over Requirement 11, criterion 4, Requirement 19, criterion 18 and Requirement 36, criterion 3 for those four files only.
+4. THE behaviours that stay SHALL be tested again in new files created after the deletion commit, each test name starting with the criterion id it guards.
+5. THE design SHALL map every test of the four files to its replacement, or say that the behaviour is gone.

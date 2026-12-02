@@ -723,6 +723,95 @@
         "chatSessionId": "sess_f90a38fe-452a-49c3-b209-2b21c7830c6b",
         "timestamp": 1796202723755
       }
+    ],
+    "38.1 Delete the four retired drawing test files and nothing else": [
+      {
+        "executionId": "ca91804b-4fbd-4a31-9111-42d07172d7ca",
+        "chatSessionId": "sess_45425e8b-e246-4f16-8025-46c52f955c69",
+        "timestamp": 1796205979275
+      }
+    ],
+    "39.1 Implement the level functions, with their tests and Property 41": [
+      {
+        "executionId": "293a1ebe-0a31-4989-b2ad-c22f35499ee3",
+        "chatSessionId": "sess_aa2c4dc0-6c7f-4769-8257-1f7624962903",
+        "timestamp": 1796206284612
+      },
+      {
+        "executionId": "293a1ebe-0a31-4989-b2ad-c22f35499ee3",
+        "chatSessionId": "sess_aa2c4dc0-6c7f-4769-8257-1f7624962903",
+        "timestamp": 1796206401909
+      }
+    ],
+    "39.2 Implement the paint, the eye geometry, the lid and the hatch pattern, with their tests and Properties 42 and 46": [
+      {
+        "executionId": "c947b3b6-cb14-4751-a00c-37b6574aa78a",
+        "chatSessionId": "sess_f8772fc1-0198-4103-93a9-68cafa0f9cc6",
+        "timestamp": 1796206513717
+      }
+    ],
+    "39.3 Implement the layer types, the layer drawing and the empty registry, with their tests": [
+      {
+        "executionId": "4b4baab2-9502-4316-9a7d-2eff9b1cc491",
+        "chatSessionId": "sess_c85914cf-a967-4974-9956-024690ec85c6",
+        "timestamp": 1796206851491
+      }
+    ],
+    "40.1 Draw Two-Face from its data and wire `creature()` to the registry": [
+      {
+        "executionId": "0f2ca63a-aef5-4a90-adea-71946dfbef6a",
+        "chatSessionId": "sess_1c727d0d-3548-4658-b2db-f180cc2edd65",
+        "timestamp": 1796207220645
+      }
+    ],
+    "40.2 Draw the Oathbreaker and keep the first screen of the Landing": [
+      {
+        "executionId": "176a34a2-2cd8-4bfd-be80-d48ec089e5ae",
+        "chatSessionId": "sess_53759a3f-7081-4049-93a8-3f81e829eb91",
+        "timestamp": 1796207863823
+      }
+    ],
+    "40.3 Draw Hollow": [
+      {
+        "executionId": "04575a98-2aa6-4c86-95c0-5c9eaa0312ec",
+        "chatSessionId": "sess_cfc55719-0a81-4848-803c-db40754348c1",
+        "timestamp": 1796208602539
+      }
+    ],
+    "41.1 Test the lids of every Species with data, with Property 45": [
+      {
+        "executionId": "b3165c28-0beb-40b1-9dab-d4cbebf62ef3",
+        "chatSessionId": "sess_864beb1f-2b10-4818-b5cb-ef1d2df276ff",
+        "timestamp": 1796209094521
+      }
+    ],
+    "42.1 Draw Borderling and Miscount": [
+      {
+        "executionId": "7f34e207-2bb3-429d-9b35-feaacc8ddaa7",
+        "chatSessionId": "sess_8b64b7ee-b279-454b-aea7-755685ec5168",
+        "timestamp": 1796209594719
+      }
+    ],
+    "42.2 Draw Impostor and Unclassified, then remove the drawing of today": [
+      {
+        "executionId": "ff46e442-7924-40a4-99c7-0ab5e7ed4743",
+        "chatSessionId": "sess_ce1931f4-116c-44e4-8ca3-7c3af37e3a9e",
+        "timestamp": 1796210194273
+      }
+    ],
+    "43.1 Draw the 28 small drawings in a browser and keep the Landing": [
+      {
+        "executionId": "e5305b7e-9681-49d8-96c7-d518fff73932",
+        "chatSessionId": "sess_e3b6389c-70a1-4737-8944-f6cb9faf8c6b",
+        "timestamp": 1796211031223
+      }
+    ],
+    "43.2 Amend the section of the steering file on the creatures": [
+      {
+        "executionId": "2c935934-20c7-474f-bdfb-0597cbe6971d",
+        "chatSessionId": "sess_8dad9eeb-bb3c-4c62-abd7-618d5e950629",
+        "timestamp": 1796211443077
+      }
     ]
   }
 }
