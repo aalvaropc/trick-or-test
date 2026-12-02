@@ -3431,3 +3431,347 @@ One pull request, 2 work tasks (47 and 48) and a separate checkpoint, task 49, a
 2. 48 The successor `story-links.spec-link.test.ts` and the change of `story.json`. The successor is written first and fails on the old path, then the file changes.
 3. 49 A checkpoint with no commit, a top-level task of its own.
 Files outside `apps/viewer` and `.kiro/specs/bestiary-story` are not changed, and no task of this group touches `bestiary.md`.
+
+# Group 10: motion (Requirements 50 to 55)
+
+This part of the design covers the tenth message. Groups 1 to 9 above do not change, except where this group supersedes a sentence, which is named under "What group 10 supersedes". Behaviour, exact values and limits are in `requirements.md` (Requirements 50 to 55). This part records the decisions the requirements left open (the easings, the module split, the keyframes), the retirement map, the audit against committed tests and the points where a requirement needs a remark.
+
+## Group 10 overview
+
+Decisions:
+
+1. **Tokens in one new style sheet.** All motion values are custom properties on `:root` in `apps/viewer/src/styles/motion.css`, not in `tokens.css`, because `tokens.test.ts` and `tokens.design.test.ts` read `tokens.css` only and the group adds no token to it (Requirement 50, criterion 1). `frame-rules.test.ts` merges the `:root` properties of all sheets, so the extra ones are harmless. No rule added by the group writes a duration or an easing as a literal.
+2. **The screen change is a pure decision plus one adapter.** The decision lives in two new files with no React: `src/app/screen-of-route.ts` and `src/app/screen-transition.ts`. Only `run-context.tsx` (a `.tsx`, so it may import React and `react-dom`, Requirement 12, criterion 8) wires them to the hash.
+3. **The cross-fade lives on the pseudo-elements of the root transition.** No element gets a `view-transition-name`, an animation or a transition (Requirement 50, criterion 3).
+4. **The Appearance is a class and a keyframe on the Drawing, once per Visit.** The once-flag is one module variable in memory, read and written through two small functions.
+5. **The Step motion keeps two drawings for 540 ms.** The plate holds the Outgoing and the Incoming drawing in one grid cell, the Outgoing one marked `aria-hidden="true"`, and a timer removes it. A pure function `plateChange` says which of the two forward events a pair of Steps is.
+6. **No drawing file changes.** `drawLayers` and every file under `src/bestiary/` stay as they are (sealed group 7 tests). `Creature` gains one optional prop that adds one class. With no prop its output is byte-identical to today, so every other screen is unchanged.
+7. **The base rule stays.** `.replay * { transition: none; animation: none }` stays as the base. The motion rules sit under `.replay` with a higher specificity, so they win only for the Drawings of the plate. The reduced-motion block keeps forcing none.
+8. **Environment is read, not guessed.** The Step motion reads its duration from the style sheet through a small adapter. Where there is no style sheet (jsdom) or reduced motion is active, the duration is 0 and the change is at once, with no branch on the environment in the component.
+9. **No new dependency, no colour, no inline `style`, no steering change.** The group touches `apps/viewer` and `.kiro/specs/bestiary-story` only. It writes no browser storage and no cookie (Requirement 10, criterion 8).
+
+## The Motion tokens
+
+All in `apps/viewer/src/styles/motion.css`, in one `:root` block, added above the existing rules of the file. The existing erase rule (`.creature--erasing`, `ERASE_MS` of 600) is not touched.
+
+| Token | Value | Used by |
+| --- | --- | --- |
+| `--motion-screen` | `180ms` | `animation-duration` of the three root view-transition pseudo-elements |
+| `--motion-appear` | `400ms` | `creature-appear` keyframe of the Landing Drawing |
+| `--motion-step` | `540ms` | the four Step keyframes (wake out and in, decay out and in), and `readMotionMs` |
+| `--motion-rise` | `6px` | the start offset of `creature-appear` and the lift of the lids in `wake-out` |
+| `--motion-ease-out` | `cubic-bezier(0.2, 0, 0, 1)` | Appearance fade and rise; wake, the ember eyes appearing |
+| `--motion-ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | screen cross-fade; wake, lids lifting and fading; decay, eyes going out and the body fading |
+
+What each move does going back:
+
+| Move | Forward | Going back |
+| --- | --- | --- |
+| Screen cross-fade | 180 ms, `--motion-ease-in-out` | The same fade, the same duration. It depends on no direction, so a back button and a forward link look alike. |
+| Appearance | Once, on the first draw of a Visit | It never repeats, on any change of Step, any return to the Landing or any other route. A reload starts a new Visit. |
+| Wake (Broken to Unnoticed) | 540 ms | Unnoticed to Broken is instant, one svg at once (Requirement 52, criterion 4). |
+| Decay (Unnoticed to Caught) | 540 ms | Caught to Unnoticed is instant. Broken to Caught, and Caught to Broken, are also instant. |
+| Reduced motion | None of them. The route and the Step change at once and the creature is drawn in its final state. | The same. |
+
+Why instant for the backward change: "Replay from step 1" resets the Replay, so the motion tells the two forward events and nothing else. A reversed wake would show a creature falling asleep, which the story never says. This is the choice the request asked the design to state, and it matches Requirement 52, criterion 4.
+
+## The change between screens
+
+**`src/app/screen-of-route.ts`** (pure, no React):
+
+```ts
+// Maps a route to the Screen group it belongs to. The demo address draws the Landing.
+export const screenOfRoute = (route: Route): ScreenId => { /* landing and demo -> "landing"; specimen -> "specimen"; verdict, hunt, plain -> themselves */ };
+```
+
+`#/hunt` and `#/history` are both `{ kind: "hunt" }` (Requirement 30, criterion 1), so a change between them is a change inside one Screen group. Another Autopsy id is `specimen` to `specimen`, the same group.
+
+**`src/app/screen-transition.ts`** (pure, no React). The input is a record and the document is passed in, so the unit tests give it a stub:
+
+```ts
+export type StartScreenTransitionInput = {
+  from: ScreenId | undefined; // undefined on the first draw
+  to: ScreenId;
+  update: () => void;
+  doc: { startViewTransition?: unknown };
+  reduced: boolean;
+};
+// Calls update exactly once in every branch. Never throws.
+export const startScreenTransition = (input: StartScreenTransitionInput): void => { /* see below */ };
+```
+
+| Case | What it does |
+| --- | --- |
+| `from` is undefined, or `from === to` | Calls `update()` at once. |
+| `reduced` is true | Calls `update()` at once. |
+| `doc.startViewTransition` is not a function | Calls `update()` at once. |
+| Otherwise | Calls `doc.startViewTransition(update)`. Wraps the call in a `try`. If it throws before the callback has run, calls `update()` once. Attaches `.catch(() => undefined)` to `ready`, `finished` and `updateCallbackDone` of the returned object when they exist, so a skipped or aborted transition reports nothing to the console. |
+
+If a transition settles without having run the callback (a skipped transition), `startScreenTransition` runs `update` from `finished` (or `updateCallbackDone`), still guarded by `ran`.
+
+A local `let ran = false` guard wraps `update`, so a browser that runs the callback and then throws, or a stub that runs it twice, still gives exactly one run per call (Requirement 50, criterion 6 and 7).
+
+**The wiring in `run-context.tsx`.** `useHashRoute` keeps its signature. It wraps `subscribeHash` in a `subscribe` function: the wrapper keeps the previous hash in a local variable, and on each hash change it computes `screenOfRoute(routeOfHash(previous))` and `screenOfRoute(routeOfHash(getHash()))`, then calls `startScreenTransition` with `update = () => flushSync(onChange)`, `doc = document`, and `reduced` read from `matchMedia("(prefers-reduced-motion: reduce)")`. Before it calls `startScreenTransition`, the wrapper sets `document.title` to `screenTitle(to)`, the same function `ScreenFrame` uses (`SCREEN_NAMES[screen]` followed by ` - Trick or Test`), so the title is right during the cross-fade (Requirement 50, criterion 10); `ScreenFrame` keeps its own effect, so the title is also right with no transition. `useHashRoute` guards the `matchMedia` call with `typeof window.matchMedia === "function"`, because jsdom has no `matchMedia`. The first draw is never a transition, because no hash change has happened. `onChange` reads the current hash when it runs, not the hash at the time of the click, so when several changes pile up the page ends in the state of the last route (Requirement 50, criterion 6). `subscribeHash`, `getHash` and `routeOfHash` are not edited, so the committed tests that import them keep passing. jsdom has no `startViewTransition`, so every unit test takes the direct path and sees the same synchronous update as before.
+
+**Link origin (Requirement 50, criterion 11).** `startScreenTransition` takes one more input, `animate: boolean`, and calls `doc.startViewTransition` only when `animate` is true as well. The subscription in `run-context.tsx` adds a document-level `click` listener that records the `href` of the closest `a` (a `#/` hash route) when the event is not `defaultPrevented`, the button is the primary one and no modifier key is held, and drops the record when that `href` equals the current hash. On the next hash change `animate` is true only if the record equals the new hash; the record is then cleared, and the title is set before either path.
+
+**The CSS, in `motion.css`:**
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--motion-screen);
+    animation-timing-function: var(--motion-ease-in-out);
+  }
+}
+```
+
+The user agent already supplies the cross-fade keyframes for `root`, so the group writes no keyframe, no transform and no `view-transition-name`. Inside the existing reduced-motion block the same three selectors get `animation: none !important` as a second guard. The sealed `motion.test.tsx`, criterion 10.7, reads that block with a greedy regex and still finds its declarations, so it keeps passing; the group names that test in its audit.
+
+A note on pointer events: while the transition runs, the pseudo-element overlay takes the pointer, so a click in those 180 ms is lost for a person. Playwright retries a click until the element is actionable, so the sealed browser tests wait it out. This is recorded as a residual risk under "Conflicts".
+
+## The Appearance of the creature
+
+**`src/screens/landing/visit.ts`** (no React):
+
+```ts
+let drawn = false;
+export const creatureDrawnThisVisit = (): boolean => drawn;
+export const markCreatureDrawn = (): void => { drawn = true; };
+```
+
+The variable is memory only. Its comments and identifiers avoid the words that the sealed source scan of `cross-cutting.screens.test.tsx` (11.9) forbids, and `Landing.tsx` is not edited, so it still holds no numeric literal (sealed 3.6).
+
+`CreaturePlate` holds `const [appear] = useState(() => !creatureDrawnThisVisit())` and `useEffect(() => { if (drawsCreature) markCreatureDrawn(); }, [])`. The lazy initialiser reads the flag at the first render only, so React StrictMode's second render still sees "not drawn yet" in dev, and a re-render never starts the Appearance again. When the plate draws no creature, the flag stays false and no class is added (Requirement 51, criterion 3). A Step change keeps the same `CreaturePlate` mounted, so `appear` is fixed for the plate's life; a return to the Landing mounts a new `CreaturePlate`, reads the flag as true and runs no Appearance. A reload resets the module.
+
+`CreaturePlate` passes `motion="appear"` to `Creature` when `appear` is true and the plate shows its first Step. `Creature` gets one optional prop:
+
+```ts
+motion?: "appear" | "wake-in" | "wake-out" | "decay-in" | "decay-out"
+```
+
+It adds one class, `creature--appear`, `creature--wake-in`, and so on. No class name contains "anim" or "transition" (Requirement 53, criterion 4). The class is added whether or not motion is reduced, and the reduced-motion block neutralises it, so the markup of the Replay is the same under both settings (Requirement 2, criterion 9; the successor test of "2.9" checks this).
+
+Keyframe, in `motion.css`, applied to `.replay .creature--appear svg` only:
+
+```css
+@keyframes creature-appear {
+  from { opacity: 0; transform: translateY(var(--motion-rise)); }
+  to { opacity: 1; transform: none; }
+}
+.replay .creature--appear svg {
+  animation: creature-appear var(--motion-appear) var(--motion-ease-out) 1 both;
+}
+```
+
+The animation changes opacity and the position of the Drawing and leaves the outer frame, the inner frame, the caption and the width and height of the svg alone (Requirement 51, criterion 4). `transform` on the root svg does not alter layout. If the visitor changes the Step during the 400 ms, the incoming creature is a new element without the class, and the Appearance ends at once; the final opacity and position are those of the Drawing before the group.
+
+## The change between Steps
+
+**`src/screens/landing/plate-change.ts`** (pure, no React):
+
+```ts
+export const plateChange = (from: Step, to: Step): "wake" | "decay" | "none" => { /* wake: broken -> unnoticed; decay: unnoticed -> caught; none otherwise, equal pairs included */ };
+```
+
+**`src/app/motion-tokens.ts`** (no React): `readMotionMs(name, doc)` reads `getComputedStyle(doc.documentElement).getPropertyValue(name)`, trims it, parses a value ending in `ms` or in `s`, and returns 0 for an empty string, a value it cannot parse, a negative value, or when `matchMedia("(prefers-reduced-motion: reduce)")` matches. In jsdom no style sheet is loaded, so it returns 0 and the change is at once.
+
+**In `CreaturePlate`.** The plate keeps the Creature of the shown Step with `key={step}`, so a Step change remounts the Incoming drawing (the sealed rule "switching Step remounts the creature" stays true). When `plateChange(previous, step)` is not `"none"` and `readMotionMs("--motion-step", document)` is above 0, the plate also renders the Outgoing Creature of the previous Step as a sibling, with `aria-hidden="true"` and the `*-out` class, and gives the Incoming one the `*-in` class. A timer of exactly that duration removes the Outgoing drawing. A new Step change clears the timer and drops the Outgoing drawing at once, then follows the same rules for the new pair (Requirement 52, criterion 8). The unmount clears the timer. A change that is `"none"` keeps no Outgoing drawing, so there is one `svg` at once (Requirement 52, criterion 4).
+
+**The grid.** `.replay__plate-inner` gets `display: grid`, and both `.creature` children get `grid-area: 1 / 1`, so the outer frame has the size of one drawing and does not grow while two are present. Both drawings carry the same box rules (`.replay__plate-inner .creature`), so the inner frame does not change either. The browser test measures the plate box at every frame.
+
+**What the drawings hold (verified by reading the drawing files, which this group does not change):**
+
+- The lids are `path[data-kind="eye"]` of the closed-eye survivor drawing (Broken).
+- The lit eyes are the `circle` elements of the open-eye survivor drawing (Unnoticed): the ring, the halo and the pupil that carries `data-kind="eye"`.
+- The body of Broken and Unnoticed is the same drawing, so the Incoming drawing lies exactly over the Outgoing one.
+- The skeleton (Caught) has no eyes.
+
+A precondition test guards the second line: in every survivor drawing of the seven Species at the three Levels, every `circle` is an eye part. If that is false, the task stops and reports (see "Conflicts"). That is what lets `decay-out` fade "the eyes" with the selector `circle`.
+
+**The keyframes**, all with `animation-duration: var(--motion-step)`, `animation-fill-mode: both`, iteration count 1, under `.replay`:
+
+| Class | Applies to | What it does | Easing |
+| --- | --- | --- | --- |
+| `creature--wake-out` | `path[data-kind="eye"]` of the Outgoing (closed) drawing | From 0 to 40 percent: opacity to 0 and `translateY(calc(var(--motion-rise) * -1))`. Then it stays at that end state. | `--motion-ease-in-out` |
+| `creature--wake-in` | the Incoming svg | Opacity 0 until 30 percent, then to 1 at 100 percent. It lies over the identical body, so the body does not change; only the ember eyes become visible. | `--motion-ease-out` |
+| `creature--decay-out` | `circle` elements of the Outgoing living drawing, then its svg | Eyes: opacity to 0 over 0 to 35 percent. The svg: opacity to 0 at 100 percent, from 35 percent. | `--motion-ease-in-out` |
+| `creature--decay-in` | the Incoming skeleton svg | Opacity 0 until 35 percent, then to 1 at 100 percent. | `--motion-ease-in-out` |
+
+Opacity and the lid translate are the only things that change. The svg is never scaled and never moved (Requirement 52, criterion 3). The text, the heading, the marks, the buttons, the live region, `aria-pressed` and the focus change at once, because the motion is on the plate only.
+
+**What stays.** `.creature--erasing`, `ERASE_MS` and `motion.test.tsx` stay as they are; a Step change remounts the Incoming creature without starting the erase animation (Requirement 52, criterion 10). The longest duration, 540 ms, is under the 600 ms limit of the steering file `bestiary.md`, which this group does not touch.
+
+## What group 10 supersedes
+
+These sentences of the earlier groups stay in place and are overridden for the motion of Requirements 50 to 52 alone, as Requirement 53, criterion 7 states. The words are marked "Edited by the tenth message" in `requirements.md`:
+
+- Requirement 2, criterion 8, and Requirement 12, criterion 36: the Landing declares no animation and no transition. The Drawings of the plate may now animate, as Requirements 51 and 52 say. Every other element of the Replay still declares none.
+- Requirement 12, criterion 38, the words "no animation or transition", and the sentence "It adds no text, no colour token and no animation" in the introduction of Requirement 12. The group still adds no text and no colour token.
+- Group 2 and the Landing design lines that say "switching Step starts no animation". They now read: switching Step starts the Step motion of Requirement 52 only for the two forward changes, and none for a remount, a backward change or reduced motion.
+- The rule of the Replay that sets transition none and animation none on every element stays for every element except the Drawings of the plate (Requirement 53, criterion 5).
+
+## Retirement map (Requirement 54)
+
+The three files delete in task 50, which does nothing else. The commit body names each file, its number of tests and its criteria: 2.8, 10.5, 10.7 and 2.9 for `Replay.design.test.tsx`; 3.1, 3.16 and 2.8 for `CreaturePlate.test.tsx`; 2.2 to 2.5, 2.6, 2.8 and 2.11 for `landing-steps.e2e.ts`. Each successor keeps the fixtures of its retired file, the criterion prefix and the name of each test, one for one. No assertion is removed, loosened or made conditional beyond what motion changes.
+
+### `test/screens/landing/Replay.design.test.tsx` (4 tests) to `test/screens/landing/Replay.design.motion.test.tsx`
+
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 | `2.8 a rule scopes transition none and animation none to every element of the Replay` | Same name. Keeps the check of the base rule `.replay *`; adds that every motion rule of `motion.css` that names a Replay element sits under `.replay`. The rule is no longer the whole story. |
+| 2 | `10.5 no inline style attribute on any Step` | Same name and body: clicks the three toggles and finds no `style` attribute. Also reads the plate while a change runs, so the Outgoing drawing has none either. |
+| 3 | `10.7 the Replay CSS adds no colour literal` | Same name and body, over the style sheets of the Replay and `motion.css`. |
+| 4 | `2.9 reduced motion shows the same Replay` | Same name. The innerHTML of the two renders is equal and the four buttons are present. Each render runs in a fresh module through `vi.resetModules`, so the once-per-Visit flag does not make the two renders differ. |
+
+### `test/screens/landing/CreaturePlate.test.tsx` (5 tests) to `test/screens/landing/CreaturePlate.motion.test.tsx`
+
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 | `3.1 one svg at the specimenPlate size on every Step` | Same name. Holds on a first render and after a change has ended; while a change runs there are two svg, which a new line states. |
+| 2 | `3.1 Broken draws a survivor with closed eyes, Unnoticed draws a survivor with lit eyes, Caught draws the skeleton` | Same name and body, read on the Incoming drawing. |
+| 3 | `3.1 width and height are equal on all three Steps and equal the specimenPlate size` | Same name and body. |
+| 4 | `3.16 the caption under the plate is the same on all three Steps` | Same name and body. |
+| 5 | `2.8 switching Step remounts the creature and starts no animation` | Same name for the id prefix; the rest changes. Remounts the Incoming creature, starts no erase animation and no `.creature--erasing`, and starts the Requirement 52 motion only for the two forward changes and for none of: backward change, jump, remount, reduced motion. |
+
+### `e2e/landing-steps.e2e.ts` (1 test) to `e2e/landing-steps.motion.e2e.ts`
+
+The retired file holds one test, `2.2 the three Steps are reachable by toggle and by the main button`, with the helpers `watchLiveRegion`, `liveChanges`, `motionOffenders`, `expectShown` and `walkSteps`. The successor copies the helpers and keeps every check one for one.
+
+| # | Retired check | Successor check |
+| --- | --- | --- |
+| 1 | First render shows Unnoticed | Same. |
+| 2 | The live region is silent on first render | Same. |
+| 3 | Tab order of the Replay | Same. |
+| 4 | The main button cycles the three Steps, with the focus kept | Same. |
+| 5 | The toggle matrix, with the focus kept | Same. |
+| 6 | A repeated click on the shown Step is silent | Same. |
+| 7 | Enter and Space work on the toggles and the main button | Same. |
+| 8 | The live region announces once for each change | Same. |
+| 9 | `motionOffenders` is empty at every step | `motionOffenders` is read on the first render and after each change has ended, where it must be empty. While a change runs it must list the plate Drawings and nothing else (Requirement 54, criterion 6). |
+| 10 | Both reduced-motion settings are walked | Same; under reduce `motionOffenders` is empty at every moment. |
+
+The test keeps its name, `2.2 the three Steps are reachable by toggle and by the main button`, because the retired file has one test. The check numbers above are the design's own line labels for the checks inside it.
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+Two parts of the group are pure functions with a real input space: the choice of the Step motion and the screen-transition rule. They get property tests. The CSS, the view transition and the drawings run in a browser, and are checked by example (see the testing strategy).
+
+### Property 47: The Step motion fires for the two forward changes only
+
+*For any* pair of Steps (from, to) taken from the three Steps, `plateChange(from, to)` returns `"wake"` if and only if the pair is Broken to Unnoticed, `"decay"` if and only if the pair is Unnoticed to Caught, and `"none"` for the other seven pairs; and *for any* sequence of Steps, the number of `"wake"` and `"decay"` results over its consecutive pairs equals the number of consecutive pairs that are one of those two forward changes. And *for any* Step change on the plate, the number of `svg` in the plate once the change has ended is one.
+
+**Validates: Requirements 52.1, 52.2, 52.4, 52.5, 52.11**
+
+### Property 48: A screen change runs the page update exactly once
+
+*For any* combination of a `from` screen (or none), a `to` screen, a document with or without `startViewTransition`, a `reduced` flag, an `animate` flag (the change came from a link activation), and a stub that runs the callback, skips it, or throws, `startScreenTransition` calls `update` exactly once and does not throw; it calls `doc.startViewTransition` if and only if `from` is defined and differs from `to`, the API is a function, `reduced` is false and `animate` is true. *For any* sequence of routes, the number of runs of `update` equals the number of route changes, and the last state is that of the last route. And *for any* generated route, `screenOfRoute(route)` equals the screen id of its route kind (landing and demo give `"landing"`, and every other kind gives its own screen).
+
+**Validates: Requirements 50.2, 50.4, 50.5, 50.6, 50.7, 50.9, 50.11, 53.1**
+
+## Error handling (Group 10)
+
+- **No `startViewTransition`.** The route changes at once, as before the group (Requirement 50, criterion 4). jsdom takes this path.
+- **`startViewTransition` throws.** The page update is run once and nothing reaches the console (Requirement 50, criterion 7).
+- **A transition is skipped or aborted.** The page update has already run or runs once. The three promises of the transition (`ready`, `finished`, `updateCallbackDone`) have a no-op rejection handler, so an `AbortError` raises no unhandled rejection.
+- **A route changes while a transition runs.** The browser skips the earlier one and runs the callback of each. Each callback reads the current hash, so the page ends in the state of the last route.
+- **The duration is missing or unreadable.** `readMotionMs` returns 0, so the Step change is at once with one svg. The plate never keeps an Outgoing drawing without a timer.
+- **A Step change while a motion runs.** The timer is cleared, the Outgoing drawing is dropped at once, and the new change follows its own rules. A timer never fires after unmount.
+- **Reduced motion.** `readMotionMs` returns 0 and the CSS block forces none, so both layers agree. A change of the setting during a Visit applies from the next change.
+- **The once-flag.** It lives in memory only, and a reload resets it. When no creature is drawn, it stays false.
+
+## Testing strategy (Group 10)
+
+Tests are written first in new files, one criterion for each name, and never in a committed file. Property tests live in `*.property.test.ts`, with the header `// Feature: bestiary-story, Property <n>: <title>`, and use the global seed and `numRuns` of the setup file. Example tests and property tests never share a file.
+
+| File (all new) | Guards |
+| --- | --- |
+| `test/app/screen-of-route.test.ts` | 50.5 by example: every route kind, `#/hunt` and `#/history` the same screen |
+| `test/app/screen-transition.test.ts` | 50.2, 50.4, 50.5, 50.7 by example: a stub that runs, skips, throws; no API; reduced |
+| `test/app/screen-transition.property.test.ts` | Property 48 |
+| `test/app/motion-tokens.test.ts` | 52.9: ms, s, empty, NaN, negative, reduced |
+| `test/styles/motion-tokens.test.ts` | 50.1, 53.4: the six tokens and their values, no literal duration or easing in the added rules, no colour, no class matching `/anim|transition/i` |
+| `test/screens/landing/plate-change.test.ts` | 52.1, 52.2, 52.4 by example: the nine pairs |
+| `test/screens/landing/plate-change.property.test.ts` | Property 47 |
+| `test/screens/landing/visit.test.ts` | 51.2, 51.3: flag false at start, true after mark; fresh module resets |
+| `test/screens/landing/CreaturePlate.appear.test.tsx` | 51.1 to 51.5: the class on the first draw only, none on a remount, none when no creature, StrictMode double render |
+| `test/screens/landing/CreaturePlate.step-motion.test.tsx` | 52.5, 52.8, 52.9: two svg and `aria-hidden` while the timer runs (fake timers and a stubbed duration), one after, none under zero duration, a second change drops the first |
+| `test/bestiary/survivor-circles.test.ts` | The precondition of decision 5: every `circle` of every survivor drawing, seven Species at three Levels, is an eye part |
+| `test/screens/landing/Replay.design.motion.test.tsx` | The 4 mapped tests of Requirement 54 |
+| `test/screens/landing/CreaturePlate.motion.test.tsx` | The 5 mapped tests of Requirement 54 |
+| `e2e/landing-steps.motion.e2e.ts` | The 1 mapped test of Requirement 54 |
+| `e2e/motion-moves.e2e.ts` (and one helper file if needed) | Requirement 55 |
+
+**Why the rest is not property-based.** The cross-fade, the keyframes, the grid and the reduced-motion block are CSS and browser behaviour. Their input is one stylesheet and one browser, with no space to generate over, so a "for all" statement would reduce to the examples. They are read in a real browser (Requirement 55), by example.
+
+**The browser test, `e2e/motion-moves.e2e.ts`.** It runs at 1280x800 and 375x812, in the Browser_Suite and out of `npm run check`, and touches no committed file.
+
+- **Init script.** Installed before load. It wraps `document.startViewTransition` to record each call, and inside `transition.ready.then` and `finished.then` it reads `document.getAnimations()` for the `::view-transition-*` pseudo-elements, with the duration taken from `getComputedTiming()` (180 expected). It also reads, at the same moments, the computed `transition-duration` and `animation-name` of the elements of the Verdict, Autopsy, History and Plain screens, and the plate box.
+- **Cross-fade.** One recorded call for a change between screens; none for a change of Autopsy id, for `#/hunt` and `#/history`, or for the first draw.
+- **Appearance.** A `CSSAnimation` named `creature-appear` of 400 ms, once. It is not found again after a Step change, nor after leaving the Landing and coming back. It runs again after a reload.
+- **Wake and Decay.** Read in the same `page.evaluate` as the click: two `svg` in the plate, the Outgoing one `aria-hidden="true"`, a duration of 540 ms. After the change ends there is one `svg`, and its markup equals that of the same Step loaded under reduced motion.
+- **Backward and jump.** Unnoticed to Broken, Caught to Unnoticed and Broken to Caught leave one `svg` at once.
+- **Frames.** At each frame of the Appearance, the Wake and the Decay (sampled with `requestAnimationFrame`), the plate box and the width and height of each `svg` equal those before.
+- **Reduced motion.** `prefers-reduced-motion: reduce` records no `startViewTransition` call, `getAnimations()` is empty, and the route and the Step change at once.
+- **Self-check.** `motionMismatch(actual, expected)` returns a message for a difference of one unit (179 against 180, or 1 drawing against 2), and `undefined` for equal values. One test calls it with such pairs, so the file can fail.
+
+## Conflicts with committed tests and how the design meets them
+
+A search of `apps/viewer/test`, `e2e` and `src` for `transition`, `animation`, `getAnimations`, `creature--`, `.replay__plate`, `SCREEN_NAMES`, `startViewTransition` and the files that read `motion.css` found these readers. Each was read, not guessed.
+
+1. **`motion.test.tsx` (sealed).** It reads the erase duration (600) and `ERASE_MS`, the greedy regex over the reduced-motion block (10.7), and that `motion.css` holds no gradient. The group adds no gradient, keeps the erase rule and adds declarations inside the block, so the regex still captures its declarations. Passes.
+2. **`tokens.design.test.ts` and `tokens.test.ts` (sealed).** They read `tokens.css` only. The tokens stay in `motion.css`. Passes.
+3. **`frame-rules.test.ts` (sealed).** It merges the `:root` custom properties of all sheets. Extra tokens are harmless. Passes.
+4. **`class-rules.test.ts` (sealed).** Every class in a `className` needs a selector. The group adds each class and its selector together in one task. Passes.
+5. **`no-inline-style.test.ts` and `no-raw-colour.test.ts` (sealed).** The group writes no `style` attribute and no colour in a motion rule. Passes.
+6. **`prose-font-scope-specimen`, `-plain` and `-hunt` (sealed).** They read that no transition or animation is declared under those screens. The motion rules sit under `.replay` and on the root pseudo-elements. Passes.
+7. **`Hunt.no-animation.test.tsx` (sealed).** It reads class names on the History screen. No new class appears there. Passes.
+8. **`creature-sizes-landing.test.tsx` (sealed).** It expects one `.replay__plate svg` on the first render. The Outgoing drawing exists only after a forward change with a duration above 0, and jsdom has none. Passes.
+9. **`story-prop.test.tsx` (sealed).** `Landing` still gets the Story. Not changed. Passes.
+10. **`cross-cutting.screens.test.tsx` (sealed, from group 8).** 3.6 (no numeric literal in `Landing.tsx`) and 11.9 (no storage words in the source). The group does not edit `Landing.tsx`, and the new source files avoid those words. Passes.
+11. **`run-context.test.tsx` and the `ScreenFrame` tests (sealed).** jsdom has no `startViewTransition`, so `useHashRoute` takes the direct path with a synchronous `flushSync`. `subscribeHash`, `getHash` and `routeOfHash` are not edited. Passes.
+12. **`reduced-motion.e2e.ts` (sealed).** It reads `getAnimations()` under reduce only. Under reduce no motion runs. Passes.
+13. **`bar-layout` (17.11), `verdict-pages` (18.30), `autopsy-pages` (27.13), `history-layout` (32.11), `plain-view-layout` (34.10) (sealed browser tests).** They read the computed values of elements, not pseudo-elements. No element gets a transition or an animation. Passes.
+14. **`landing-creature-fit.e2e.ts` 41.6 (sealed).** It clicks a toggle and reads `.replay__plate-inner .creature svg` with `.first()`. During a change two svg of equal size exist, so width and height hold, and the frame box is compared across Steps and does not move. Passes.
+15. **`landing-replay-layout` and `landing-finish` (sealed).** They read the plate box and the CSS of `.replay__plate-inner .creature`. Both drawings carry the same classes and the grid keeps the box. Passes.
+16. **`landing-numbers.e2e.ts` (sealed).** It reads `innerText`. The Outgoing svg title is not visible text. Passes.
+
+No committed test other than the three retired files blocks a point of Requirements 50 to 52. The three retired files are the only ones the owner approved.
+
+**Residual risks named for the owner.**
+
+- Sealed browser tests that click during the 180 ms cross-fade retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail.
+- For 400 ms after load, the svg of the Landing is at a lower opacity and offset by `--motion-rise`. The sealed fit tests read svg width and height only, which a transform does not change.
+- If any test above fails in the task that runs the browser suite, the task stops, names that test and leaves the decision to the owner. It does not narrow a point without saying so (Requirement 53, criterion 6).
+
+**Remarks on the requirements, where the design needs the owner to know.**
+
+1. **Requirement 52, criterion 1 and 53, criterion 5.** The criteria say "the Drawings of the plate" are the elements the motion rules name. The Wake lifts the lids and the Decay fades the eyes, which are elements inside the Outgoing svg (`path[data-kind="eye"]` and `circle`). The design reads these as parts of the Drawing and names them in the rules. Criterion 53.5 is met in that reading; if the owner wants the exception stated per element, the words of the criterion would need to change.
+2. **Requirement 52, criterion 1, "the body SHALL NOT change".** The Incoming svg fades in from 30 percent over the identical Outgoing body, so for a few frames the same body is drawn twice at partial opacity. Anti-aliased edges can look a little heavier. The design accepts this because it keeps `drawLayers` and every drawing file untouched (sealed group 7 tests). The browser test compares the final markup, not these frames.
+3. **Requirement 52, criterion 2.** "The eyes go out" needs every `circle` of a living survivor to be an eye part. This is true in the files read, and the precondition test of the task checks it for the seven Species at the three Levels. If it is false, the task stops and reports.
+4. **Requirement 52, criterion 1, "lift by at most `--motion-rise`".** `--motion-rise` is 6px, and a CSS `translateY` on an SVG child is in the user units of the drawing, which the viewBox scales. The lift is therefore at most 6 units on the page scale, not exactly 6 screen pixels. The words "at most" in the requirement cover this.
+5. **Requirement 50, criterion 2 and 3, `view-transition-name`.** The design sets no name on any element and uses the root group only. The root snapshot includes the bar, so the bar cross-fades with the rest of the page but stays in place, because old and new bars are identical. This meets "the bar SHALL stay where it is".
+6. **Requirement 55, criterion 2.** The requirement reads the fade "as an animation of about 180 ms on the pseudo-elements". The design reads it from `getAnimations()` once the transition is ready, with `getComputedTiming()`. Chromium reports the UA fade there with the duration from `--motion-screen`.
+
+No other requirement of 50 to 55 is found wrong.
+
+## Pull-request grouping: Group 10
+
+One pull request, 7 work tasks (50 to 56) and a separate checkpoint (task 57), after the last task of group 9. The shared rules of task 15.1 and the rules of the later groups apply: tests first in new files, appending to no committed test file, the browser command, one command per validation line, the commit chain.
+
+| Task | Work | Files it touches |
+| --- | --- | --- |
+| 50 | Delete the three Motion files, and nothing else. The commit body names each file, its number of tests and its criteria (Requirement 54, criterion 2). `npm run check` passes with it. | `test/screens/landing/Replay.design.test.tsx`, `test/screens/landing/CreaturePlate.test.tsx`, `e2e/landing-steps.e2e.ts` (deleted) |
+| 51 | The Motion tokens and the transition between screens. Tests first, then `motion.css` tokens and pseudo-element rules, `screen-of-route.ts`, `screen-transition.ts` and the wiring in `run-context.tsx`. Property 48. | `src/styles/motion.css`, `src/app/screen-of-route.ts`, `src/app/screen-transition.ts`, `src/app/run-context.tsx`, and the new tests of `test/app/` and `test/styles/` |
+| 52 | The Appearance on load. `visit.ts`, the `motion` prop of `Creature`, the class and keyframe, the `appear` state in `CreaturePlate`. | `src/screens/landing/visit.ts`, `src/screens/landing/CreaturePlate.tsx`, the file of `Creature`, `src/styles/motion.css`, the new tests |
+| 53 | The change between Steps. The `survivor-circles` precondition test first, then `plate-change.ts`, `motion-tokens.ts`, the Outgoing drawing and timer in `CreaturePlate`, the grid and the four keyframes. Property 47. | `src/screens/landing/plate-change.ts`, `src/app/motion-tokens.ts`, `src/screens/landing/CreaturePlate.tsx`, the style sheet of the Replay, `src/styles/motion.css`, the new tests |
+| 54 | The two unit successors, `Replay.design.motion.test.tsx` and `CreaturePlate.motion.test.tsx`, written after the code that they read exists. | The two new test files |
+| 55 | The browser successor `landing-steps.motion.e2e.ts`. | `e2e/landing-steps.motion.e2e.ts` |
+| 56 | The browser test of the three moves and of reduced motion, `motion-moves.e2e.ts`, with its self-check, run with `npm run test:browser -w trick-or-test-viewer`. | `e2e/motion-moves.e2e.ts` and one helper file if needed |
+| 57 | A checkpoint with no commit, a top-level task of its own and not part of 56. | None |
+
+A task that needs more than six source files is split. The group adds no dependency, no colour outside the tokens, no inline `style` attribute and no change to the steering files. It touches files under `apps/viewer` and `.kiro/specs/bestiary-story` only, and it edits no committed test file apart from the three deletions of task 50.

@@ -15,6 +15,9 @@ export const SCREEN_NAMES: Record<ScreenId, string> = {
 
 const APP_NAME = "Trick or Test";
 
+/** The document title of a screen (10.11). Also set at route change, before a transition (50.10). */
+export const screenTitle = (screen: ScreenId): string => `${SCREEN_NAMES[screen]} - ${APP_NAME}`;
+
 /**
  * Page_Frame of every screen (13.4, 13.5): the product mark, the single `<h1>` with the
  * Screen_Title, the navigation links and a bottom rule. The document title keeps the screen name
@@ -34,11 +37,11 @@ export function ScreenFrame({
   children: ReactNode;
 }) {
   const { run } = useRun();
-  const name = SCREEN_NAMES[screen];
+  const documentTitle = screenTitle(screen);
 
   useEffect(() => {
-    document.title = `${name} - ${APP_NAME}`;
-  }, [name]);
+    document.title = documentTitle;
+  }, [documentTitle]);
 
   const links = barLinks(screen, run !== undefined);
 

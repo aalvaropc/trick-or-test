@@ -7,10 +7,14 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
 import type { RunModel } from "../loader/run-model.js";
 import type { LoadError, Result } from "../loader/types.js";
 import type { Route } from "../router/routes.js";
 import { nextRunState, type RunOrigin, type RunState } from "./run-state.js";
+import { screenTitle } from "./ScreenFrame.js";
+import { screenOfRoute } from "./screen-of-route.js";
+import { linkHashOfClick, startScreenTransition } from "./screen-transition.js";
 import { getHash, getServerHash, routeOfHash, subscribeHash } from "./use-hash-route.js";
 
 export type RunContextValue = {
@@ -48,8 +52,47 @@ export function useRun(): RunContextValue {
   return value;
 }
 
+/**
+ * `subscribeHash` with the screen change wrapped in a view transition (50.2). It keeps the
+ * previous hash and, on each change, lets `startScreenTransition` run the page update once.
+ * `onChange` reads the current hash when it runs, so piled-up changes end on the last route.
+ */
+function subscribeWithTransition(onChange: () => void): () => void {
+  let previous = getHash();
+  // 50.11: the href of a link the visitor activated, until the next hash change.
+  let pendingLink: string | undefined;
+  const onClick = (event: MouseEvent): void => {
+    const href = linkHashOfClick(event);
+    pendingLink = href !== undefined && href !== getHash() ? href : undefined;
+  };
+  document.addEventListener("click", onClick);
+  const unsubscribe = subscribeHash(() => {
+    const from = screenOfRoute(routeOfHash(previous));
+    previous = getHash();
+    const animate = pendingLink !== undefined && pendingLink === previous;
+    pendingLink = undefined;
+    const to = screenOfRoute(routeOfHash(previous));
+    // 50.10: the title is right before the cross-fade starts. ScreenFrame sets it too.
+    document.title = screenTitle(to);
+    startScreenTransition({
+      from,
+      to,
+      update: () => flushSync(onChange),
+      doc: document,
+      reduced:
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      animate,
+    });
+  });
+  return () => {
+    document.removeEventListener("click", onClick);
+    unsubscribe();
+  };
+}
+
 /** The current route, re-parsed from `location.hash` on every `hashchange`. */
 export function useHashRoute(): Route {
-  const hash = useSyncExternalStore(subscribeHash, getHash, getServerHash);
+  const hash = useSyncExternalStore(subscribeWithTransition, getHash, getServerHash);
   return useMemo(() => routeOfHash(hash), [hash]);
 }

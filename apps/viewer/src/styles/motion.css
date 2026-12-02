@@ -1,3 +1,23 @@
+:root {
+  --motion-screen: 180ms;
+  --motion-appear: 400ms;
+  --motion-step: 540ms;
+  --motion-rise: 6px;
+  --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The cross-fade between screens uses the root view transition. The user agent
+   supplies the keyframes; only the timing is set here. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--motion-screen);
+    animation-timing-function: var(--motion-ease-in-out);
+  }
+}
+
 /* Erase-to-bones: a creature that has just been killed loses its fill and
    thins its strokes. CSS only, 600ms, one at a time (see Creature.tsx). */
 @keyframes erase-to-bones {
@@ -22,11 +42,105 @@
   animation: none;
 }
 
+/* The creature of the Landing rises into its plate once per Visit (bestiary-story 51).
+   Two classes and an element beat `.replay *`. */
+@keyframes creature-appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.replay .creature--appear svg {
+  animation: creature-appear var(--motion-appear) var(--motion-ease-out) 1 both;
+}
+
+/* The Step motion of the plate (bestiary-story 52). Only opacity and the lift of the lids by
+   --motion-rise change; the svg is never scaled or moved. Each rule has three classes and an
+   element, which beat `.replay *`. */
+@keyframes wake-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  40%,
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-rise) * -1));
+  }
+}
+
+@keyframes wake-in {
+  from,
+  30% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Shared by the eyes (the first 35 percent) and the living drawing (the rest). */
+@keyframes decay-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes decay-in {
+  from,
+  35% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.replay .creature--wake-out path[data-kind="eye"] {
+  animation: wake-out var(--motion-step) var(--motion-ease-in-out) 1 both;
+}
+
+.replay .creature--wake-in svg {
+  animation: wake-in var(--motion-step) var(--motion-ease-out) 1 both;
+}
+
+.replay .creature--decay-out circle {
+  animation: decay-out calc(var(--motion-step) * 0.35) var(--motion-ease-in-out) 1 both;
+}
+
+.replay .creature--decay-out svg {
+  animation: decay-out calc(var(--motion-step) * 0.65) var(--motion-ease-in-out)
+    calc(var(--motion-step) * 0.35) 1 both;
+}
+
+.replay .creature--decay-in svg {
+  animation: decay-in var(--motion-step) var(--motion-ease-in-out) 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }

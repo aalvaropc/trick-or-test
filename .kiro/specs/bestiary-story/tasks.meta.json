@@ -15,6 +15,10 @@
     "30.2 Rewrite the History shell: headline, lead, legend, one row per run and the foot": {
       "status": "passed",
       "lastRunTimestamp": 1796196561127
+    },
+    "53. The change between Steps": {
+      "status": "passed",
+      "lastRunTimestamp": 1796234010410
     }
   },
   "executionHistory": {
@@ -860,6 +864,60 @@
         "executionId": "9d6acab9-5cdc-4214-96bc-1dac7caacbca",
         "chatSessionId": "sess_dcf55d6e-76e3-4100-882a-23e0588358db",
         "timestamp": 1796228344900
+      }
+    ],
+    "50. Group 10 start: retire the three tests that forbid motion": [
+      {
+        "executionId": "67b74e5d-234c-4488-becf-9736b1e7b8a8",
+        "chatSessionId": "sess_c4d73e4f-a7e7-4107-bbfc-0ba5648cdb2e",
+        "timestamp": 1796230352373
+      }
+    ],
+    "51. The Motion tokens and the cross-fade between screens": [
+      {
+        "executionId": "d8cc1966-b0de-4c4a-aef8-21b59f0c570b",
+        "chatSessionId": "sess_3d313c7e-27d5-464c-b345-639049b09a3e",
+        "timestamp": 1796230765461
+      }
+    ],
+    "52. The Appearance of the Landing creature on load": [
+      {
+        "executionId": "696a88c2-811a-46eb-a8b3-c17fbcda9e85",
+        "chatSessionId": "sess_efc6aea7-06b4-417e-8765-d1804e295bbd",
+        "timestamp": 1796233120367
+      }
+    ],
+    "53. The change between Steps": [
+      {
+        "executionId": "a30766d5-240a-41f7-bc3a-20a1b57ef2ea",
+        "chatSessionId": "sess_cc49fdc3-f8f7-4f16-a8dd-5ebf03aa3703",
+        "timestamp": 1796233659189
+      },
+      {
+        "executionId": "04d53860-0bce-43ef-8d53-491df615ef8b",
+        "chatSessionId": "sess_cc49fdc3-f8f7-4f16-a8dd-5ebf03aa3703",
+        "timestamp": 1796233904980
+      }
+    ],
+    "54. Write the successors of `Replay.design.test.tsx` and `CreaturePlate.test.tsx`": [
+      {
+        "executionId": "841b915d-f0bf-4836-bd2e-3125f0e44695",
+        "chatSessionId": "sess_0adcb42a-9d14-46bd-844a-f5c2ad5a6d51",
+        "timestamp": 1796234452260
+      }
+    ],
+    "55. Write the browser successor of `landing-steps.e2e.ts`": [
+      {
+        "executionId": "2a580d35-5e90-44ca-9392-84d4406df9db",
+        "chatSessionId": "sess_08d04e4e-c541-415f-9ba0-af11ba50eaf7",
+        "timestamp": 1796234963136
+      }
+    ],
+    "56. Read the three moves and reduced motion in a browser": [
+      {
+        "executionId": "3bc4b01c-5336-4d21-85ef-da02d72864e7",
+        "chatSessionId": "sess_26110a70-09df-40a4-a675-077011a8f2c7",
+        "timestamp": 1796235525780
       }
     ]
   }
