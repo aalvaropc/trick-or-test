@@ -247,37 +247,8 @@
 }
 
 /* Hunt (13.17, 13.18) */
-.hunt__timeline {
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-  padding: 0 0 0 1.5rem;
-  border-left: 1px solid var(--rule);
-  list-style: none;
-}
-
-.hunt__entry {
-  display: grid;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--panel);
-}
-
-.hunt__entry > p,
 .hunt__blocked {
   margin: 0;
-}
-
-.hunt__time,
-.hunt__commit {
-  font-family: var(--font-data);
-  font-size: var(--text-small);
-}
-
-.hunt__time {
-  color: var(--mist);
 }
 
 .hunt__survivors-count {
@@ -400,9 +371,6 @@
 .species-legend {
   display: grid;
   gap: 1rem;
-}
-.hunt__survivors {
-  color: var(--bone-dim);
 }
 
 /* Replay (bestiary-story 2 and 3). DOM order is the 375px order; the wide layout is CSS only. */

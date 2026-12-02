@@ -1,66 +1,282 @@
-/* The History (Requirements 30 to 32). Every rule sits under the screen scope.
-   Structure only here; the measures of Requirement 32 follow in a later task.
+/* The History (Requirements 30 to 32 and 35). Every rule sits under the screen scope.
    No transition, no animation, no gradient, no shadow, no filter. */
+
+/* The page frame (32.1, Requirement 18 criterion 1 restated) and the ligatures (35.10). */
+.page[data-screen="hunt"] {
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 56px;
+}
+
+.page[data-screen="hunt"] {
+  font-variant-ligatures: none;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="hunt"] {
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-bottom: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="hunt"] {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+/* The h1 (Requirement 18 criterion 2 restated). */
+.page[data-screen="hunt"] .page__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 4.2vw, 54px);
+  line-height: 1.06;
+  color: var(--bone);
+}
+
+.page[data-screen="hunt"] .page__main {
+  gap: 0;
+  margin-top: 10px;
+}
+
+/* The lead (32.2): 18px, line height 1.5, bone-dim, 10px under the h1. */
 .page[data-screen="hunt"] .hunt__lead {
   margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--bone-dim);
 }
+
+/* The legend (32.2): data font, 8px between a Seal and its word, 24px between entries. */
 .page[data-screen="hunt"] .hunt__legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
 }
+
 .page[data-screen="hunt"] .hunt__legend-entry {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
+
 .page[data-screen="hunt"] .hunt__legend-grouped {
   color: var(--mist);
 }
-.page[data-screen="hunt"] .hunt__run-column {
+
+.page[data-screen="hunt"] .hunt__legend svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
   min-width: 0;
 }
+
+/* The timeline box model (32.3). */
+.page[data-screen="hunt"] .hunt__timeline {
+  display: block;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+/* A row: one column narrow, the Run column of 216px and the Detail column from 768px. */
+.page[data-screen="hunt"] .hunt__entry {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.page[data-screen="hunt"] .hunt__entry:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="hunt"] .hunt__entry {
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+/* The Run column (32.4). */
+.page[data-screen="hunt"] .hunt__run-column {
+  min-width: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="hunt"] .hunt__run-column p {
+  margin: 0;
+}
+
+.page[data-screen="hunt"] .hunt__run-column p:first-child {
+  font-weight: 700;
+}
+
+.page[data-screen="hunt"] .hunt__time {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="hunt"] .hunt__run-column p:last-child {
+  color: var(--mist);
+}
+
+.page[data-screen="hunt"] .hunt__commit {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+/* The Detail column: 10px between its parts (32.6). */
 .page[data-screen="hunt"] .hunt__detail {
   display: flex;
   flex-direction: column;
+  gap: 10px;
   min-width: 0;
 }
+
+/* The Seal strip (32.5). */
 .page[data-screen="hunt"] .hunt__seals {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px 14px;
+  min-width: 0;
 }
+
 .page[data-screen="hunt"] .hunt__seal-group {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
+  min-width: 0;
 }
+
+.page[data-screen="hunt"] .hunt__seal-group > span {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+
+.page[data-screen="hunt"] .hunt__seal-group svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+}
+
 .page[data-screen="hunt"] .hunt__seal-number {
   margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
 }
-.page[data-screen="hunt"] .hunt__seal-group svg {
-  width: 18px;
-  height: 18px;
-}
-.page[data-screen="hunt"] .hunt__legend svg {
-  width: 18px;
-  height: 18px;
-}
-.page[data-screen="hunt"] .hunt__coverage {
+
+/* The Coverage line and the Result line (32.6). */
+.page[data-screen="hunt"] .hunt__coverage,
+.page[data-screen="hunt"] .hunt__survivors {
   margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
 }
+
 .page[data-screen="hunt"] .hunt__unguarded {
   color: var(--ember);
+  font-weight: 700;
 }
+
 .page[data-screen="hunt"] .hunt__through {
   display: inline;
 }
-.page[data-screen="hunt"] .hunt__newly-caught {
-  margin: 0;
+
+.page[data-screen="hunt"] .hunt__through[data-got-through="some"] {
+  color: var(--ember);
+  font-weight: 700;
 }
+
+.page[data-screen="hunt"] .hunt__through[data-got-through="0"] .hunt__survivors-count {
+  color: var(--bone);
+}
+
+.page[data-screen="hunt"] .hunt__newly-caught,
 .page[data-screen="hunt"] .hunt__newly-guarded {
   margin: 0;
+  font-size: 16px;
 }
+
+/* The killed row and the summary (32.7). */
+.page[data-screen="hunt"] .hunt__killed li {
+  min-width: 0;
+}
+
+.page[data-screen="hunt"] .hunt__killed a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.page[data-screen="hunt"] .hunt__entry details > .hunt__killed {
+  margin-top: 8px;
+}
+
+.page[data-screen="hunt"] .hunt__entry summary {
+  box-sizing: border-box;
+  display: list-item;
+  min-height: 44px;
+  padding: 10px 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The foot (32.2): 16px, bone-dim, 32px under the last row. */
 .page[data-screen="hunt"] .hunt__foot {
   display: block;
+  margin-top: 32px;
 }
+
 .page[data-screen="hunt"] .hunt__foot-note {
   margin: 0;
+  font-size: 16px;
+  color: var(--bone-dim);
+}
+
+/* The prose (35.10): IBM Plex Sans at weight 400, one rule for each class of the table. */
+.page[data-screen="hunt"] .hunt__lead {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="hunt"] .hunt__newly-caught {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="hunt"] .hunt__newly-guarded {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="hunt"] .hunt__foot-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
 }
