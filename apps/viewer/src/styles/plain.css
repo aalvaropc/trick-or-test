@@ -63,6 +63,9 @@
   flex-wrap: wrap;
   gap: 12px 32px;
   margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
 .page[data-screen="plain"] .state-counts > div {
@@ -101,14 +104,25 @@
 
 .page[data-screen="plain"] .table-scroll th button,
 .page[data-screen="plain"] .table-scroll th[aria-sort] button {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   min-height: 44px;
+  line-height: 44px;
   color: var(--bone);
   font-weight: 700;
+  letter-spacing: normal;
   text-align: left;
   text-decoration: underline;
+  text-transform: none;
   white-space: nowrap;
+}
+
+/* 34.12: the direction word is an atomic inline box, so the underline of the button does not
+   reach it, and a margin of 1ch is the one visible space (the space in the markup collapses). */
+.page[data-screen="plain"] .table-scroll th button span {
+  display: inline-block;
+  color: var(--mist);
+  margin-left: 1ch;
+  text-decoration: none;
 }
 
 .page[data-screen="plain"] .table-scroll td:nth-child(1),
