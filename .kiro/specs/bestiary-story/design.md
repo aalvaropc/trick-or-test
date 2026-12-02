@@ -3388,3 +3388,46 @@ One pull request, 5 work tasks (45.1 to 45.5) and a separate checkpoint, top-lev
 6. 46 A checkpoint with no commit, a top-level task of its own and not part of 45.5.
 
 A task that needs more than six source files is split. Files outside `apps/viewer` and `.kiro/specs/bestiary-story` are not changed, and no task of this group touches `bestiary.md`.
+# Group 9: the link "This page's spec" (Requirements 48 and 49)
+This part of the design covers the ninth message. Groups 1 to 8 above do not change, except where this group supersedes a sentence, which is named under "What group 9 supersedes". Behaviour and exact values are in `requirements.md` (Requirements 48 and 49). This part records the change of one value, the retirement map and the audit against committed tests.
+## Group 9 overview
+Decisions:
+1. **One value changes.** In `apps/viewer/data/story.json`, the `path` of the Link_Entry "This page's spec" in "Built inside Kiro." becomes `.kiro/specs/bestiary-story/tasks.md`. Its `text` and its `description` stay. No other line of the file changes.
+2. **No source code changes.** The Landing_Screen builds each address from the Story_File (Requirement 7, criterion 5), so the new address follows from the new path. The type of the entry, `src/loader/story.ts` and every component stay as they are.
+3. **The target exists.** `.kiro/specs/bestiary-story/tasks.md` is in the working tree, so the existence check of Requirement 7, criterion 9 holds. The entry carries no line, so no Line_Text applies.
+4. **One test retires and is written again, one for one.** Its rules do not weaken (Requirement 49).
+5. **No new dependency, token, style or `style` attribute.** The group touches `apps/viewer` and `.kiro/specs/bestiary-story` only.
+## What group 9 supersedes
+This sentence of the earlier groups stays in place and is overridden for the target of "This page's spec" alone, as Requirement 48, criterion 7 states:
+- Requirement 7, criterion 9 and the task 4.1 sentence that copies it: the five targets with no line list `.kiro/specs/bestiary-viewer/tasks.md`. The target reads `.kiro/specs/bestiary-story/tasks.md` from this group on. The criterion carries the mark "Edited by the ninth message".
+## Retirement map (Requirement 49)
+The file `test/loader/story-links.test.ts` deletes in task 47, which does nothing else. Its 5 tests map as follows, one line each. The successor `test/loader/story-links.spec-link.test.ts` keeps the fixtures of the retired file unchanged (`viewerRoot`, `repoRoot`, `file`, `entries`, `linksOf`, `fileLinks`, `lineLinks`, `linesOf`) and the criterion prefix and the whole name of each test. The only change allowed is the one path in the list of the five targets.
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 | `7.9 every path of a Link_Entry exists` | Same name and body. |
+| 2 | `7.9 every file holds at least the line its Link_Entry names` | Same name and body. |
+| 3 | `7.9 every line text equals that line with the spaces at both ends removed` | Same name and body. |
+| 4 | `7.9 the committed targets are those of criterion 7.9, including line 194 for validation.test.ts and the commit 51dfc4dbdaa604a607a1530bcfb582e00bd6eccf` | Same name and body. In the `toEqual` list of the five targets, the third path reads `.kiro/specs/bestiary-story/tasks.md`. Every other assertion of the test, the `sourceLink` and `testLink` with their lines and texts and the two commit links included, is unchanged. |
+| 5 | `7.9 the Repository_Address and the Repository_Branch are the committed values` | Same name and body. |
+The successor holds no test that is not a mapped one. Test 4 already fails on the old path once the list changes, which is the proof that the successor can fail (Requirement 49, criterion 6). The old path is written in no assertion of the successor.
+**Order inside task 48.** The successor is created first and run: tests 1 to 3 and 5 pass and test 4 fails, on the third path of the list. Then `story.json` changes and the file runs again: all 5 pass. The two files go in one commit.
+**Line links stay true.** Tests 2 and 3 read the two entries with a line (`arbitraries.ts` line 37 and `validation.test.ts` line 194) against the working tree. `validation.test.ts` line 194 is `{ kind: 'fixed', amountCents: -100, minSubtotalCents: 0 },`, and the group touches neither file.
+## Correctness Properties
+Property-based testing does not apply to this group. The change is one string in a data file, with no input space to generate. The value is checked by the successor's list of five targets, by example.
+## Error handling (Group 9)
+There is no new runtime path. The Landing_Screen builds the address as before. If the path did not exist, test 1 of the successor would fail.
+## Testing strategy (Group 9)
+Tests are written first in a new file, one criterion for each name, and never in a committed file.
+| File (new) | Guards |
+| --- | --- |
+| `test/loader/story-links.spec-link.test.ts` | The 5 mapped tests (Requirement 49, criteria 4 to 6), with Requirement 48, criteria 1 and 3 through test 4 and test 1 |
+## Conflicts with committed tests and how the design meets them
+A search of `apps/viewer/test`, `e2e` and `src` for `bestiary-viewer/tasks.md` and for "This page's spec" found one reader:
+1. **`story-links.test.ts`.** It pins the old path in its list of five targets. It is the retired file, deleted in task 47.
+`story.test.ts` (Requirement 7, criterion 8) reads the limits of the Story_File, not the targets, and is not touched. `apps/viewer/dist/` holds a built copy of the old path. It is generated and is not edited. No committed test other than the retired file blocks a criterion.
+## Pull-request grouping: Group 9
+One pull request, 2 work tasks (47 and 48) and a separate checkpoint, task 49, after the last task of group 8. The shared rules of task 15.1 and the rules of the later groups apply (tests first in new files, appending to no committed test file, one command per validation line, the commit chain).
+1. 47 The deletion of `story-links.test.ts`, and nothing else. The commit body names the file, its 5 tests and criterion 7.9 (Requirement 49, criterion 2). `npm run check` passes with it.
+2. 48 The successor `story-links.spec-link.test.ts` and the change of `story.json`. The successor is written first and fails on the old path, then the file changes.
+3. 49 A checkpoint with no commit, a top-level task of its own.
+Files outside `apps/viewer` and `.kiro/specs/bestiary-story` are not changed, and no task of this group touches `bestiary.md`.

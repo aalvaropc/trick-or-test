@@ -847,6 +847,20 @@
         "chatSessionId": "sess_94a86a85-3794-4946-a7ec-c9350a54ca7e",
         "timestamp": 1796216014844
       }
+    ],
+    "47. Group 9 start: retire the test that pins the old target of \"This page's spec\"": [
+      {
+        "executionId": "2492d323-cf4f-4dd2-8835-7896d5c46859",
+        "chatSessionId": "sess_ab60eb4f-98d0-4ca1-9734-714d56ce3299",
+        "timestamp": 1796228077868
+      }
+    ],
+    "48. Write the successor of `story-links.test.ts` and change the target of \"This page's spec\"": [
+      {
+        "executionId": "9d6acab9-5cdc-4214-96bc-1dac7caacbca",
+        "chatSessionId": "sess_dcf55d6e-76e3-4100-882a-23e0588358db",
+        "timestamp": 1796228344900
+      }
     ]
   }
 }

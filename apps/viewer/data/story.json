@@ -53,7 +53,7 @@
         {
           "link": {
             "text": "This page's spec",
-            "path": ".kiro/specs/bestiary-viewer/tasks.md"
+            "path": ".kiro/specs/bestiary-story/tasks.md"
           },
           "description": "every screen, one commit per task"
         },

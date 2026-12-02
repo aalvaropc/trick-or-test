@@ -6,13 +6,11 @@ import type { LinkEntry, StoryEntry } from "../../src/loader/story.js";
 
 const viewerRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const repoRoot = join(viewerRoot, "..", "..");
-
 const file = JSON.parse(readFileSync(join(viewerRoot, "data", "story.json"), "utf8")) as Record<
   string,
   StoryEntry
 >;
 const entries = Object.values(file);
-
 const linksOf = (e: StoryEntry): LinkEntry[] => [
   e.testsCommit,
   e.noticed.sourceLink,
@@ -20,18 +18,14 @@ const linksOf = (e: StoryEntry): LinkEntry[] => [
   e.noticed.commitLink,
   ...e.builtInKiro.entries.map((x) => x.link),
 ];
-
 type FileLink = Extract<LinkEntry, { path: string }>;
 type LineTarget = FileLink & { line: number; lineText: string };
-
 const fileLinks = (e: StoryEntry): FileLink[] =>
   linksOf(e).filter((l): l is FileLink => "path" in l);
 const lineLinks = (e: StoryEntry): LineTarget[] =>
   fileLinks(e).filter((l): l is LineTarget => "line" in l);
-
 const linesOf = (path: string): string[] =>
   readFileSync(join(repoRoot, path), "utf8").split(/\r?\n/);
-
 describe("story file link targets", () => {
   it("7.9 every path of a Link_Entry exists", () => {
     expect(entries.length).toBeGreaterThan(0);
@@ -41,7 +35,6 @@ describe("story file link targets", () => {
       }
     }
   });
-
   it("7.9 every file holds at least the line its Link_Entry names", () => {
     for (const e of entries) {
       const targets = lineLinks(e);
@@ -51,7 +44,6 @@ describe("story file link targets", () => {
       }
     }
   });
-
   it("7.9 every line text equals that line with the spaces at both ends removed", () => {
     for (const e of entries) {
       for (const l of lineLinks(e)) {
@@ -59,7 +51,6 @@ describe("story file link targets", () => {
       }
     }
   });
-
   it("7.9 the committed targets are those of criterion 7.9, including line 194 for validation.test.ts and the commit 51dfc4dbdaa604a607a1530bcfb582e00bd6eccf", () => {
     const commit = "51dfc4dbdaa604a607a1530bcfb582e00bd6eccf";
     for (const e of entries) {
@@ -78,7 +69,7 @@ describe("story file link targets", () => {
       expect(e.builtInKiro.entries.map((x) => (x.link as FileLink).path)).toEqual([
         ".kiro/specs/cart-pricing/requirements.md",
         ".kiro/specs/mutant-engine/requirements.md",
-        ".kiro/specs/bestiary-viewer/tasks.md",
+        ".kiro/specs/bestiary-story/tasks.md",
         ".kiro/steering/no-fake-tests.md",
         ".kiro/hooks/quality-gate.json",
       ]);
@@ -87,7 +78,6 @@ describe("story file link targets", () => {
       }
     }
   });
-
   it("7.9 the Repository_Address and the Repository_Branch are the committed values", () => {
     for (const e of entries) {
       expect(e.repositoryAddress).toBe("https://github.com/aalvaropc/trick-or-test");

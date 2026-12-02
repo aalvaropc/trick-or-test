@@ -1222,6 +1222,31 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 44.2, 45.4, 46.3_
   - _Validation: `npm run check` passes_
+- [x] 47. Group 9 start: retire the test that pins the old target of "This page's spec"
+  - Start from the updated main branch once the owner has merged Group 8. Group 9 is Requirements 48 and 49, the link "This page's spec", and one pull request. It has 2 work tasks (47 and 48) and a checkpoint (task 49).
+  - Shared rules for every task of Group 9 (tasks 47 to 49). The rules of the Conventions above, the rules shared under task 15.1 and the rules of the later groups apply unchanged: tests first, in new files, and seen to fail for the right reason; no committed test file is edited or appended to; one command on each `_Validation:` line; the commit chain of the Conventions with the `(Kiro)` author suffix and scope `viewer`, staging only the files the task names and never the three spec documents; JSON read with `jq` or `python3 -c` on one line with only the modules `json`, `sys` and `re`, never a heredoc, never a multi-line `python3 -c`, never a redirect, never a probe script; part of a file read with `sed -n`, `grep` or `head`, never `awk`, `fold` or `xargs`.
+  - Group 9 rules. The only file of the group other than the retired test and its successor is `apps/viewer/data/story.json`, and its only change is the `path` of the entry "This page's spec" of "Built inside Kiro." (Requirement 48). Its `text`, its `description` and every other entry stay as they are. No source file, no style sheet and no other test changes. A successor keeps every test of its retired file, one for one, with the same name, and no assertion is removed, loosened or made conditional. Sealed tests that every task of Group 9 leaves untouched and keeps green: every committed test of Groups 1 to 8 outside the retired file, `story.test.ts` among them. IF one fails, stop, name the test and the task, change nothing and report to the owner.
+  - Delete `apps/viewer/test/loader/story-links.test.ts` (5 tests) with the file delete tool and change no other file. The owner approved the retirement of this file and of no other. No new test is written in this commit.
+  - The commit holds only this deletion. Its subject is `test(viewer): retire the test that pins the old target of the spec link`. Its body names the file, its 5 tests and the criterion of this spec it guarded: 7.9 (its list of the five targets of "Built inside Kiro." pins the old path `.kiro/specs/bestiary-viewer/tasks.md` for "This page's spec"). The body also says that every rule of the file comes back one for one in a new file, written by task 48 of the `bestiary-story` spec.
+  - AUDIT: no other committed test reads the file. The rules it guards beyond the path (every path exists, every file holds the line a link names, every line text matches, the line 194 of `validation.test.ts` and the commit `51dfc4dbdaa604a607a1530bcfb582e00bd6eccf`, the Repository_Address and the Repository_Branch) are unguarded between this commit and task 48, so the owner merges the group as one pull request.
+  - _Requirements: 49.1, 49.2, 49.3_
+  - _Validation: `npm run check` passes with this commit applied_
+- [x] 48. Write the successor of `story-links.test.ts` and change the target of "This page's spec"
+  - Tests first, in the new file `apps/viewer/test/loader/story-links.spec-link.test.ts`, with the fixtures of the retired file copied unchanged (`viewerRoot`, `repoRoot`, `file`, `entries`, `linksOf`, `fileLinks`, `lineLinks`, `linesOf`). The 5 tests of the retired file, one for one, each with its old name: `7.9 every path of a Link_Entry exists`; `7.9 every file holds at least the line its Link_Entry names`; `7.9 every line text equals that line with the spaces at both ends removed`; `7.9 the committed targets are those of criterion 7.9, including line 194 for validation.test.ts and the commit 51dfc4dbdaa604a607a1530bcfb582e00bd6eccf`; `7.9 the Repository_Address and the Repository_Branch are the committed values`. The only change is the third path of the `toEqual` list of the five targets in the fourth test, which reads `.kiro/specs/bestiary-story/tasks.md`. Every other assertion of that test is unchanged: the commit `51dfc4dbdaa604a607a1530bcfb582e00bd6eccf` for `testsCommit` and `commitLink`, `examples/pricing/test/helpers/arbitraries.ts` line 37 with its line text for `sourceLink`, `examples/pricing/test/validation.test.ts` line 194 with its line text for `testLink`, and no `line` on the five entries. Keep `toBe`, `toEqual` and `toMatchObject` and loosen no matcher. The old path is written in no assertion.
+  - Run the file and see it fail for the right reason before any change to `story.json`: the fourth test fails on the third path of the list (the file holds the old path), and the other four pass. IF another test fails, stop and report.
+  - Then edit `apps/viewer/data/story.json` with the file editing tools: set the `path` of the entry whose link text is "This page's spec" to `.kiro/specs/bestiary-story/tasks.md`. Change no other line: the `text` and the `description` ("every screen, one commit per task") stay, and so does every other entry. Run the file again and see all 5 tests pass.
+  - AUDIT: `story.test.ts` reads the limits of the Story_File and holds no target, so it passes unedited. No other committed test reads `bestiary-viewer/tasks.md`. `apps/viewer/dist/` is generated and is not edited.
+  - Stage exactly `apps/viewer/data/story.json` and `apps/viewer/test/loader/story-links.spec-link.test.ts`. Commit subject `fix(viewer): point the spec link of the Landing to the spec that built it`.
+  - Run `npm run check` yourself before the commit.
+  - _Requirements: 48.1, 48.2, 48.3, 48.4, 48.5, 48.6, 48.7, 49.4, 49.5, 49.6, 49.7_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/loader/story-links.spec-link.test.ts` passes_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/loader/story.test.ts` still passes unedited_
+- [x] 49. Checkpoint - Group 9 complete
+  - Run `npm run check` at the root. It must pass. If a sealed test fails (the files of Groups 1 to 8 included), stop, name it and report to the owner under the sealed-test convention.
+  - Check that `apps/viewer/test/loader/story-links.test.ts` is gone, that its successor holds 5 tests, and that `story.json` is the only other file the group changed, with the `path` of "This page's spec" as its only change. Make no commit and change no tracked file. The owner reads the link on the Landing, then merges Group 9.
+  - Ensure all tests pass, ask the user if questions arise.
+  - _Requirements: 48.4, 49.3_
+  - _Validation: `npm run check` passes_
 
 ## Notes
 
@@ -1236,6 +1261,7 @@ Conventions for every task:
 - `plain-numbers.e2e.ts` stays sealed, and nothing drawn on the Plain view may break it.
 - Group 7 (tasks 38 to 44, Requirements 37 to 43) is the new drawings of the creatures and one more pull request. Its property tests (Properties 41 to 46, written in tasks 39.1, 39.2, 40.1 and 41.1 as the design places them) are required, never optional. Property 41 is the level, 42 the paint, 43 the seed, 44 the well-formed drawing, 45 the closed eyes, 46 the pupil in its ring. Of the group, only task 43.2 touches `.kiro/steering/bestiary.md`, and it has no property test.
 
+- Group 9 (tasks 47 to 49, Requirements 48 and 49) is the link "This page's spec" and one more pull request. Property tests do not apply: the change is one string of a data file, checked by the successor of the retired link test. The checkpoint is task 49 and makes no commit.
 ## Task Dependency Graph
 
 ```json
@@ -1341,7 +1367,9 @@ Conventions for every task:
     { "id": 97, "tasks": ["45.2"] },
     { "id": 98, "tasks": ["45.3"] },
     { "id": 99, "tasks": ["45.4"] },
-    { "id": 100, "tasks": ["45.5"] }
+    { "id": 100, "tasks": ["45.5"] },
+    { "id": 101, "tasks": ["47"] },
+    { "id": 102, "tasks": ["48"] }
   ]
 }
 ```
