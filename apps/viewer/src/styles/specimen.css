@@ -1,0 +1,152 @@
+/* The Autopsy (Requirements 22 and 23). Structural rules only; the numbers of Requirement 27 come
+   with the composition task. Every rule sits under the screen scope. No transition, no animation. */
+.page[data-screen="specimen"] .specimen__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.page[data-screen="specimen"] .specimen__plate-column {
+  min-width: 0;
+}
+
+.page[data-screen="specimen"] .specimen__body {
+  min-width: 0;
+}
+
+.page[data-screen="specimen"] .specimen__caption {
+  font-family: var(--font-data);
+}
+
+.page[data-screen="specimen"] .specimen__seal-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.page[data-screen="specimen"] .specimen__seal-text {
+  min-width: 0;
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="specimen"] .specimen__failed-count {
+  margin: 12px 0 0;
+  font-family: var(--font-data);
+  color: var(--mist);
+}
+
+.page[data-screen="specimen"] .specimen__promise-line {
+  margin: 0;
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="specimen"] .specimen__promise-id {
+  color: var(--bone);
+}
+
+.page[data-screen="specimen"] .specimen__foot {
+  margin: 44px 0 0;
+}
+
+.page[data-screen="specimen"] .specimen__foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* The bug (Requirement 24). */
+.page[data-screen="specimen"] .specimen__description {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="specimen"] .specimen__where {
+  margin: 0 0 12px;
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="specimen"] .specimen__change-note {
+  margin: 8px 0 0;
+  font-family: var(--font-data);
+  color: var(--mist);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="specimen"] .specimen__change-box {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+}
+
+.page[data-screen="specimen"] .specimen__change-row td {
+  padding: 2px 8px;
+  vertical-align: top;
+}
+
+.page[data-screen="specimen"] .specimen__change-number {
+  color: var(--mist);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-screen="specimen"] .specimen__change-sign {
+  width: 1ch;
+}
+
+.page[data-screen="specimen"] .specimen__change-line {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.page[data-screen="specimen"] .specimen__change-text {
+  font-family: var(--font-data);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.page[data-screen="specimen"] .specimen__change-text del {
+  text-decoration: line-through;
+}
+
+.page[data-screen="specimen"] .specimen__same-line-sentence {
+  margin: 20px 0 8px;
+}
+
+.page[data-screen="specimen"] .specimen__same-line {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="specimen"] .specimen__same-line-row {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page[data-screen="specimen"] .specimen__same-line-text {
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.page[data-screen="specimen"] .specimen__same-line-state {
+  margin: 0;
+  font-family: var(--font-data);
+  color: var(--mist);
+}
+
+.page[data-screen="specimen"] .specimen__same-line-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

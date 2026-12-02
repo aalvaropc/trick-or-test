@@ -9,6 +9,7 @@ import "./styles/controls.css";
 import "./styles/screens.css";
 import "./styles/bar.css";
 import "./styles/verdict.css";
+import "./styles/specimen.css";
 import "./styles/motion.css";
 
 const container = document.getElementById("root");
