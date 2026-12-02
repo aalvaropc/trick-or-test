@@ -86,7 +86,7 @@ export type SpeciesLegendEntry = {
   count: number;
 };
 
-const LEGEND_TEXT: Record<Species, { body: string; type: string }> = {
+export const LEGEND_TEXT: Record<Species, { body: string; type: string }> = {
   Borderling: {
     body: "Thin, stretched along a horizontal boundary line, one limb across it",
     type: "Equality operator changed",
