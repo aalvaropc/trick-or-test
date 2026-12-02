@@ -21,6 +21,14 @@ export function ClaimsBlock({ model }: { model: RunModel }) {
         A claim is a note above a test that names the promises it validates.
       </p>
       {sentence === undefined ? null : <p className="claims__sentence">{sentence}</p>}
+      <ul className="claims__legend">
+        {claimsLegend(rows).map((item) => (
+          <li key={item.outcome} data-outcome={item.outcome}>
+            <span className="claim__mark" aria-hidden="true" />
+            <p className="claims__legend-text">{item.text}</p>
+          </li>
+        ))}
+      </ul>
       <ul className="claims__rows">
         {rows.map((row) => (
           <li className="claim" key={`${row.file ?? ""}::${row.name}`}>
@@ -39,14 +47,6 @@ export function ClaimsBlock({ model }: { model: RunModel }) {
                 </li>
               ))}
             </ul>
-          </li>
-        ))}
-      </ul>
-      <ul className="claims__legend">
-        {claimsLegend(rows).map((item) => (
-          <li key={item.outcome} data-outcome={item.outcome}>
-            <span className="claim__mark" aria-hidden="true" />
-            <p className="claims__legend-text">{item.text}</p>
           </li>
         ))}
       </ul>

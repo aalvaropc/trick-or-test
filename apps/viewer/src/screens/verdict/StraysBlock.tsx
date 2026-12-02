@@ -1,4 +1,5 @@
 import { Creature } from "../../bestiary/Creature.js";
+import { mutantHash } from "../../bestiary/mutant-hash.js";
 import type { RunModel } from "../../loader/run-model.js";
 import { buildStrayRows, straysHeading, twinsSentence } from "./strays.js";
 
@@ -15,8 +16,15 @@ export function StraysBlock({ model }: { model: RunModel }) {
       <p className="verdict__block-line">
         A stray is a change StrykerJS made from the code alone. It is not tied to a promise.
       </p>
-      <p className="verdict__block-line">One square per stray, grouped by species.</p>
-      {twins === undefined ? null : <p className="verdict__block-line strays__twins">{twins}</p>}
+      <p className="strays__note">
+        One square per stray, grouped by species.
+        {twins === undefined ? null : (
+          <>
+            {" "}
+            <span className="strays__twins">{twins}</span>
+          </>
+        )}
+      </p>
       <ul className="strays__rows">
         {rows.map((row) => (
           <li className="stray-row" key={row.species}>
@@ -44,23 +52,32 @@ export function StraysBlock({ model }: { model: RunModel }) {
                   <span className="stray-square" data-state="through" key={`t${i}`} />
                 ))}
               </div>
-              {row.gotThrough >= 1 ? (
-                <p className="stray-row__through-line">
-                  <span className="stray-row__through">{row.gotThrough} got through</span>
-                </p>
-              ) : null}
-              {row.links.length > 0 || row.moreLinks > 0 || row.moreSquares > 0 ? (
-                <div className="stray-row__links">
-                  {row.links.map((link) => (
-                    <a href={`#/mutant/${link.id}`} aria-label={link.name} key={link.id}>
-                      {link.text}
-                    </a>
-                  ))}
-                  {row.moreLinks > 0 ? (
-                    <a href="#/plain">{row.moreLinks} more that got through, in the plain view</a>
+              {row.gotThrough >= 1 ||
+              row.links.length > 0 ||
+              row.moreLinks > 0 ||
+              row.moreSquares > 0 ? (
+                <div className="stray-row__under">
+                  {row.gotThrough >= 1 ? (
+                    <p className="stray-row__through-line">
+                      <span className="stray-row__through">{row.gotThrough} got through</span>
+                    </p>
                   ) : null}
-                  {row.moreSquares > 0 ? (
-                    <a href="#/plain">{row.moreSquares} more strays in the plain view</a>
+                  {row.links.length > 0 || row.moreLinks > 0 || row.moreSquares > 0 ? (
+                    <div className="stray-row__links">
+                      {row.links.map((link) => (
+                        <a href={mutantHash(link.id)} aria-label={link.name} key={link.id}>
+                          {link.text}
+                        </a>
+                      ))}
+                      {row.moreLinks > 0 ? (
+                        <a href="#/plain">
+                          {row.moreLinks} more that got through, in the plain view
+                        </a>
+                      ) : null}
+                      {row.moreSquares > 0 ? (
+                        <a href="#/plain">{row.moreSquares} more strays in the plain view</a>
+                      ) : null}
+                    </div>
                   ) : null}
                 </div>
               ) : null}

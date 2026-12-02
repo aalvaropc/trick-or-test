@@ -133,8 +133,23 @@
 }
 
 .page[data-screen="verdict"] .verdict__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 22px;
+  row-gap: 6px;
+  min-width: 0;
   padding: 14px 16px 14px 0;
   border-bottom: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .verdict__figure[data-wide="true"] {
+  row-gap: 4px;
+}
+
+.page[data-screen="verdict"] .verdict__figure > dt {
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
 .page[data-screen="verdict"] .verdict__figure[data-wide="true"] {
@@ -151,9 +166,9 @@
 .page[data-screen="verdict"] .verdict__figure-value,
 .page[data-screen="verdict"] .verdict__figure-note {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   column-gap: 8px;
+  min-width: 0;
   margin: 0;
   font-family: var(--font-data);
   font-size: 14px;
@@ -486,11 +501,22 @@
 .page[data-screen="verdict"] .checks__band > li {
   display: flex;
   flex: 1 1 230px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
-  column-gap: 8px;
+  column-gap: 10px;
   min-width: 0;
   padding: 14px 18px;
+}
+
+.page[data-screen="verdict"] .checks__arrow,
+.page[data-screen="verdict"] .checks__number {
+  flex: none;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .checks__caption {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .page[data-screen="verdict"] .checks__arrow {
@@ -552,6 +578,10 @@
 }
 
 /* Claims (16.15 to 16.19, 18.22, 18.31) */
+.page[data-screen="verdict"] {
+  font-variant-ligatures: none;
+}
+
 .page[data-screen="verdict"] .claims__rows {
   margin: 16px 0 0;
   padding: 0;
@@ -576,20 +606,22 @@
   min-width: 0;
 }
 
-.page[data-screen="verdict"] .claim__file,
-.page[data-screen="verdict"] .claim__name {
+.page[data-screen="verdict"] .claim__file {
   margin: 0;
   font-family: var(--font-data);
   font-size: 14px;
+  color: var(--mist);
   overflow-wrap: anywhere;
 }
 
-.page[data-screen="verdict"] .claim__file {
-  color: var(--mist);
-}
-
 .page[data-screen="verdict"] .claim__name {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 16px;
+  /* 21px puts the 16px baseline at the same offset from the top as the 14px file (line height 22.4px), so the shared baseline also gives equal tops (18.22). */
+  line-height: 21px;
   color: var(--bone);
+  overflow-wrap: anywhere;
 }
 
 .page[data-screen="verdict"] .claim__marks {
@@ -925,8 +957,15 @@
   margin-top: 80px;
 }
 
-.page[data-screen="verdict"] .strays__twins {
+.page[data-screen="verdict"] .strays__note {
+  margin: 16px 0 0;
+  font-family: var(--font-data);
+  font-size: 14px;
   color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .strays__twins {
+  color: inherit;
 }
 
 .page[data-screen="verdict"] .strays__rows {
@@ -1015,8 +1054,21 @@
   background: var(--ember);
 }
 
+.page[data-screen="verdict"] .stray-row__under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+  margin-top: 4px;
+}
+
 .page[data-screen="verdict"] .stray-row__through-line {
-  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
   font-family: var(--font-data);
   font-size: 14px;
 }
@@ -1027,9 +1079,7 @@
 }
 
 .page[data-screen="verdict"] .stray-row__links {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 16px;
+  display: contents;
   font-family: var(--font-data);
   font-size: 14px;
 }
