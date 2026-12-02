@@ -411,7 +411,7 @@ Conventions for every task:
     - _Requirements: 20.1, 20.2, 20.3_
     - _Validation: `npm run check` passes with this commit applied_
 
-- [ ] 15. Pure core of the Verdict (no `react` import)
+- [x] 15. Pure core of the Verdict (no `react` import)
   - [x] 15.1 Implement the planted counts, the headline, the run line, the Lead and the Figures, with their property tests
     - Rules shared by tasks 15.1 to 19.1, which this task and each of the others follow:
       - Group 3 is Requirements 13 to 21 and one pull request. The three spec documents are never staged. Stage only the files the task names, with the chain of the conventions and the scope `viewer`.
@@ -470,7 +470,7 @@ Conventions for every task:
     - _Requirements: 16.20, 16.21, 16.22, 16.23, 16.24, 16.25, 16.26, 21.5_
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/verdict/strays.test.ts test/screens/verdict/foot.test.ts test/screens/verdict/strays.property.test.ts` passes_
 
-- [ ] 16. The bar of every screen
+- [x] 16. The bar of every screen
   - [x] 16.1 Derive the bar links, draw the mark link and compose the bar
     - Example tests first in `apps/viewer/test/app/bar-links.test.ts`: `13.1 with a Run the links are Verdict, History and Plain view with their targets`; `13.2 without a Run the only link is Plain view`; `13.3 the shown Verdict, Hunt or Plain view carries the current flag`; `13.4 the Landing and the Specimen mark none`; `13.11 the ten combinations of five screens and two states hold the links of 13.1 or 13.2, at most one current, and one only on the three screens with a Run`.
     - Example tests first in `apps/viewer/test/app/ScreenFrame.bar.test.tsx`, rendering through `RunProvider` and a loader helper: `13.1 every screen with a Run shows three links as direct children of nav`; `13.5 the link to #/hunt reads History` (this test checks the link text only: it reads nothing about SCREEN_NAMES, the document title or the Hunt h1, which sealed tests already fix); `13.6 the mark is one link to #/ inside p.page__mark on every screen except the Landing, and text only on the Landing, and its textContent is Trick or Test`; `13.7 the header children other than eyebrow and intro are page__mark, page__title, page__nav in that order`; `13.8 the frame renders with the five props only`; `13.9 opening a Run changes the nav from one link to three with no route change`; `13.10 tab order is the mark link, the nav links, then the content`; `bestiary-viewer 15.11 the Plain view link is the current page on the Plain_View`, `bestiary-viewer 15.11 the other screens give Plain view no current flag`, and `bestiary-viewer 15.11 a style sheet marks the current link by a weight of at least 600 and a text-decoration-thickness`, the last read over the sheets with `readStyleSheets`; `17.6 a style rule gives the current link a 2px bottom border`.
@@ -485,7 +485,7 @@ Conventions for every task:
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 13.11, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 17.10, 17.11, 19.1, 19.12, 20.5_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- bar-layout` passes_
 
-- [ ] 17. The Verdict, block by block
+- [x] 17. The Verdict, block by block
   - [x] 17.1 Rewrite the Verdict shell: headline, run line, Lead and Figures
     - Tests first, all in new files. Component tests under `apps/viewer/test/screens/verdict/`: `RunLine.test.tsx` (`14.6 the run line is p.verdict__run-line and its textContent is the whole line`; `14.6 the spec name is span.verdict__spec-name and nothing else is a span`; `14.6 no part gives no element`), `Lead.test.tsx` (`14.7 the Lead is one p.verdict__lead and its textContent joins the sentences with one space`; `14.8 no sentence draws no paragraph`), `Figures.test.tsx` (`14.9 the Figures are one dl with one div per entry, each holding one dt and one or more dd`; `14.10 a dd holds a span.verdict__figure-number and a caption, and its textContent reads 24 caught`; `18.10 data-tone on each number`; `14.12 the two test ids hold digits only`). Screen test `apps/viewer/test/screens/Verdict.head.test.tsx`: `14.1 the single h1 reads the headline of the open Run`; `14.2 T equal to 0 gives the h1 No planted bug was counted.`; `14.3 without a Verdict_File the h1 reads Mutants that survived the tests, the message no verdict file was loaded is shown and no run line, Lead or Figures is drawn`; `14.12 the Verdict does not draw the Headline component`; `14.4 the Verdict does not call screenTitle`; `19.2 Verdict is a plain function that takes no argument`; `19.8 the old run bar, the old lead paragraph and the two old actions are gone`.
     - Browser test first in the new file `apps/viewer/e2e/verdict-head-layout.e2e.ts`, both demo runs, at 375, 768 and 1280 px: `18.1 the page frame is at most 1280px wide with the side and bottom padding of the requirement`; `18.2 the h1 is display font, weight 400, clamp(36px, 4.2vw, 54px), line height 1.06, and takes one line at 1280px`; `18.3 the run line is 14px data font in mist, 10px under the h1, with the spec name in bone and bold`; `18.7 the Lead is 18px with line height 1.5 in bone-dim and 22px separates it from the Figures from 1024px`; `18.8 the Figures are two columns from 768px and one under, with a 24px column gap, a rule above and under each entry, 14px and 16px of padding`; `18.9 label 14px mist, number 30px bold with line height 1.1, caption 14px bone-dim and 8px from its number`; `18.10 the number colours by tone, and 0 of got through is bone`; `18.11 the killed entry spans the full width with 20px numbers`.
@@ -532,7 +532,7 @@ Conventions for every task:
     - _Requirements: 16.20, 16.21, 16.22, 16.23, 16.24, 16.25, 16.26, 18.23, 18.24, 18.26, 19.4, 19.5, 21.5, 21.6_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- verdict-strays-layout` passes_
 
-- [ ] 18. General rules, numbers and pages of the Verdict
+- [x] 18. General rules, numbers and pages of the Verdict
   - [x] 18.1 Write the successors of the three general-rule files and the screen-level tests, and remove the dead style rules
     - Tests first, all in new files. Each successor is checked over all style sheets under `src/styles` (through `readStyleSheets`) or over all sources under `src`, and names no class of the Specimen, the Hunt or the Plain view except `.specimen__section`, `.specimen__plate`, `.hunt__timeline` and `.table-scroll`.
       - `apps/viewer/test/styles/no-inline-style.test.ts`: `bestiary-viewer 13.24 no .tsx under src holds a style attribute`; the scanner `inlineStyleUses` and its two scanner self-tests are written again (`bestiary-viewer 13.24 the scanner flags an unmarked style` and `... accepts a marked style`).
@@ -568,7 +568,7 @@ Conventions for every task:
     - _Requirements: 18.2, 18.16, 18.25, 18.27, 18.28, 18.29, 18.30, 18.32, 20.9_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- verdict-pages` passes_
 
-- [ ] 19. The run switch and the files of the run
+- [x] 19. The run switch and the files of the run
   - [x] 19.1 Keep the Run_Origin and draw the switch and the file links
     - This task is last of the work tasks because it is the first to cut. Without it, tasks 14 to 18 stand alone: `origin` is absent, so no switch and no file link is drawn.
     - Example tests first: `apps/viewer/test/app/run-state.test.ts` (`21.1 a successful demo load sets the Run and the origin`; `21.1 a successful file load sets the Run and clears the origin`; `21.1 a failed load of either kind returns the same state object`; `21.8 the origin equals the route name for before and after`); `apps/viewer/test/app/run-origin.test.tsx`, rendering `App` as the sealed `App.test.tsx` does (`21.1 #/demo/before then #/demo/after switches the origin and replaces the Run`; `21.1 a file dropped on the Landing clears the origin`; `21.1 a failed demo fetch keeps the previous Run and origin`; `21.2 nothing is written to storage or a cookie`); `apps/viewer/test/screens/verdict/RunSwitch.test.tsx` (`21.3 two links in the order before the hunt, after the hunt with the targets of the routes`; `21.3 the open one has aria-current true and the other none`; `21.3 no origin draws no switch`; `21.7 the Landing keeps exactly one link of each name`); `apps/viewer/test/screens/verdict/VerdictFoot.origin.test.tsx` (`21.5 The files of this run: and the links appear with an origin and never without one`).
@@ -580,7 +580,7 @@ Conventions for every task:
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- verdict-switch` passes_
 
-  - [ ] 19.2 Compose the Verdict as the approved mockup
+  - [x] 19.2 Compose the Verdict as the approved mockup
     - Follow the shared rules written under task 15.1, including the one on `jq` and `python3 -c`. This task makes the seven points of the owner, in Requirements 16 (criteria 16.19 to 16.24) and 18 (criteria 18.9, 18.18, 18.22, 18.23 and 18.34). It uses no prose font: task 19.4 does that.
     - The task changes these three source files only: `apps/viewer/src/styles/verdict.css`, `apps/viewer/src/screens/verdict/ClaimsBlock.tsx` and `apps/viewer/src/screens/verdict/StraysBlock.tsx`. `strays.ts` is not changed and `StrayLink` gains no field (design conflict 34). `StraysBlock.tsx` imports `mutantHash` from `../../bestiary/mutant-hash.js` (as `card.ts` does, never from `CreatureLink.tsx`, which imports `react`) and builds each stray link `href` itself, in place of the hand-written `#/mutant/${link.id}`. No other source file changes.
     - Browser test first in the new file `apps/viewer/e2e/verdict-polish-layout.e2e.ts`, both demo runs, at 1280 px only, with the helpers of `verdict-claims-layout.e2e.ts` and `verdict-strays-layout.e2e.ts` (copied, not imported from an edited file). One test per point. No test reads a row gap at 1280 px, because the parts of a row do not wrap there; the row gaps of point 1 (6px and 4px) are read by one more test of the same file at 375 px. Seen to fail for the right reason before any source change.
@@ -619,7 +619,7 @@ Conventions for every task:
     - _Requirements: 16.19, 16.20, 16.21, 16.22, 16.23, 16.24, 18.9, 18.11, 18.18, 18.22, 18.23, 18.34_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- verdict-polish-layout` passes_
 
-  - [ ] 19.3 Retire prose-font.test.ts
+  - [x] 19.3 Retire prose-font.test.ts
     - Delete `apps/viewer/test/styles/prose-font.test.ts` with the file delete tool and change nothing else. No other test file is deleted or edited, and the successor is not written in this commit (task 19.4 writes it).
     - The commit holds only this deletion. Its subject is `test(viewer): retire the Landing-only prose font test`. Its body names the file, its 7 tests and the criteria of this spec it guarded, and says that task 19.4 of the `bestiary-story` spec writes `prose-font-scope.test.ts`, which keeps every rule of the retired file with one change (a `var(--font-prose)` rule may be scoped under `.page[data-screen="<screen id>"]` of any screen, never under a bare class):
       - 8.2 every class of the Plex list gets `var(--font-prose)` under the Landing scope, and no bare-class rule uses it
@@ -633,7 +633,7 @@ Conventions for every task:
     - _Requirements: 20.1, 20.2, 20.3_
     - _Validation: `npm run check` passes with this commit applied_
 
-  - [ ] 19.4 Prose of the Verdict in IBM Plex Sans
+  - [x] 19.4 Prose of the Verdict in IBM Plex Sans
     - Follow the shared rules written under task 15.1, including the one on `jq` and `python3 -c`. Requirement 18 criteria 33 and 34, Requirement 19 criterion 6 and Requirement 20 criterion 10 apply. The design's table "Prose classes of the Verdict" is the authority for which class gets the prose font.
     - Tests first. Unit test in the new file `apps/viewer/test/styles/prose-font-scope.test.ts`, reading the style sheets as text, written after the deletion of task 19.3. It keeps every rule of the retired file, with the Landing lists, weights and checks as they were (copy them without change), and one change: a rule that uses `var(--font-prose)` is scoped under `.page[data-screen="<screen id>"]` of any screen and never under a bare class. Names: `8.2 every class of the Landing Plex list gets var(--font-prose) under .page[data-screen="landing"]`; `8.2 every rule that uses var(--font-prose) is scoped under .page[data-screen=...] of a screen and under no bare class`; `8.2 the Landing mono and display classes keep var(--font-data) and var(--font-display)`; `8.2 weights are 400 and 600 and the 700 of the Caught line`; `8.2 no prose rule uses the font shorthand`; `8.6 the --font-prose value ends with sans-serif`; `10.5 no hex, rgb(, hsl(, gradient, shadow, filter or url( in a prose rule`; `10.6 no font size under 14 CSS pixels in a prose rule`; `18.33 every class of the table Prose classes of the Verdict has a rule under .page[data-screen="verdict"] with font-family var(--font-prose)`, from a hand-written list in the test, not read from the design; `18.33 every Verdict prose rule is weight 400 and verdict__card-cta is 600`; `18.33 the titles keep var(--font-display) and the data-font classes of the Verdict keep var(--font-data)`, from a hand-written list; `18.33 seal__text is not in the prose list and keeps the display font`; `18.34 one rule whose selector is exactly .page[data-screen="verdict"] declares font-variant-ligatures: none`.
     - Browser test first in the new file `apps/viewer/e2e/verdict-prose-font.e2e.ts`, both demo runs, at 1280x800 and 375x812, with the helpers of `landing-prose-font.e2e.ts` (copied, not imported from an edited file), seen to fail for the right reason: `18.33 every prose class of the table has the computed first family IBM Plex Sans and weight 400 (600 for verdict__card-cta), and the titles, numbers, labels, ids, file names, status words and the tools line keep IM Fell English or JetBrains Mono`, read with every details open and the Card read in both runs; `18.33 seal__text keeps IM Fell English`; `8.3 only latin-400 and latin-600 of IBM Plex Sans are requested and loaded, from the page origin`; `18.34 the computed font-variant-ligatures of the screen root and of a claim name is none`; `8.6 with the two Plex files blocked every prose element is visible and no route is wider than its viewport at 375 and 1280`.
@@ -649,7 +649,7 @@ Conventions for every task:
     - _Requirements: 8.2, 8.3, 8.6, 10.5, 10.6, 18.33, 18.34, 19.6, 20.10_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- verdict-prose-font` passes_
 
-- [ ] 20. Checkpoint - Group 3 complete
+- [x] 20. Checkpoint - Group 3 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. If a sealed test or a sealed browser test fails (`screenshots.e2e.ts`, `overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts` and the files of Groups 1 and 2 included), stop, name it and report to the owner under the sealed-test convention.
   - Make no commit and change no tracked file. The owner takes the screenshots and compares them with the approved mockup of the Verdict, then merges Group 3.
   - Ensure all tests pass, ask the user if questions arise.
