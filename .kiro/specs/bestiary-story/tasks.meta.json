@@ -407,6 +407,79 @@
         "chatSessionId": "sess_cdf4614f-fb36-4717-85b5-38b1ee6858ac",
         "timestamp": 1796164714509
       }
+    ],
+    "17.1 Rewrite the Verdict shell: headline, run line, Lead and Figures": [
+      {
+        "executionId": "2c72af90-ab47-45ef-8b7b-1361b5b78f7f",
+        "chatSessionId": "sess_b197a6e7-ea1b-4bdc-b0c5-25dfa72f8fd8",
+        "timestamp": 1796165363943
+      },
+      {
+        "executionId": "641ca49e-cfb7-4074-b232-cecbb2fd8125",
+        "chatSessionId": "sess_b197a6e7-ea1b-4bdc-b0c5-25dfa72f8fd8",
+        "timestamp": 1796165602424
+      }
+    ],
+    "17.2 Draw the card of one promise": [
+      {
+        "executionId": "9026b24b-9020-46a4-b903-f52f97630760",
+        "chatSessionId": "sess_079fb4e6-0e04-4060-9195-62d7f47a6897",
+        "timestamp": 1796166063725
+      }
+    ],
+    "17.3 Draw the checks and the promises, and rewrite the seal grid": [
+      {
+        "executionId": "28793a84-8924-49c3-aefa-cc48a1b02660",
+        "chatSessionId": "sess_e2698050-dc41-4294-93ea-66abf52a3437",
+        "timestamp": 1796166919235
+      }
+    ],
+    "17.4 Draw the claims": [
+      {
+        "executionId": "694867a0-cd3d-41be-9877-4fcba0f88921",
+        "chatSessionId": "sess_ae4363d3-b1f4-400a-992a-f162e59bc43f",
+        "timestamp": 1796167655166
+      }
+    ],
+    "17.5 Draw the strays and the foot, and remove the three old components": [
+      {
+        "executionId": "29bb9b1e-2b29-4344-b860-a6b5fe454c27",
+        "chatSessionId": "sess_db01afa9-4f30-492c-8cd9-95163df2dac8",
+        "timestamp": 1796168309034
+      }
+    ],
+    "18.1 Write the successors of the three general-rule files and the screen-level tests, and remove the dead style rules": [
+      {
+        "executionId": "b19ab49a-5452-4ef9-b66b-ed96817c4218",
+        "chatSessionId": "sess_307b1f61-802b-438f-a697-40062c4596b8",
+        "timestamp": 1796168897901
+      }
+    ],
+    "18.2 Write the two browser tests of numbers, one per screen": [
+      {
+        "executionId": "4915948d-2d21-4f36-85be-7d1f67137979",
+        "chatSessionId": "sess_43f51bb2-2a23-4753-b4c6-f7167a362034",
+        "timestamp": 1796169560882
+      }
+    ],
+    "18.3 Measure the pages of both demo runs": [
+      {
+        "executionId": "45bea641-6e52-4c91-bf49-7dbf1fefca52",
+        "chatSessionId": "sess_79c1eb62-6c7d-4c88-8e20-65037bb7f7a2",
+        "timestamp": 1796170123584
+      }
+    ],
+    "19.1 Keep the Run_Origin and draw the switch and the file links": [
+      {
+        "executionId": "ccd7d48a-8df0-46bf-bbf8-ae3d16942169",
+        "chatSessionId": "sess_f20dea8d-6610-4f46-91f0-209aecfd891c",
+        "timestamp": 1796172851927
+      },
+      {
+        "executionId": "eb7dd53d-3df3-43d5-aa82-f1882f569a8f",
+        "chatSessionId": "sess_f20dea8d-6610-4f46-91f0-209aecfd891c",
+        "timestamp": 1796173057113
+      }
     ]
   }
 }
