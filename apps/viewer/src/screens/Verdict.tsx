@@ -15,6 +15,7 @@ import { PromiseCard } from "./verdict/PromiseCard.js";
 import { PromisesBlock } from "./verdict/PromisesBlock.js";
 import { plantedCounts } from "./verdict/planted.js";
 import { RunLine } from "./verdict/RunLine.js";
+import { RunSwitch } from "./verdict/RunSwitch.js";
 import { runLineParts } from "./verdict/run-line.js";
 import { StraysBlock } from "./verdict/StraysBlock.js";
 import { VerdictFoot } from "./verdict/VerdictFoot.js";
@@ -40,7 +41,7 @@ function leadOf(run: RunModel): string[] {
  * Figures. Without a Verdict_File a message says why and nothing else of the head is drawn.
  */
 export function Verdict() {
-  const { run } = useRun();
+  const { run, origin } = useRun();
   const title =
     run === undefined || run.verdict === undefined
       ? NO_VERDICT_TITLE
@@ -61,6 +62,7 @@ export function Verdict() {
             <>
               <div className="verdict__head">
                 <RunLine parts={runLineParts(run.verdict)} />
+                <RunSwitch origin={origin} />
               </div>
               <div className="verdict__area" data-card={card === undefined ? undefined : "true"}>
                 <PromiseCard model={run} choice={card} />
@@ -76,7 +78,7 @@ export function Verdict() {
           )}
           <StraysBlock model={run} />
           {run.verdict === undefined ? null : (
-            <VerdictFoot verdict={run.verdict} historyLength={run.history.length} />
+            <VerdictFoot verdict={run.verdict} origin={origin} historyLength={run.history.length} />
           )}
         </>
       )}

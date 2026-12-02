@@ -44,6 +44,18 @@
 @media (min-width: 768px) {
   .page[data-screen="verdict"] .verdict__head {
     flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .page[data-screen="verdict"] .verdict__run-line {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .page[data-screen="verdict"] .verdict__switch {
+    flex: none;
+    min-width: 0;
   }
 }
 
@@ -52,6 +64,32 @@
   font-family: var(--font-data);
   font-size: 14px;
   color: var(--mist);
+}
+
+/* The run switch (21.3, 21.4) */
+.page[data-screen="verdict"] .verdict__switch {
+  display: flex;
+  gap: 8px;
+}
+
+.page[data-screen="verdict"] .verdict__switch-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bone-dim);
+  font-family: var(--font-data);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.page[data-screen="verdict"] .verdict__switch-link[aria-current="true"] {
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .page[data-screen="verdict"] .verdict__spec-name {

@@ -10,23 +10,35 @@ import {
 import type { RunModel } from "../loader/run-model.js";
 import type { LoadError, Result } from "../loader/types.js";
 import type { Route } from "../router/routes.js";
+import { nextRunState, type RunOrigin, type RunState } from "./run-state.js";
 import { getHash, getServerHash, routeOfHash, subscribeHash } from "./use-hash-route.js";
 
 export type RunContextValue = {
   run: RunModel | undefined;
-  /** Sets the Run on success. A failed load leaves the previous Run in place. */
+  /** The demo run that is open, absent for a Run opened from files (21.1). */
+  origin: RunOrigin | undefined;
+  /** A file load. Sets the Run and clears the origin. A failed load changes nothing. */
   applyLoad: (result: Result<RunModel, LoadError>) => void;
+  /** A demo load. Sets the Run and the origin. A failed load changes nothing. */
+  applyDemoLoad: (result: Result<RunModel, LoadError>, origin: RunOrigin) => void;
 };
 
 const RunContext = createContext<RunContextValue | undefined>(undefined);
 
 /** Holds the current Run in memory only. Nothing is written to any browser storage. */
 export function RunProvider({ children }: { children: ReactNode }) {
-  const [run, setRun] = useState<RunModel | undefined>(undefined);
+  const [state, setState] = useState<RunState>({ run: undefined, origin: undefined });
   const applyLoad = useCallback((result: Result<RunModel, LoadError>) => {
-    if (result.ok) setRun(result.value);
+    setState((previous) => nextRunState(previous, { kind: "file-load", result }));
   }, []);
-  const value = useMemo(() => ({ run, applyLoad }), [run, applyLoad]);
+  const applyDemoLoad = useCallback((result: Result<RunModel, LoadError>, origin: RunOrigin) => {
+    setState((previous) => nextRunState(previous, { kind: "demo-load", result, origin }));
+  }, []);
+  const { run, origin } = state;
+  const value = useMemo(
+    () => ({ run, origin, applyLoad, applyDemoLoad }),
+    [run, origin, applyLoad, applyDemoLoad],
+  );
   return <RunContext.Provider value={value}>{children}</RunContext.Provider>;
 }
 
