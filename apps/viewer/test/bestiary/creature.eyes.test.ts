@@ -55,3 +55,22 @@ describe("Two-Face eyes", () => {
     }
   });
 });
+
+describe("Oathbreaker eyes", () => {
+  const oath = { ...mutant, requirement: "7.4" };
+
+  it("39.2 the Oathbreaker has a ring and a pupil at L, a ring and a pupil at M, and a halo and a pupil at S", () => {
+    expect(creature("Oathbreaker", "s", "survivor", oath, 320)).toContain(
+      `<circle cx="82" cy="70" r="10" fill="${INK}" stroke="${EMBER}" stroke-width="2"/><circle data-kind="eye" fill="${EMBER}" cx="82" cy="70" r="4.5"/>`,
+    );
+    expect(creature("Oathbreaker", "s", "survivor", oath, 320)).toContain(
+      `<circle cx="118" cy="70" r="10" fill="${INK}" stroke="${EMBER}" stroke-width="2"/><circle data-kind="eye" fill="${EMBER}" cx="118" cy="70" r="4.5"/>`,
+    );
+    expect(creature("Oathbreaker", "s", "survivor", oath, 96)).toContain(
+      `<circle cx="82" cy="70" r="10" fill="${INK}" stroke="${EMBER}" stroke-width="3"/><circle data-kind="eye" fill="${EMBER}" cx="82" cy="70" r="5"/>`,
+    );
+    expect(creature("Oathbreaker", "s", "survivor", oath, 48)).toContain(
+      `<circle cx="82" cy="68" r="13.5" fill="${INK}"/><circle data-kind="eye" fill="${EMBER}" cx="82" cy="68" r="10"/>`,
+    );
+  });
+});

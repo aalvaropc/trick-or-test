@@ -103,3 +103,16 @@ describe("creature form", () => {
     }
   });
 });
+
+describe("Oathbreaker glyph", () => {
+  it("40.4 the requirement glyph of the Oathbreaker is drawn at 92, 114 and the other Species ignore the requirement", () => {
+    const svg = creature("Oathbreaker", "s", "survivor", { ...mutant, requirement: "7.4" }, 320);
+    expect(svg).toContain(
+      `<text data-glyph="true" x="92" y="114" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono, monospace" font-size="14" fill="${BONE}" stroke="none">7.4</text>`,
+    );
+    expect(svg.endsWith("</text></svg>")).toBe(true);
+    expect(creature("Two-Face", "s", "survivor", { ...mutant, requirement: "7.4" }, 320)).toBe(
+      creature("Two-Face", "s", "survivor", mutant, 320),
+    );
+  });
+});
