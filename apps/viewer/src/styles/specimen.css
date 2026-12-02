@@ -117,6 +117,10 @@
   background: var(--plate);
 }
 
+.page[data-screen="specimen"] .specimen__creature:empty {
+  display: none;
+}
+
 .page[data-screen="specimen"] .specimen__creature .creature {
   display: block;
 }
