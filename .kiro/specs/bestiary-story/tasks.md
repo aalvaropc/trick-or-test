@@ -1005,7 +1005,7 @@ Conventions for every task:
   - _Requirements: 34.7, 34.9, 36.3_
   - _Validation: `npm run check` passes_
 
-- [ ] 38. Group 7 start: retire the tests of the old drawings
+- [x] 38. Group 7 start: retire the tests of the old drawings
   - [x] 38.1 Delete the four retired drawing test files and nothing else
     - Start from the updated main branch once the owner has merged Group 6. Group 7 is Requirements 37 to 43, the new drawings of the creatures, and one pull request. It has 11 work tasks (38.1, 39.1 to 39.3, 40.1 to 40.3, 41.1, 42.1, 42.2 and 43.1).
     - Shared rules for every task of Group 7 (tasks 38 to 44). Only task 43.2 changes `.kiro/steering/bestiary.md`; every other task leaves it as it is. The rules of the Conventions above, the rules shared under task 15.1 and the rules of the later groups apply unchanged: tests first and seen to fail for the right reason; browser tests only through `npm run test:browser -w trick-or-test-viewer` (with `-- <file name>` for one file, never `npx playwright`); one command on each `_Validation:` line; the commit chain of the Conventions with the `(Kiro)` author suffix and scope `viewer`, staging only the files the task names and never the three spec documents; JSON read with `jq` or `python3 -c` on one line with only the modules `json`, `sys` and `re`, never a heredoc, never a redirect, never a probe script; part of a file read with `sed -n`, `grep` or `head`, never `awk`, `fold` or `xargs`.
@@ -1018,7 +1018,7 @@ Conventions for every task:
     - _Requirements: 43.1, 43.2, 43.3_
     - _Validation: `npm run check` passes with this commit applied_
 
-- [ ] 39. Level, paint and layer drawing (pure, no `react` import)
+- [x] 39. Level, paint and layer drawing (pure, no `react` import)
   - [x] 39.1 Implement the level functions, with their tests and Property 41
     - Example tests first in `apps/viewer/test/bestiary/levels.test.ts`: `37.3 the level is S at 79, M at 80, M at 199 and L at 200`; `37.3 no render size, NaN and the infinities read as absent and give L`; `37.3 0 and negative sizes give S`; `37.4 levelFor turns L into M for in-the-dark and ghost and leaves M and S`; `37.4 levelFor leaves L for survivor and killed`; `41.4 isPlate is false at 199 and true at 200 and with no render size`; `41.4 isPlate is false for 0, negative sizes and 79`.
     - Property test first in `apps/viewer/test/bestiary/levels.property.test.ts`, with the header `// Feature: bestiary-story, Property 41: The level follows the render size and the state`: for any `renderSize` (a number, `undefined`, `NaN` or an infinity) and any state, `sizeLevel` is L when the size is `undefined`, not finite or at least 200, M from 80 to 199 and S under 80; `levelFor` equals `sizeLevel` for survivor and killed and turns L into M for in the dark and ghost without changing M or S. **Validates: Requirements 37.3, 37.4**
@@ -1051,7 +1051,7 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/draw-layers.test.ts` passes_
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph.test.ts test/bestiary/creature.well-formed.property.test.ts test/bestiary/creature.closed-eye.property.test.ts test/styles/amber-only-lock-log.test.ts test/screens/landing/CreaturePlate.test.tsx` still passes unedited_
 
-- [ ] 40. Two-Face, Oathbreaker and Hollow
+- [x] 40. Two-Face, Oathbreaker and Hollow
   - [x] 40.1 Draw Two-Face from its data and wire `creature()` to the registry
     - Example tests first, each in its own new file under `apps/viewer/test/bestiary/`:
       - `drawing-two-face.test.ts`: `37.2 the living role lists at L, M and S equal the table The Drawing data of each Species`; `37.2 the skeleton role lists at L, M and S equal the table`; `37.2 the eyes at L and M are (70, 80, 10) and (130, 92, 10) and at S (70, 80, 9) and (130, 92, 9)`; `40.4 the glyph place is 126, 120`; `40.1 every d holds only absolute commands`; `40.2 every number of a d is from -16 to 216 and every point from 0 to 200`; `37.9 the data holds no colour value, no http:// or https:// and no text`.
@@ -1083,7 +1083,7 @@ Conventions for every task:
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- creature-oathbreaker` passes_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- landing-creature-fit` passes_
 
-  - [ ] 40.3 Draw Hollow
+  - [x] 40.3 Draw Hollow
     - Example tests first in `apps/viewer/test/bestiary/drawing-hollow.test.ts`: `37.2 the living role lists at L, M and S equal the table`; `37.2 the skeleton role lists equal the table`; `37.2 the eyes at L and M are (86, 90, 9) and (114, 90, 9) and at S (86, 94, 9) and (114, 94, 9)`; `40.4 the glyph place is 100, 120`; `40.1 every d holds only absolute commands`; `40.2 every number of a d is from -16 to 216 and every point from 0 to 200`; `37.9 the data holds no colour value, no web address and no text`. Write the Hollow rows of the states and the eyes in new files named for the Species, `creature.hollow.states.test.ts` and `creature.hollow.eyes.test.ts`, with test names that start with `38.1`, `38.2`, `38.3`, `38.4` and `39.2`. Append to no committed test file.
     - Browser test first in `apps/viewer/e2e/creature-hollow.e2e.ts`: `41.5 the four states of Hollow at 48 px and at 96 px are not empty and inside the box`.
     - Implement `apps/viewer/src/bestiary/drawing-hollow.ts`, copied from the approved drawings by the conversion rules, and register it in `species-drawings.ts`.
@@ -1095,8 +1095,8 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph.test.ts test/bestiary/creature.well-formed.property.test.ts test/bestiary/creature.closed-eye.property.test.ts test/styles/amber-only-lock-log.test.ts test/screens/landing/CreaturePlate.test.tsx` still passes unedited_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- creature-hollow` passes_
 
-- [ ] 41. The closed eyes
-  - [ ] 41.1 Test the lids of every Species with data, with Property 45
+- [x] 41. The closed eyes
+  - [x] 41.1 Test the lids of every Species with data, with Property 45
     - The lids are drawn by `lidPath` (task 39.2) and `drawLayers` (task 39.3), and `creature()` passes the Closed-eye option since task 40.1. This task adds the tests that fix the behaviour. The Species still drawn by the code of today keep their old closed eyes until tasks 42.1 and 42.2, and every test of this task loops over the Species that have an entry in `SPECIES_DRAWINGS`, so the loops grow with the registry and need no edit later.
     - Example tests first, each in its own new file under `apps/viewer/test/bestiary/`:
       - `creature.lids.test.ts`: `39.4 the Closed-eye survivor holds one path with data-kind eye for each eye of the Species at L, M and S`; `39.4 it holds no circle with data-kind eye, no ring, no halo and no pupil`; `39.4 each lid has no fill, a bone stroke and round caps`; `39.4 the Closed-eye survivor differs from the open survivor`; `39.5 the Closed-eye survivor holds no ember colour value, and the tear of the Oathbreaker is drawn in bone`; `39.6 the option is ignored for killed, in the dark and ghost, whose strings are byte-identical to the call without it`.
@@ -1112,8 +1112,8 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph.test.ts test/bestiary/creature.well-formed.property.test.ts test/bestiary/creature.closed-eye.property.test.ts test/styles/amber-only-lock-log.test.ts test/screens/landing/CreaturePlate.test.tsx` still passes unedited_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- creature-closed-eyes` passes_
 
-- [ ] 42. The other four Species
-  - [ ] 42.1 Draw Borderling and Miscount
+- [x] 42. The other four Species
+  - [x] 42.1 Draw Borderling and Miscount
     - Example tests first, each in its own new file under `apps/viewer/test/bestiary/`: `drawing-borderling.test.ts` and `drawing-miscount.test.ts`, each with `37.2 the living role lists at L, M and S equal the table`, `37.2 the skeleton role lists equal the table`, `37.2 the eyes equal the table`, `40.4 the glyph place`, `40.1 every d holds only absolute commands`, `40.2 every number of a d is from -16 to 216 and every point from 0 to 200`, `37.9 the data holds no colour value, no web address and no text`. The glyph places are 100, 116 for Borderling and 112, 109 for Miscount. The eyes of Borderling are (78, 56, 9) and (122, 56, 9) at L and M and (78, 54, 10) and (122, 54, 10) at S; those of Miscount are (139, 71, 9) and (159, 67, 5.5) at L and M and (139, 72, 9) and (160, 67, 5) at S. Write the rows of the two Species for the states, the eyes, the lids and the told-apart checks in new files named for the Species or the purpose, for example `creature.borderling-miscount.states.test.ts`, `creature.borderling-miscount.eyes.test.ts`, `creature.borderling-miscount.lids.test.ts` and `creature.borderling-miscount.told-apart.test.ts`, with test names that start with `38.1`, `38.2`, `38.3`, `38.4`, `39.2`, `39.4`, `41.2` and `41.3`. Append to no committed test file. The property tests loop over the registry and need no edit.
     - Browser test first in `apps/viewer/e2e/creature-borderling-miscount.e2e.ts`: `41.5 the four states of the two Species at 48 px and at 96 px are not empty and inside the box`.
     - Implement `apps/viewer/src/bestiary/drawing-borderling.ts` and `drawing-miscount.ts`, copied from the approved drawings by the conversion rules, and register both in `species-drawings.ts`.
@@ -1125,7 +1125,7 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph.test.ts test/bestiary/creature.well-formed.property.test.ts test/bestiary/creature.closed-eye.property.test.ts test/styles/amber-only-lock-log.test.ts test/screens/landing/CreaturePlate.test.tsx` still passes unedited_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- creature-borderling-miscount` passes_
 
-  - [ ] 42.2 Draw Impostor and Unclassified, then remove the drawing of today
+  - [x] 42.2 Draw Impostor and Unclassified, then remove the drawing of today
     - Example tests first, each in its own new file under `apps/viewer/test/bestiary/`: `drawing-impostor.test.ts` and `drawing-unclassified.test.ts` with the same tests as task 42.1. The glyph places are 86, 120 for Impostor and 100, 96 for Unclassified. The eyes of Impostor are (70, 90, 9) and (102, 90, 9) at L and M and (70, 100, 10) and (102, 100, 10) at S; those of Unclassified are (78, 129, 10) and (122, 129, 10) at L and M and (76, 131, 9) and (124, 131, 9) at S. Write the rows of the two Species for the states, the eyes and the lids in new files named for the Species, `creature.impostor-unclassified.states.test.ts`, `creature.impostor-unclassified.eyes.test.ts` and `creature.impostor-unclassified.lids.test.ts`. Append to no committed test file. Write the seven-Species checks in the new file `creature.told-apart.seven.test.ts`: `41.2 for each of the seven Species the four states differ at 48 px with every colour removed`; `41.3 the seven survived silhouettes differ at 48 px with every colour removed`; `41.4 the level boundaries are tested at 79, 80, 199 and 200 through creature()`. Write these tests, which replace the checks of the retired files: `creature.hash.test.ts` (`37.5 fnv1a32 matches the published FNV-1a 32-bit vectors` and `37.5 fnv1a32 is deterministic`), `creature.sources.test.ts` (`37.1 the new files read no clock and no unseeded random source`, `37.9 the new files import no react`, `37.9 the data files hold no http:// or https://`, `37.8 SPECIES_DRAWINGS has an entry for each of the seven Species`) and `creature.tokens.test.ts` (`38.7 the colour tokens equal the values in bestiary.md`, `42.3 every colour written in creature.config.ts and paint.ts is a token`, `42.3 no data file holds a colour`). They are written here because they read the final file set.
     - Browser test first in `apps/viewer/e2e/creature-impostor-unclassified.e2e.ts`: `41.5 the four states of the two Species at 48 px and at 96 px are not empty and inside the box`.
     - Before removing anything, search `apps/viewer/test`, `apps/viewer/e2e` and `apps/viewer/src` with `grep` for `CREATURE_CONFIG`, `ElementDescriptor`, `ElementKind`, `Point`, `stateStyle`, `StateStyle` and `mulberry32`. IF a committed test or a source outside the files named below reads one, stop, name it and remove nothing.
@@ -1138,8 +1138,8 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph.test.ts test/bestiary/creature.well-formed.property.test.ts test/bestiary/creature.closed-eye.property.test.ts test/styles/amber-only-lock-log.test.ts test/screens/landing/CreaturePlate.test.tsx` still passes unedited_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- creature-impostor-unclassified` passes_
 
-- [ ] 43. Browser test of the small drawings
-  - [ ] 43.1 Draw the 28 small drawings in a browser and keep the Landing
+- [x] 43. Browser test of the small drawings
+  - [x] 43.1 Draw the 28 small drawings in a browser and keep the Landing
     - Browser tests first, in the new file `apps/viewer/e2e/creature-small-drawings.e2e.ts` (append to no committed test file), using `helpers/small-drawings.ts`: `41.5 the 28 small drawings (seven Species by four states) at 48 px are none empty, each with at least one shape of non-zero area`; `41.5 none of the 28 overflows, the box of every shape inside the box of its svg`. `41.6 landing-creature-fit.e2e.ts` is run again unedited by the validation line below. No source change is expected. IF a drawing is empty or overflows, stop and report the Species, the state and the measured box, and change nothing else.
     - AUDIT: the file is new and reads no committed test; `landing-creature-fit.e2e.ts`, `creature-two-face`, `creature-oathbreaker`, `creature-hollow`, `creature-closed-eyes`, `creature-borderling-miscount` and `creature-impostor-unclassified` stay green and unedited.
     - Stage exactly `apps/viewer/e2e/creature-small-drawings.e2e.ts`. Commit subject `test(viewer): check the 28 small drawings in a browser`.
@@ -1148,7 +1148,7 @@ Conventions for every task:
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- creature-small-drawings` passes_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- landing-creature-fit` passes_
 
-  - [ ] 43.2 Amend the section of the steering file on the creatures
+  - [x] 43.2 Amend the section of the steering file on the creatures
     - Read `.kiro/steering/bestiary.md` and `apps/viewer/test/bestiary/species.test.ts` first, and `species.property.test.ts` and `apps/viewer/test/styles/tokens.test.ts` with them, to see which lines the tests parse. No test is written in this task and no test is edited.
     - Edit only the creature sections of the file, with the file edit tools: the Body column of the Species table, only where the wording is false (the row "Unclassified": the egg cracked open, no dotted outline); the States table (Killed, In the dark and Ghost); the channel table rows for Species, State and Seed; and the section "Drawing rules".
     - Write these facts, in the voice of the file (short, factual, dry, no exclamation mark, no sentence of more than 20 words): the drawing is made of layers at three levels, L, M and S, chosen by the render size (200 or more, 80 to 199, under 80); the four states are survived (lit eyes, full ink), killed (the skeleton of the same species in the same place, thin bone stroke, no eyes), in the dark (a solid mist shape, no eyes) and ghost (an outline dotted in mist, no fill, no opacity); the eyes are ember, a ring with a pupil, and lids when the eyes are closed; there is no jitter and no opacity; the seed decides only the id of the hatch pattern and never meaning; the glyph rule is unchanged. The channel row "State (eyes, bones, opacity)" and the line "Fixed `viewBox`. The body is three to five cubic curves with seeded jitter", the line "A species must stay recognisable for every seed" and the Seed channel row are the lines that change, with the `creature(species, seed, state)` line (conflict 15 of the design).
@@ -1160,7 +1160,7 @@ Conventions for every task:
     - _Validation: `npm test -w trick-or-test-viewer -- test/styles/tokens.test.ts` still passes unedited_
     - _Validation: `npm run check` passes_
 
-- [ ] 44. Checkpoint - Group 7 complete
+- [x] 44. Checkpoint - Group 7 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. If a sealed test or a sealed browser test fails, stop, name it and report to the owner under the sealed-test convention.
   - Check that the steering file `.kiro/steering/bestiary.md` was amended by task 43.2 and that its commit stages only that file. Make no commit and change no tracked file. The owner takes the screenshots (the three Steps of the Landing, the Verdict card at 200 px, the Autopsy plate at 320 px, the stray rows and the History at 48 px) and compares them with the approved drawings. The owner also judges the open questions of the design: the hatch colour, the glyph size and baseline, the tear of the closed Oathbreaker in bone, the ghost fill and the stray rows at level M. Then the owner merges Group 7.
   - Ensure all tests pass, ask the user if questions arise.
