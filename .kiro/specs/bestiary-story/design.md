@@ -2103,3 +2103,629 @@ The points of the polish (Requirements 22.7, 22.11, 22.12, 23.7 to 23.10, 24.12,
 ## Pull-request grouping: Group 4
 
 One pull request. Order of the work: the two-file deletion (Requirement 29, criterion 1, its own commit, deletions only); the pure functions, one task per section (headline and breadcrumb; plate and promise; Change box and Same-line strays; proof; claim tests; caught-by and covered-by); the screen assembly (`specimen-view.ts` rewrite, `Specimen.tsx` rewrite, `Breadcrumb.tsx`, `AutopsyPlate.tsx`); the shared `WitnessTable`/`WitnessInput` extraction (its own task, touching `WitnessBlock.tsx` only to call the extracted components, with a diff that proves the Landing's own DOM is unchanged); the new style sheet `specimen.css` and the removal of the superseded rules from `screens.css`/`layout.css`, in the same commit as the components that need them, split by section as the Verdict group split its own composition commits; the prose rules and `prose-font-scope-specimen.test.ts`; the browser tests of Requirement 27's numbers; a checkpoint with no commit. A task that needs more than six source files is split, following the convention of groups 1 to 3. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` and `.kiro/steering/bestiary.md` are not changed, and no task in this group touches `bestiary.md`.
+
+# Group 5 and 6: the History and the Plain view (Requirements 30 to 36)
+
+This part of the design covers the fourth message of the spec. Groups 1 to 4 above do not change. Behaviour, exact texts and limits are in `requirements.md` (Requirements 30 to 36). This part records decisions, interfaces, the retirement map and the audit against committed tests, following the pattern the Verdict and Autopsy parts above set.
+
+## Group 5 and 6 overview
+
+Decisions:
+
+1. **Functional core, imperative shell** (ADR 0005). Every text, grouping, ordering and limit the History and the Plain view show is a pure function in a new `.ts` file with no `react` import. `Hunt.tsx` and `PlainView.tsx` call them and draw.
+2. **`TimelineEntry` and `buildTimeline` gain no field** (Requirement 35, criterion 4; also stated by the owner's message). The two groups read the `HistoryRecord` list directly from `run.history` for the fields `buildTimeline` does not carry (`coverageCounts`, `coverageByCriterion`, `statusCounts`), pairing each `HistoryRecord` with the `TimelineEntry` at the same position (both are built from `run.history` by index; a new pure function `orderRecords` gives the same order as `buildTimeline` without duplicating its sort, by sorting the same way and returning the *records*, not `TimelineEntry` values, then the row builder zips `buildTimeline(history)` and `orderRecords(history)` positionally). This keeps the sealed `buildTimeline`/`TimelineEntry` contract untouched while giving the new row builder everything Requirement 31 needs.
+3. **`#/history` is a second address of the Hunt route**, decoded in `parseHashRoute` by adding one `case` that returns the same `{ kind: "hunt" }` object literal shape the `"#/hunt"` case returns. `routes.test.ts` is not edited (Requirement 35, criterion 3); a new file tests the new hash.
+4. **The old `<h1>` ("The hunt") and the old label text "survivors after this run: N" leave.** They are replaced by the new headline function and the new Result line. The Result line keeps the class `hunt__survivors` and no `hunt__result` class is drawn (criteria 31.5 and 35.7; sealed `Hunt.test.tsx` 8.2). `screenTitle`'s `hunt` case, its signature and `Hunt.title.test.ts` are untouched and unused by `Hunt.tsx` (criterion 30.4), matching how the Verdict and the Autopsy already stopped calling their own retired `screenTitle` cases.
+5. **`Hunt` keeps its existing props shape `{ lockLog }`.** `App` passes no `lockLog`, unchanged (criterion 31.10, Requirement 35 criterion 1). The merge of runs and blocked attempts by time (`mergeItems`, already in `Hunt.tsx`) is unchanged; this group only changes what a run `<li>` renders inside, not how runs and blocked attempts interleave.
+6. **No run line on the History.** `Hunt` passes no `intro` to `ScreenFrame` (criterion 30.9): the screen's only sources are the History_File and the Mutation_Report, never a Verdict_File, so there is no run line to build. This differs from the Autopsy, which reuses the Verdict's `runLineParts`/`RunLine`.
+7. **The Plain view draws no run line and passes no `intro` to `ScreenFrame`** (Requirement 33, criterion 3), because the sealed `plain-numbers.e2e.ts` forbids the time, the test count and the commit that a run line holds.
+8. **Every rule of the History is scoped under `.page[data-screen="hunt"]` in a new `hunt.css`; every rule of the Plain view under `.page[data-screen="plain"]` in a new `plain.css`.** The two exceptions are the unscoped rules Requirement 35, criterion 8 and Requirement 19 already name as shared and sealed-test-guarded: `.hunt__blocked` (with `var(--amber)`, read by `hunt-blocked-colour.test.ts` and `amber-only-lock-log.test.ts`) and `.table-scroll`/`.table-scroll td`/`.table-scroll th button:hover` (read by `layout.test.ts`, `plain-nowrap.test.ts`, `shrink-and-scroll.test.ts`, `amber-only-lock-log.test.ts` 9.7). Both stay exactly where they are, in `screens.css` and `layout.css`.
+9. **The Seals of the History are drawn by the existing `SealDrawing`** (`seal__drawing`, 64 by 64, scaled down by CSS to 18px, Requirement 32 criterion 5), exactly as the Verdict's promise rows already do. No new Seal component.
+10. **The killed-list creature is drawn by the existing `CreatureLink` at the place `huntEntry`** (48px), unchanged from today's `Hunt.tsx` (`Killed` component). Only the surrounding sentence, the grouping into a `details` for long lists, and the ordering of the ids in every list, folded or not, are new.
+11. **No new `svg` anywhere in either screen.** The Plain view already draws none (`PlainView.test.tsx` 9.7, kept sealed); the History adds only Seals (already an `svg` place) and creature links (already an `svg` place). No mark, cross or chevron is needed by Requirements 30 to 34, unlike the Verdict's claim marks or the Autopsy's claim crosses.
+12. **The History and the Plain view set their prose in IBM Plex Sans**, the same token and weights as the Landing, the Verdict and the Autopsy (Requirement 8, criterion 2, extended by Requirement 35, criterion 10). Each prose element has its own class, listed once per screen in "Prose classes of the History" and "Prose classes of the Plain view" below. No new font file and no new weight.
+13. No dependency, no token, no inline style, no animation or transition is added.
+
+```mermaid
+flowchart TB
+    subgraph Shell5["History shell (.tsx)"]
+        Hunt --> ScreenFrame
+        Hunt --> HistoryHeadline & HistoryIntro & Legend & Timeline & BlockedRow & HistoryFoot
+        Timeline --> HistoryRow
+        HistoryRow --> SealStrip & CoverageLine & ResultLine & NewlyCaught & NewlyGuarded & KilledList
+        KilledList --> CreatureLink
+        SealStrip --> SealDrawing
+    end
+    subgraph Core5["History core (.ts, no react)"]
+        historyHeadline
+        orderRecords
+        buildSealStrip
+        buildCoverageLine
+        buildResultLine
+        buildNewlyCaught
+        buildNewlyGuarded
+        orderKilledList
+        buildLegend
+    end
+    buildHistoryView --> historyHeadline & orderRecords & buildSealStrip
+    buildHistoryView --> buildCoverageLine & buildResultLine & buildNewlyCaught & buildNewlyGuarded
+    buildHistoryView --> orderKilledList & buildLegend
+
+    subgraph Shell6["Plain view shell (.tsx)"]
+        PlainView --> ScreenFrame2["ScreenFrame"]
+        PlainView --> Counts & PlainTable
+        PlainTable --> HeaderRow & BodyRow
+        BodyRow --> StateCell
+    end
+    subgraph Core6["Plain view core (.ts, no react)"]
+        caughtByText
+        kindOfChangeText
+        initialSortState
+    end
+    buildRows --> caughtByText & kindOfChangeText
+```
+
+## The History (Requirement 30, 31)
+
+### File map
+
+```text
+src/screens/hunt/
+  history-headline.ts    historyHeadline (30.3)
+  history-rows.ts        orderRecords, buildSealStrip, buildCoverageLine, buildResultLine (31.1, 31.3 to 31.5)
+  newly-caught.ts         buildNewlyCaughtSentence, buildNewlyGuardedSentence (31.6, 31.7)
+  killed-order.ts         orderKilledList (31.9)
+  legend.ts               buildHistoryLegend (30.7)
+  history-view.ts         buildHistoryView: assembles the above into one view per screen render
+src/screens/
+  Hunt.tsx                rewritten: headline, legend, one HistoryRow per Record, blocked rows, foot
+src/router/
+  routes.ts               one added case, "#/history" -> { kind: "hunt" }
+src/styles/
+  hunt.css                new; every rule scoped `.page[data-screen="hunt"]`
+```
+
+### Pure functions
+
+```ts
+// src/screens/hunt/history-headline.ts (pure, no react import)
+import type { HistoryRecord } from "trick-or-test/report";
+
+/** The History's single <h1> text (30.3). First matching case wins. Never throws. */
+export function historyHeadline(records: readonly HistoryRecord[]): string {
+  if (records.length === 0) return "No history was loaded.";
+  const ordered = orderRecords(records);
+  const first = ordered[0];
+  const last = ordered[ordered.length - 1];
+  const n = ordered.length;
+  if (n >= 2 && first?.coverageCounts !== undefined && last?.coverageCounts !== undefined) {
+    return `${n} runs. Promises guarded ${first.coverageCounts.guarded} → ${last.coverageCounts.guarded}.`;
+  }
+  if (n === 1 && first?.coverageCounts !== undefined) {
+    const a = first.coverageCounts.guarded;
+    return a === 1 ? "1 run. 1 promise guarded." : `1 run. ${a} promises guarded.`;
+  }
+  return n === 1 ? "1 run." : `${n} runs.`;
+}
+```
+
+```ts
+// src/screens/hunt/history-rows.ts (pure, no react import)
+import type { CriterionId, CoverageStatus, HistoryRecord } from "trick-or-test/report";
+
+/**
+ * Records in the same order buildTimeline gives TimelineEntry values (by `time` ascending,
+ * ties by the time text, then by file order). Returns records, not TimelineEntry, so a row
+ * builder can read coverageCounts/coverageByCriterion/statusCounts that buildTimeline omits.
+ * Mirrors buildTimeline's own sort exactly (same comparator), so the two stay in lock-step
+ * when zipped by index. Pure; does not mutate `history`.
+ */
+export function orderRecords(history: readonly HistoryRecord[]): HistoryRecord[] { /* … */ }
+
+export type SealGroup = { requirement: string; statuses: CoverageStatus[] };
+/** Groups a Record's coverageByCriterion by requirement number, in first-appearance order (31.3). */
+export function buildSealStrip(
+  entries: readonly { criterion: CriterionId; status: CoverageStatus }[] | undefined,
+): SealGroup[] { /* … */ }
+
+export type CoverageLineView = {
+  parts: { word: string; count: number; emphasis: boolean }[];
+  unguardedIds: string[];
+  unguardedMore: number;
+};
+/** The Coverage line's parts and the (capped) unguarded ids (31.4). undefined when all four counts are 0. */
+export function buildCoverageLine(
+  counts: Record<CoverageStatus, number> | undefined,
+  byCriterion: readonly { criterion: CriterionId; status: CoverageStatus }[] | undefined,
+): CoverageLineView | undefined { /* … */ }
+
+export type ResultLineView = { caught: number; gotThrough: number };
+/** C = Killed + Timeout, G = Survived (31.5). Never reads Ghost/InvalidWitness/CompileError/NotApplicable. */
+export function buildResultLine(
+  statusCounts: Record<string, number> | undefined,
+): ResultLineView | undefined { /* … */ }
+```
+
+```ts
+// src/screens/hunt/newly-caught.ts (pure, no react import)
+/** Run 1's sentence, or undefined when M is 0 (31.6). */
+export function firstRunSentence(newlyKilledCount: number): string | undefined { /* … */ }
+
+/** Run N (N >= 2)'s sentence: "Since run P: M bugs newly caught." etc (31.7). */
+export function sinceRunSentence(runNumber: number, newlyKilledCount: number): string { /* … */ }
+
+/**
+ * The Newly guarded sentence (31.7): the ids unguarded in the previous Record and guarded in
+ * this one, in this Record's coverageByCriterion order, at most five named, "and R more" past
+ * that. Returns undefined when no id qualifies or either Record lacks coverageByCriterion.
+ */
+export function newlyGuardedSentence(
+  previous: readonly { criterion: string; status: string }[] | undefined,
+  current: readonly { criterion: string; status: string }[] | undefined,
+): string | undefined { /* … */ }
+```
+
+```ts
+// src/screens/hunt/killed-order.ts (pure, no react import)
+import type { RunModel } from "../../loader/run-model.js";
+
+/**
+ * Reorders a Newly caught list (31.9), for EVERY list, a Long list or not: planted bugs first (by
+ * their Criterion's position in the open Run's coverage list), then strays (by Species order,
+ * Unclassified last), then ids the Run does not hold. Ids of the same group keep their
+ * `newlyKilledIds` order. A permutation of the input; never drops or adds an id.
+ */
+export function orderKilledList(ids: readonly string[], run: RunModel): string[] { /* … */ }
+```
+
+```ts
+// src/screens/hunt/legend.ts (pure, no react import)
+import type { CoverageStatus, HistoryRecord } from "trick-or-test/report";
+
+export type HistoryLegendEntry = { status: CoverageStatus; word: string };
+export type HistoryLegend = { entries: HistoryLegendEntry[]; groupedText: string };
+/**
+ * The legend of 30.7: one entry per status present in any Record's coverageByCriterion, in the
+ * fixed order guarded/unguarded/skipped/unattacked, plus "grouped by requirement, F to L" (or
+ * "grouped by requirement" when F equals L), read from the newest Ordered Record that holds a
+ * non-empty coverageByCriterion. undefined when no Record holds coverageByCriterion.
+ */
+export function buildHistoryLegend(records: readonly HistoryRecord[]): HistoryLegend | undefined { /* … */ }
+```
+
+`buildHistoryView` composes all of the above for one render, pairing `buildTimeline(history)` (the sealed shape `Hunt.tsx` already draws from) with `orderRecords(history)` positionally, so a `HistoryRow` has both the sealed `TimelineEntry` (time, commit, newly killed ids, survivors — unused here except where it duplicates a Requirement 31 value) and the richer `HistoryRecord` the new criteria need.
+
+### Components
+
+`Hunt.tsx` is rewritten. Its `Killed`, `mergeItems` and the blocked-row branch of the render function are **unchanged** (decisions 5 and 10); only the run `<li>`'s content changes:
+
+```tsx
+// src/screens/Hunt.tsx (sketch; full props/typing in the task)
+function HistoryRow({ record, timelineEntry, runNumber, previous, run }: {
+  record: HistoryRecord;
+  timelineEntry: TimelineEntry;      // from buildTimeline, unchanged shape
+  runNumber: number;
+  previous: HistoryRecord | undefined;
+  run: RunModel;
+}) {
+  const strip = buildSealStrip(record.coverageByCriterion);
+  const coverage = buildCoverageLine(record.coverageCounts, record.coverageByCriterion);
+  const result = buildResultLine(record.statusCounts);
+  const newlyCaughtSentence =
+    runNumber === 1
+      ? firstRunSentence(record.newlyKilledIds.length)
+      : sinceRunSentence(runNumber - 1, record.newlyKilledIds.length);
+  const newlyGuarded =
+    runNumber === 1 ? undefined : newlyGuardedSentence(previous?.coverageByCriterion, record.coverageByCriterion);
+  const killedIds = orderKilledList(record.newlyKilledIds, run); // every list, folded or not (31.9)
+  const isLong = record.newlyKilledIds.length > 12;
+  // … renders <li className="hunt__entry">: Run column (unchanged time/commit markup), then
+  // the Seal strip (aria-hidden, grouped), the Coverage line, the Result line, the sentences,
+  // and the Newly caught list, inside a <details> only when isLong.
+}
+```
+
+- **Run column** keeps the existing three `<p>`s (`"Run N"`, `<time className="hunt__time">`, `<code className="hunt__commit">`), now reading `runNumber` instead of nothing, and the commit text is cut to 7 characters with the full value as `title` (new: today's `Hunt.tsx` shows the whole commit as text with no `title`; this group changes that one line to `commit.slice(0, 7)` plus `title={commit}`, per criterion 31.2 — this is a deliberate, requirement-driven behaviour change from today's `Hunt.test.tsx`/`Hunt.design.test.tsx` assertions, both of which are retired or rewritten, see the retirement map below).
+- **Seal strip** is `<div className="hunt__seals" aria-hidden="true">`, one `<div className="hunt__seal-group">` per `SealGroup`, each holding the group's Seals (`SealDrawing`) and a `<p className="hunt__seal-number">{group.requirement}</p>` under them. `aria-hidden` because the Coverage line states the same counts as text (criterion 31.3).
+- **Coverage line** is `<p className="hunt__coverage">`, built from `coverage.parts` with the "N unguarded" part wrapped in `<span className="hunt__unguarded">` (ember, bold) continuing with the capped id list and, when `coverage.unguardedMore > 0`, `" and R more"`.
+- **Result line** is `<p className="hunt__survivors">`, reading C in bold, then `" caught · "`, then `<span className="hunt__through"><span className="hunt__survivors-count">G</span> got through</span>`, then `" · planted bugs and strays"` (criterion 31.5). The class `hunt__survivors` stays on the paragraph and `hunt__survivors-count` stays on the span that holds `G` alone, so the sealed `Hunt.test.tsx` 8.2 and 8.3 and `hunt.order.property.test.ts` read the same elements as today; only the text inside the paragraph changes. No `hunt__result` class exists (see conflict 2).
+- **Newly caught sentence / Newly guarded sentence** are each their own `<p>`, in that order, following the Result line.
+- **Newly caught list** is `<ul className="hunt__killed" aria-label="Newly caught">`, each `<li>` holding `Killed` (unchanged), in the order `orderKilledList` returns for every list (31.9). For a Long list (`record.newlyKilledIds.length > 12`), the whole thing is wrapped in `<details><summary>{newlyCaughtSentence}</summary><ul>…</ul></details>`, closed by default, and the paragraph that would otherwise hold the sentence is **not** drawn separately (the `summary` is the sentence, per criterion 31.9).
+- **Blocked row** keeps its existing markup (`li.hunt__blocked`, `<time>`, `<strong>blocked</strong>`, `<code>`), unedited (decision 5; Requirement 35, criterion 1).
+- **Foot** is `<footer className="hunt__foot"><p>A guarded promise means its planted bug was caught. It does not prove the promise.</p></footer>`, drawn only when at least one Record holds `coverageCounts` (criterion 30.8).
+- **Legend** sits above the timeline, its own `<p className="hunt__legend">` holding the Seal/word pairs (each `<span className="hunt__legend-entry">`, a `SealDrawing` at 18px hidden from assistive technology, then the word) and then the "grouped by requirement, F to L" text.
+- **`#/history`**: `routes.ts` gains one `case "#/history": return { kind: "hunt" };` beside the existing `case "#/hunt":`.
+
+## The Plain view (Requirement 33, 34)
+
+### File map
+
+```text
+src/plain-view/
+  caught-by.ts       caughtByText (33.6, 33.13)
+  kind-of-change.ts  kindOfChangeText (33.6, 33.13)
+  sort-state.ts      initialSortState / INITIAL_SORT (33.8)
+src/screens/
+  PlainView.tsx      rewritten: lead paragraph, new headers, new cells, initial sort
+src/styles/
+  plain.css          new; every rule scoped `.page[data-screen="plain"]`
+```
+
+`columns.ts`, `state-cell.ts` and `sort.ts` are **not changed** (Requirement 33, criterion 5; Requirement 35, criterion 4), confirmed by reading all three: `sort.ts`'s `sortRows` already takes a `ColumnId` and a `SortDirection` and ties by `byId` (mutant id ascending) then input index, generically over whatever `compare` the matching `Column` in `COLUMNS` supplies; `COLUMNS` already has `species`, `state`, `file` and `killClass` comparators that `buildRows`' `stateLabel`/`species`/`file`/`killClass` values already drive. No new column id, no new comparator, and no new sort function are needed: the two new *visible* texts ("Kind of change", "Caught by") are rendered from the existing `species`/`killClass` cell values through two new pure text functions that `PlainView.tsx` calls at render time, while the column that is actually sorted stays `species`/`killClass` exactly as `COLUMNS` defines it today. This satisfies "the sort key of Kind of change SHALL be the name of the Species" and "that of Caught by the class as the Verdict_File holds it" (criterion 33.7) without touching `columns.ts`.
+
+```ts
+// src/plain-view/kind-of-change.ts (pure, no react import)
+import type { Species } from "trick-or-test/report";
+import { computeSpeciesLegend } from "../bestiary/counts.js";
+import type { RunModel } from "../loader/run-model.js";
+
+/**
+ * The Kind of change text for any Species (33.6, 33.13), including one absent from the Run.
+ * Equal to computeSpeciesLegend's mutationType for a Species present in the Run; for an absent
+ * Species it still returns the same fixed text, read from the same LEGEND_TEXT table
+ * computeSpeciesLegend already keys off (no new table: LEGEND_TEXT is exported for this reuse).
+ */
+export function kindOfChangeText(species: Species): string { /* … */ }
+```
+
+```ts
+// src/plain-view/caught-by.ts (pure, no react import)
+import type { KillClass } from "trick-or-test/report";
+
+/** "Caught by" visible text (33.6, 33.13): non-empty for the three named classes, "" otherwise. */
+export function caughtByText(killClass: KillClass | undefined): string {
+  switch (killClass) {
+    case "both": return "both kinds of test";
+    case "properties-only": return "property tests only";
+    case "examples-only": return "example tests only";
+    default: return "";
+  }
+}
+```
+
+```ts
+// src/plain-view/sort-state.ts (pure, no react import)
+import type { ColumnId } from "./columns.js";
+import type { SortDirection } from "./sort.js";
+
+/** The sort the Plain_Table opens with (33.8): Result, descending. */
+export const INITIAL_SORT: { column: ColumnId; direction: SortDirection } = {
+  column: "state",
+  direction: "descending",
+};
+```
+
+### Components
+
+`PlainView.tsx` changes:
+
+- `VIEW_COLUMNS` labels become the product words: `"Bug"`, `"Kind of change"`, `"Result"`, `"Status"`, `"Promise"`, `"File and line"`, `"Caught by"` (criterion 33.5). The underlying `ColumnId`s stay `id`, `species`, `state`, `status`, `requirement`, `file`, `killClass`, unchanged, so `columns.ts` needs no edit.
+- The initial `useState` for `sort` becomes `useState(() => INITIAL_SORT)` instead of `undefined` (criterion 33.8). `aria-sort` and the direction word therefore show on first render, on the `state` (Result) header, without a click.
+- A lead paragraph is added before the counts: `<p className="plain__lead">The same run as one table: every planted bug and every stray, one per row. Select a column header to sort.</p>` (criterion 33.2).
+- Two new cells: the "Kind of change" `<td>` reads `kindOfChangeText(r.species)` instead of `r.species` directly; the "Caught by" `<td>` reads `caughtByText(r.killClass)` instead of `r.killClass ?? ""`. The "Bug" cell wraps the id in a link: `<td><a href={mutantHash(r.mutantId)}>{r.mutantId}</a></td>` (criterion 33.6), importing `mutantHash` from `../bestiary/mutant-hash.js` — the same function `StraysBlock.tsx` already uses, with no new helper.
+- The empty-run row keeps its existing text and `colSpan` (criterion 33.10, unchanged).
+
+## Composition: `hunt.css` and `plain.css`
+
+### `hunt.css` (Requirement 32)
+
+New file, scoped entirely under `.page[data-screen="hunt"]`. It holds:
+
+- **Head** (32.1): no new rule needed beyond what `bar.css` and the shared `.page__header`/`.page__title` rules already give every one of the four non-Landing screens; the History draws no `intro`, so the header grid's `lede` row area is simply empty, which the shared grid already tolerates (the Autopsy's own header has the same empty-lede case when its run line is absent, criterion 22.9).
+- `.page[data-screen="hunt"] .page__main > p:first-of-type` (the paragraph of 30.6): 18px, line height 1.5, bone-dim, 10px under the `<h1>`.
+- `.hunt__legend`: data font, 14px, bone-dim, flex row wrapping, 8px gap between a Seal and its word (`.hunt__legend-entry { display: inline-flex; align-items: center; gap: 8px }`), 24px between entries (`.hunt__legend { gap: 24px }`), with `.hunt__legend-grouped` (the "grouped by requirement…" span) in mist.
+- `.hunt__foot p`: 16px, bone-dim, 32px above (`margin-top: 32px`) the last row. Today's unscoped `.hunt__survivors` colour rule leaves `screens.css` and is restated scoped in the `.hunt__coverage, .hunt__survivors` rule below (see "what leaves" below).
+- `.hunt__timeline` keeps its existing rule (`screens.css`, unscoped, read by no sealed test by class contents beyond the `ol` tag itself) **or** is restated here scoped, per decision 8's model: since no sealed test pins the unscoped `.hunt__timeline` rule's declarations (only `Hunt.test.tsx`/`Hunt.design.test.tsx`/`hunt.order.property.test.ts` read the `<ol class="hunt__timeline">` element and its children, never a CSS declaration on that selector), the design restates its box model (`margin, padding, border-left, list-style`) inside `hunt.css` under the scoped selector and **removes** the old unscoped rule from `screens.css`, because the rule is now owned by one screen with its own style sheet, matching how `verdict.css`/`specimen.css` took over screen-specific rules that used to live unscoped. The two-column row layout (216px Run column, the rest for Detail, 32px gap, 20px padding, rule above) replaces today's `.hunt__entry`'s single-column panel box (32.3).
+- `.hunt__run-column` (216px, data font 14px): `"Run N"` bold, `.hunt__time` bone-dim (breaks at any character via `overflow-wrap: anywhere`, already the behaviour `layout.css`'s `.specimen__where, .page pre` rule models and this rule repeats locally), `.hunt__commit` mist.
+- `.hunt__seals`: flex row wrapping, `.hunt__seal-group` holding Seals 18px apart by 3px, groups 14px apart, the requirement number under each group in mist 14px (32.5). No group splits: each `.hunt__seal-group` is one flex item that does not itself wrap internally (`flex-wrap: nowrap` on the Seals row inside a group), so the browser's line-wrap only ever breaks between groups.
+- `.hunt__coverage`, `.hunt__survivors`: data font, 14px, bone-dim, 10px between the Detail column's parts (`.hunt__detail { display: flex; flex-direction: column; gap: 10px }`); `.hunt__unguarded` ember and bold; `.hunt__through` ember and bold when G is not 0 and bone when G is 0 (31.5, 32.6).
+- `.hunt__newly-caught`, `.hunt__newly-guarded` (the two sentences): 16px (32.6).
+- `.hunt__killed`: unchanged flex-wrap row (kept from `screens.css`, since `creature-sizes-table.test.ts` reads `.hunt__entry .creature svg` by the `huntEntry` place, not `.hunt__killed` itself, so moving the list's own gap/wrap rule into `hunt.css` is safe); `.hunt__killed a` targets at least 44px high (32.7).
+- `details > summary` inside `.hunt__entry`: at least 44px, data font 14px, underlined (32.7).
+- `font-variant-ligatures: none` on `.page[data-screen="hunt"]` exactly once.
+- No `gradient`, `box-shadow`, `text-shadow`, `filter` or `url(` anywhere in the file.
+
+**What leaves `screens.css`/`layout.css` for the History**, because no class any longer uses the old rule once the new body replaces it: `.hunt__timeline` (restated scoped, as above), `.hunt__entry` (its single-column panel box: the new two-column row layout replaces it), `.hunt__entry > p, .hunt__blocked` margin reset (restated, scoped, for `.hunt__entry`'s own children only — `.hunt__blocked`'s own margin reset stays unscoped alongside the rest of its sealed rule, see below), `.hunt__time, .hunt__commit` font rule (restated scoped, with the new 216px column context), `.hunt__survivors-count` colour/font rule (kept, see below), `.hunt__survivors` colour rule (restated scoped in `hunt.css`; the class stays in the markup on the Result line, so it is not a retired class and `hunt-retired-classes.test.ts` does not list it).
+
+**What must stay unscoped**, because a sealed test reads it outside the History's own scope: `.hunt__blocked` in full, including its `border`, `color: var(--amber)` and `font-*` declarations (`hunt-blocked-colour.test.ts`, `amber-only-lock-log.test.ts` 9.1's "`var(--amber)` only in a selector starting with `.hunt__blocked`" check — a rule scoped `.page[data-screen="hunt"] .hunt__blocked` still *starts with* `.hunt__blocked` only if the selector's own text starts with that string, which a prefixed scope selector does not; the design therefore keeps the exact selector text `.hunt__blocked` with no scope prefix, as it is today, to satisfy that regex-shaped check literally). **`.hunt__survivors-count`** keeps its unscoped rule and its class name on the `<span>` holding `G` alone (decision above; `hunt.order.property.test.ts` and `Hunt.test.tsx` 8.3/8.12 read `.hunt__survivors-count` against `statusCounts.Survived` directly, and that invariant does not change, only the sentence around the span).
+
+### `plain.css` (Requirement 34)
+
+New file, scoped entirely under `.page[data-screen="plain"]`. It holds:
+
+- **Head**: the Plain view's own page padding, restated from Requirement 18, criterion 1's numbers (16/24/48px side padding at the three breakpoints, 56/96px bottom padding), exactly as `specimen.css` already restates them for the Autopsy and for the same reason (`verdict.css`'s page-padding rule is scoped to `[data-screen="verdict"]` only).
+- `.plain__lead`: 18px, line height 1.5, bone-dim (34.2).
+- `.state-counts` restated scoped (today's rule in `screens.css` is unscoped and used only by the Plain view; it is moved, not duplicated, since no other screen uses `.state-counts`): flex row, numbers 26px bold data font, labels 14px data font (34.3).
+- `.table-scroll table`, `.table-scroll th`, `.table-scroll td` stay **unscoped** in `screens.css` (decision 8; read by `plain-nowrap.test.ts`, `shrink-and-scroll.test.ts`, `layout.test.ts`, `amber-only-lock-log.test.ts` 9.7). `plain.css` adds scoped, additive rules only: `.page[data-screen="plain"] .table-scroll th button` bold and underlined (today's unscoped rule already sets colour and uppercase tracking; this group's new scoped rule adds `font-weight: 700` and `text-decoration: underline` without removing the unscoped declarations, since CSS rules compose and the scoped selector has higher specificity for any property both declare); `.page[data-screen="plain"] td:nth-child(4), td:nth-child(5), td:nth-child(6)` (`Status`, `Promise`, `File and line`) `white-space: nowrap` (restating, not overriding, the unscoped `.table-scroll td` rule that already sets this for every cell — kept for clarity per column, with no behaviour change); `th { min-width: ... }` is not fixed by a literal width (criterion 34.5's "no column narrower than its header" is met by the table's natural layout, not by a CSS minimum, since `table-layout` stays `auto`, unedited).
+- `.table-scroll td:nth-child(2), td:nth-child(3), td:nth-child(7)` (`Kind of change`, `Result`, `Caught by`) `white-space: normal` (criterion 34.5, "MAY wrap" — the unscoped rule's blanket `nowrap` is overridden here, scoped, for exactly these three columns).
+- `td:nth-child(3)[data-state]` or an equivalent attribute selector for the Result colour rule (34.6): ember and bold when the row's state is survived or in-the-dark, bone at 400 otherwise. The cell gains a `data-state` attribute (`"survivor" | "in-the-dark" | other`) so the rule can select on it without adding a class that would need its own `class-rules.test.ts` entry beyond this one.
+- `font-variant-ligatures: none` on `.page[data-screen="plain"]` exactly once.
+- No `gradient`, `box-shadow`, `text-shadow`, `filter` or `url(` anywhere in the file.
+
+**What leaves `screens.css` for the Plain view**: `.state-counts` and its three descendant rules (moved into `plain.css`, scoped — not removed, relocated, since no other screen uses the class).
+
+**What must stay unscoped**: `.table-scroll table`, `.table-scroll th`, `.table-scroll td`, `.table-scroll th button`, `.table-scroll th button:hover`, `.table-scroll th[aria-sort] button` — all read by sealed style tests that scan the whole style-sheet set for these exact selectors, none of which is scoped to one `data-screen` today.
+
+## Prose classes of the History
+
+Every class below gets `font-family: var(--font-prose)` in a rule scoped under `.page[data-screen="hunt"]`, at weight 400 (Requirement 35, criterion 10). `font-variant-ligatures: none` is declared exactly once, on `.page[data-screen="hunt"]` (see `hunt.css` above).
+
+| Class | Element | Weight |
+| --- | --- | --- |
+| `.page__main > p:first-of-type` | "One row per run, oldest first. Each row shows…" | 400 |
+| `hunt__newly-caught` | "M caught in this first run." / "Since run P: M bugs newly caught." | 400 |
+| `hunt__newly-guarded` | "Promise X newly guarded." and its plural forms | 400 |
+| `hunt__foot-note` | "A guarded promise means its planted bug was caught. It does not prove the promise." | 400 |
+
+Classes kept in the data font (code, ids, labels, counts): `hunt__run-column` and its children (`"Run N"`, `.hunt__time`, `.hunt__commit`), `.hunt__legend` and `.hunt__legend-entry`, `.hunt__coverage`, `.hunt__survivors`, `.hunt__unguarded`, `.hunt__through`, `.hunt__seal-group` and its requirement-number caption, the `summary` of a Long list (it is the Newly caught sentence, which is itself read from the Run's numbers, so it stays data font like the Verdict's own `summary` elements do for `promise-group`). No class is kept in the display font: the History has no heading other than its `<h1>` (`.page__title`, already display font by the shared bar rule) and no sub-heading of its own.
+
+`prose-font-scope.test.ts`'s generic "every rule scoped under `.page[data-screen="..."]`" assertion already covers a fourth and fifth screen without modification, exactly as it already covered the Autopsy as a third screen (see the Autopsy's conflict 21 above): no new assertion is needed in the sealed file, and the design needs no new `prose-font-scope-hunt.test.ts` beyond the one check Requirement 35, criterion 10 asks for (listed in the Testing strategy table below as a new, separate file, matching the Autopsy's own `prose-font-scope-specimen.test.ts` precedent, since that file's own existence — not an edit to the sealed one — is what the Autopsy group used to check its *own* table without touching the sealed generic checks).
+
+## Prose classes of the Plain view
+
+Every class below gets `font-family: var(--font-prose)` in a rule scoped under `.page[data-screen="plain"]`, at weight 400. `font-variant-ligatures: none` is declared exactly once, on `.page[data-screen="plain"]`.
+
+| Class | Element | Weight |
+| --- | --- | --- |
+| `plain__lead` | "The same run as one table… Select a column header to sort." | 400 |
+
+No other new class carries running prose: the counts' labels and numbers are data font (as today, unchanged `.state-counts` rule), the table's visible headers and every cell are data font (as today's `.table-scroll` rules already set, unchanged).
+
+## Correctness Properties of Group 5 and 6
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+These properties continue the numbering of the Landing, Verdict and Autopsy properties (1 to 29). Properties 30 to 37 and 40 are the History's. Properties 38 and 39 are the Plain view's.
+
+### Property 30: The History headline follows the first matching case
+
+For any list of History_Records, `historyHeadline` returns "No history was loaded." if and only if the list is empty; otherwise, when it has at least 2 records and the first and the last Ordered Record both hold `coverageCounts`, it reports their `guarded` counts as "A → B"; otherwise, when it has exactly 1 record with `coverageCounts`, it reports that record's `guarded` count in the singular form for 1 and the plural form otherwise; otherwise it reports only the count, singular for 1 record.
+
+**Validates: Requirements 30.3, 30.10**
+
+### Property 31: The paragraph and the timeline are drawn together
+
+For any Run, and for no Run at all (which counts as a Run with no Record), the paragraph "no history was loaded" and the `<h1>` "No history was loaded." are drawn if and only if there is no History_Record, and in that same case no `ol`, no `li`, no legend and no foot are drawn.
+
+**Validates: Requirements 30.3, 30.5, 30.6**
+
+### Property 32: The legend lists only the statuses present, in a fixed order
+
+For any list of History_Records, `buildHistoryLegend`'s entries name exactly the coverage statuses that appear in at least one Record's `coverageByCriterion`, in the order guarded, unguarded, skipped, unattacked, and its "grouped by requirement" text names the first and the last requirement number of the newest Ordered Record that holds a non-empty `coverageByCriterion`.
+
+**Validates: Requirements 30.7**
+
+### Property 33: The Seal groups partition the coverage entries
+
+For any `coverageByCriterion` list, `buildSealStrip` returns groups whose entries number exactly the input length, hold each entry once, keep the input order inside a group, and order groups by first appearance of their requirement number.
+
+**Validates: Requirements 31.3, 31.12**
+
+### Property 34: The Coverage line's unguarded ids are capped and consistent
+
+For any `coverageCounts` and `coverageByCriterion`, the ids `buildCoverageLine` shows for "unguarded" are a prefix, in list order, of the ids whose status is `unguarded`, their count is the smaller of 5 and that number, and the sentence names "and R more" if and only if R, the remainder, is greater than 0.
+
+**Validates: Requirements 31.4, 31.12**
+
+### Property 35: The Result line reads only Killed, Timeout and Survived
+
+For any `statusCounts`, `buildResultLine`'s `caught` equals `Killed` plus `Timeout` and its `gotThrough` equals `Survived`, and the values of `Ghost`, `InvalidWitness`, `CompileError` and `NotApplicable` never change the result.
+
+**Validates: Requirements 31.5**
+
+### Property 36: The Newly caught and Newly guarded sentences follow the run position and the counts
+
+For any run number and newly-killed count, `firstRunSentence` is defined if and only if the run number is 1 and the count is at least 1, and `sinceRunSentence` reads "no bug newly caught" for 0, the singular for 1 and the plural otherwise; for any two coverage lists, `newlyGuardedSentence` names exactly the ids unguarded in the first and guarded in the second, in the second list's order, at most five named with "and R more" past that, and is undefined when no id qualifies.
+
+**Validates: Requirements 31.6, 31.7, 31.12**
+
+### Property 37: The killed-list reordering is a stable three-bucket partition
+
+For any list of ids, of any length, and any Run_Model, `orderKilledList` returns a permutation of its input that places every planted-bug id before every stray id before every id absent from the Run, keeps the planted-bug ids in their Criterion's coverage-list order, the stray ids in Species-table order, and, within each bucket, the relative order of the input.
+
+**Validates: Requirements 31.9, 31.12**
+
+### Property 38: The Plain_Table holds one row per Mutant, and Kind of change and Caught by are total
+
+For any Run_Model, the Plain_Table's row count equals the number of Mutants, including ghosts and not-counted ones; for any Species, `kindOfChangeText` returns a non-empty string; for any kill class, `caughtByText` returns a non-empty string if and only if the class is `both`, `properties-only` or `examples-only`.
+
+**Validates: Requirements 33.6, 33.13, 33.14**
+
+### Property 39: Sorting the Plain_Table preserves its rows and follows the stated key
+
+For any rows and any column, `sortRows` (unedited) returns the same rows as a multiset, ordered by that column's existing comparator, with ties broken by Mutant id ascending in both directions and then by input order — and this holds in particular for the `species`, `state`, `file` and `killClass` columns that back the new visible headers "Kind of change", "Result", "File and line" and "Caught by".
+
+**Validates: Requirements 33.7, 33.13**
+
+### Property 40: The ordered records agree with the timeline
+
+For any list of History_Records, the time and the commit of each record of `orderRecords(history)` equal, in order, the time and the commit of the entry at the same position of `buildTimeline(history)`, and the two results have the same length.
+
+**Validates: Requirements 31.1**
+
+## Error handling (Groups 5 and 6)
+
+| Condition | Handling |
+| --- | --- |
+| No Run (History), on `#/hunt` or `#/history` | No Run counts as no Records (30.3, 30.5): `historyHeadline([])` gives the `<h1>` "No history was loaded.", then the paragraph "no history was loaded", and no `ol`, `li`, legend or foot |
+| Run with no `history` (History) | `<h1>` "No history was loaded.", the lower-case paragraph, no `ol`/legend/foot (30.5, 30.6) |
+| Run with an explicit empty `history` list (History) | same as above (unchanged behaviour, `Hunt.test.tsx` 8.10 kept sealed) |
+| A Record with no `coverageByCriterion` (History row) | no Seal strip, no "Each row shows the seals…" clause in the lead paragraph, no "N unguarded: …" ids in the Coverage line for that row |
+| A Record with no `coverageCounts` (History row) | no Coverage line for that row; the foot is drawn only when at least one Record (any) holds `coverageCounts` |
+| A Record with no `statusCounts` key the Result line reads | `buildResultLine` returns `undefined`; no Result line for that row (does not throw) |
+| An id in `newlyKilledIds` absent from the Run (History) | `Killed` already renders it as `<code>{id}</code>` (unchanged); `orderKilledList`'s third bucket places it after every known id |
+| No Lock_Log (History) | no Blocked row, no text that mentions a block (unchanged, Requirement 35 criterion 1) |
+| No Run (Plain view) | "no run is loaded", no table (unchanged, 33.10) |
+| Run with no Mutants (Plain view) | the seven headers stay, one row spanning all seven columns reads "this run has no mutants" (unchanged, 33.10) |
+
+## Testing strategy (Groups 5 and 6)
+
+Example tests are `*.test.ts(x)` and property tests `*.property.test.ts`, with the fixed seed of `test/setup.ts`. A property test is never in the same file as an example test. Every test name starts with the criterion id. Each property test carries `// Property <n>: <title>. Validates: Requirements <ids>`.
+
+| File (all new) | Guards |
+| --- | --- |
+| `hunt/history-headline.test.ts`, `history-headline.property.test.ts` (P30) | 30.3, 30.10 |
+| `hunt/history-view.test.ts`, `history-view.property.test.ts` (P31) | 30.5, 30.6, 30.9 |
+| `hunt/legend.test.ts`, `legend.property.test.ts` (P32) | 30.7 |
+| `hunt/history-rows.test.ts`, `history-rows.property.test.ts` (P33, P34, P35, P40) | 31.1 to 31.5, 31.12 |
+| `hunt/newly-caught.test.ts`, `newly-caught.property.test.ts` (P36) | 31.6, 31.7, 31.12 |
+| `hunt/killed-order.test.ts`, `killed-order.property.test.ts` (P37) | 31.9, 31.12: the order holds for a list of any length |
+| `screens/Hunt.history-route.test.tsx` (new) | 30.1: `#/history` shows the History_Screen exactly as `#/hunt` does |
+| `router/history-route.test.ts` (new) | 30.1: `parseHashRoute("#/history")` equals `parseHashRoute("#/hunt")` |
+| `screens/Hunt.blocked-run-numbers.test.tsx` (new) | 31.10: blocked rows are not counted in "Run N" (new assertion on top of the unchanged `mergeItems`) |
+| `screens/Hunt.long-list.test.tsx` (new) | 31.9: a Long list is inside a closed `details` whose `summary` is the sentence, and a list that is not a Long list has no `details`; both draw their ids in the order of 31.9 |
+| `screens/history-plain-words.test.tsx` (new) | 35.11: the forbidden-words check over the visible text of both screens; the whole "Kind of change" column of the Plain view is left out of the text checked |
+| `screens/Hunt.creature-size.test.tsx` (new) | 31.8: every killed creature is drawn at the Hunt size (behaviour kept from the retired `Hunt.design.test.tsx` 13.18, new file) |
+| `plain-view/caught-by.test.ts` | 33.6, 33.13 |
+| `plain-view/kind-of-change.test.ts` | 33.6, 33.13 |
+| `plain-view/sort-state.test.ts` | 33.8 |
+| `plain-view/rows.property.test.ts` (P38) | 33.6, 33.13, 33.14 |
+| `plain-view/sort-columns.property.test.ts` (P39) | 33.7, 33.13 |
+| `screens/PlainView.headers.test.tsx` (new) | 33.5: the seven visible headers and their order |
+| `screens/PlainView.lead.test.tsx` (new) | 33.2: the lead paragraph's two sentences |
+| `screens/PlainView.bug-link.test.tsx` (new) | 33.6: the "Bug" cell is a link to `#/mutant/<id>` whose whole text is the id |
+| `screens/PlainView.initial-sort.test.tsx` (new) | 33.8: the table opens sorted by Result, descending, with `aria-sort` set and no other header carrying it |
+| `test/styles/hunt-retired-classes.test.ts` (new, in the manner of `verdict-retired-classes.test.ts`) | 35.9: no rule of `screens.css` or `layout.css` has a selector that names `hunt__entry`, `hunt__time` or `hunt__commit` (and `hunt__timeline`, if the open choice below moves it); `.hunt__blocked`, `.hunt__survivors-count` and `.hunt__killed` are still there; `.hunt__survivors` is not listed, because the Result line keeps it (31.5, 35.7); every class a source uses under the History has a rule |
+| `test/styles/prose-font-scope-hunt.test.ts` (new) | the History's own "Prose classes" table and its single `font-variant-ligatures` rule |
+| `test/styles/prose-font-scope-plain.test.ts` (new) | the Plain view's own "Prose classes" table and its single `font-variant-ligatures` rule |
+| `apps/viewer/e2e/history-layout.e2e.ts` (new) | Requirement 32's numbers, both demo runs, at 375/768/1280 |
+| `apps/viewer/e2e/plain-view-layout.e2e.ts` (new) | Requirement 34's numbers, both demo runs, at 375/768/1280 |
+| `test/screens/Hunt.test.tsx`, `Hunt.blocked.test.tsx`, `hunt-blocked-colour.test.ts`, `PlainView.design.test.tsx`, `PlainView.title.test.ts`, `PlainView.killed-details.test.tsx`, `columns.test.ts`, `sort.test.ts`, `sort.permutation.property.test.ts`, `state-cell.test.ts`, `routes.test.ts`, `creature-sizes-table.test.ts` | **stay sealed**, unedited (see audit below) |
+
+## Retirement map
+
+`Hunt.design.test.tsx` deletes with the owner's approval; its 6 tests map as follows.
+
+| Test | Replaced by, or "gone" |
+| --- | --- |
+| "13.6 the h1 is 'The hunt'" | gone (the `<h1>` is now the new `historyHeadline`, not a fixed string); replaced in substance by `hunt/history-headline.test.ts`: `30.3 … the headline reads "N runs. Promises guarded A → B." for the demo's two-run history` |
+| "13.17 each entry shows time, commit and survivor label" | `hunt/history-rows.test.ts`: `31.2 … the Run column shows "Run N", the time and the 7-character commit with its full value as title` (the survivor-label assertion is gone in its old form — "survivors after this run: N" no longer exists — and is replaced by `31.5 … the Result line reads "C caught · G got through · planted bugs and strays"`) |
+| "13.17 the killed creatures sit in one list inside the entry" | `screens/Hunt.history-route.test.tsx` / unchanged `Hunt.test.tsx` 8.2 (sealed, kept): the list shape (`ul.hunt__killed`, one `a.creature-link` per id) does not change, so the sealed test's own assertion on it keeps passing; no new test is needed for the list's existence alone, only for its new closed-`details` wrapping past 12 ids (`screens/Hunt.long-list.test.tsx`: `31.9 …`) |
+| "13.18 every killed creature is drawn at the Hunt size" | `screens/Hunt.creature-size.test.tsx`: `31.8 … every svg inside .hunt__killed .creature is 48 by 48` (behaviour unchanged, new file since the old one is retired whole) |
+| "13.17 a blocked attempt carries the label 'blocked' in amber" | gone from this file; already covered, unedited, by the sealed `Hunt.blocked.test.tsx` 8.6 and `hunt-blocked-colour.test.ts` 8.6, neither of which this group touches |
+| "8.9 the screen has no animation or transition inline" | gone from this file; already covered, unedited, by the sealed `Hunt.test.tsx` 8.9 |
+
+`PlainView.test.tsx` deletes with the owner's approval; its 11 tests map as follows.
+
+| Test | Replaced by, or "gone" |
+| --- | --- |
+| "9.2 shows one row per Mutant and seven columns" | `screens/PlainView.headers.test.tsx`: `33.5 … the seven visible headers read Bug, Kind of change, Result, Status, Promise, File and line, Caught by, in order` (row-count assertion carried into `plain-view/rows.property.test.ts`: `33.6 …`) |
+| "9.3 a header click sorts ascending and shows the text" | gone in its old form (today's test clicks "Mutant", the old header label; the new header is "Bug" over the same `id` column) — behaviour kept, retested as `screens/PlainView.sort-mouse.test.tsx` (new, Requirement 36 criterion 4's "sorting with the mouse"): `33.7 … clicking "Bug" sorts ascending and shows the word` |
+| "9.4 a second click on the same header sorts descending and shows the text" | `screens/PlainView.sort-mouse.test.tsx`: `33.7 … a second click on "Bug" sorts descending` |
+| "9.10 sets aria-sort on the sorted header only" | `screens/PlainView.initial-sort.test.tsx` covers the opening state; a new `screens/PlainView.aria-sort.test.tsx` (Requirement 36 criterion 4's "aria-sort") covers the click-driven case: `33.8 … aria-sort moves to the clicked header and leaves every other header without it` |
+| "9.9 headers are buttons that Enter and Space operate" | `screens/PlainView.sort-keyboard.test.tsx` (new, Requirement 36 criterion 4's "sorting with the keyboard"): `33.9 …` |
+| "9.6 keeps a row with the state label not counted" | `screens/PlainView.not-counted-row.test.tsx` (new, Requirement 36 criterion 4's "the not-counted row"): `33.6 …` (behaviour unchanged: a `not-counted` Mutant still gets a row reading "not counted") |
+| "9.7 renders no svg, no animation and no transition" | gone from this file; already covered, unedited, by the sealed `PlainView.design.test.tsx` 9.7, which stays sealed |
+| "9.8 shows the state counts of the Verdict screen's Run" | gone from this file; already covered, unedited, by the sealed `PlainView.design.test.tsx`'s own counts are not duplicated there — re-examined: the counts themselves (`count-survivor` etc.) are drawn by the unchanged `COUNT_LABELS`/`computeStateCounts` path, so this behaviour needs no new test; the design adds none, since no criterion of Requirement 33 changes it |
+| "9.8 the spec-mutant counts on the Verdict screen are a subset of the Plain view counts" | gone from this file, cross-screen assertion on the Verdict's `Headline`; unaffected by this group, no replacement needed here (the Verdict group's own tests already cover `Headline`) |
+| "9.11 an empty Run shows the message and keeps the headers operable" | `screens/PlainView.empty-run.test.tsx` (new, Requirement 36 criterion 4's "the empty Run"): `33.10 …` |
+| "9.1 every screen links to the Plain view" | `screens/PlainView.plain-view-link.test.tsx` (new, Requirement 36 criterion 4's "the link to the Plain view on every screen"): `13.12 …` (the underlying rule, Requirement 13 criterion 2/11, is unchanged; this is a re-assertion in a new file since the old one is retired whole) |
+
+## Conflicts with committed tests and how the design meets them
+
+Each edit was run against the committed tests of every file it touches, following the pattern the Verdict and Autopsy audits above set: whole sentences read with `getByText`, exact children lists, exact gaps, class names, font-size units, and exact sets of exported values, over the unit, component, style and browser tests of this spec and of the Viewer spec.
+
+1. **`plain-numbers.e2e.ts` (sealed) forbids the time of day, the test count and any commit digit on the Plain view.** The Verdict's run line carries exactly those three things, so a run line on the Plain view would break that test: its first test asserts that the time string of the fixture is absent from the page, and its allow-list holds no test count and no commit. The owner decided that the test stays sealed and that the run line is dropped from the Plain view (Requirement 33, criterion 3; Requirement 35, criterion 13). The design therefore draws no run line there and passes no `intro` (decision 7). This conflict is resolved. If `plain-numbers.e2e.ts` fails after any change of this group, the task stops and names the test, and the test is not edited.
+2. **`Hunt.test.tsx` 8.2 and 8.3 (sealed) read `.hunt__survivors` and `.hunt__survivors-count` against specific text and specific counts.** 8.2: `expect(second.querySelector(".hunt__survivors")?.textContent).toContain("1")`. 8.3: `expect(counts).toEqual(["2", "1", "1", "0"])` reading `.hunt__survivors-count` elements across all four rows. Both tests use `.toContain`/read the `.hunt__survivors-count` class alone, not the whole sentence of `.hunt__survivors`, so the design keeps `p.hunt__survivors` as the Result line (C, " caught · ", `span.hunt__through` holding `span.hunt__survivors-count` with G alone, " got through · planted bugs and strays"), with no `hunt__result` class. Its `.textContent` still contains the digit `"1"` (8.2 passes: `C` or `G` is 1 for that row in the fixture) and keeps `.hunt__survivors-count`'s own text exactly `statusCounts.Survived` for all four rows (8.3 passes unchanged, since the design keeps that one span's meaning and class identical). No conflict, confirmed by reading the fixture's `statusCounts.Survived` sequence `[2, 1, 1, 0]` against the design's `G` formula.
+3. **`Hunt.design.test.tsx` and `PlainView.test.tsx`/`PlainView.design.test.tsx` 9.x, 13.x, 13.17, 13.18 (the two files this group retires).** No conflict by construction: they are deleted in their own commits (Requirement 36, criteria 1 and 2), and every behaviour of theirs that still holds is retested in a new file per the retirement map above.
+4. **`columns.test.ts`, `sort.test.ts`, `sort.permutation.property.test.ts`, `state-cell.test.ts` (sealed, unedited per Requirement 33 criterion 5 and Requirement 35 criterion 4).** Read directly: `columns.test.ts` exercises `COLUMNS`, `buildRows` and `stateLabel` against the existing `ColumnId` set and label strings `"Mutant"`, `"Species"`, `"State"`, etc. — those are the *internal* `Column.label` values the file tests, not the *visible* header text `PlainView.tsx` now renders from `VIEW_COLUMNS` (a separate, screen-local array; `columns.ts`'s own exported `Column.label` field is never read by `PlainView.tsx` today, confirmed by reading the component, which builds its own `VIEW_COLUMNS` with its own `label` strings). Changing `VIEW_COLUMNS`'s labels in `PlainView.tsx` therefore touches no assertion in `columns.test.ts`. `sort.test.ts`/`sort.permutation.property.test.ts` call `sortRows` directly with `PlainRow[]` and `ColumnId`s; neither is changed, and no new `ColumnId` is introduced, so both stay green. `state-cell.test.ts` calls `stateCellView` directly; unaffected, since the design reads its return value exactly as `PlainView.tsx` does today (the "Result" cell's `<details>`/`<summary>` shape, `PlainView.killed-details.test.tsx`, is also unaffected for the same reason — that sealed file is not touched and is not listed for retirement). No conflict.
+5. **`routes.test.ts` (sealed, unedited per Requirement 35 criterion 3).** Its own tests enumerate `#/hunt`, `#/plain`, `#/verdict`, `#/demo/*`, `#/`, unknown hashes and mutant ids; it holds no test for `#/history` today (confirmed by reading the file: no occurrence of the string `"history"` in it), so adding one `case` to `parseHashRoute` for `"#/history"` changes none of the file's existing assertions. The new case is tested in a new file (`router/history-route.test.ts`), per the design's own decision 3. No conflict.
+6. **`creature-sizes-table.test.ts` (sealed).** Its `screens` array renders `<Hunt />` and `<PlainView />` directly (not through routing) and expects: for `hunt`, at least one `svg:not(.creature-link__shape)`, each matching a `PLACE_CONTAINERS` entry (`.hunt__entry` → `huntEntry`, 48px) or `.seal__drawing` (64px); for `plain view`, exactly zero such `svg`s. The History's new Seal strip adds `svg.seal__drawing` elements (64px, unconditionally sized by the existing `SealDrawing` component, which this group does not edit) inside `.hunt__seal-group`, which is **not** one of `PLACE_CONTAINERS`'s five selectors — but `expectedSize`'s `svg.classList.contains("seal__drawing")` branch is checked *before* the `PLACE_CONTAINERS` loop (confirmed by reading `creature-sizes-table.test.ts`'s `expectedSize` function: the `seal__drawing` check is the function's first `if`, returning `CREATURE_SIZES.sealDrawing` unconditionally, with no requirement that the Seal sit inside any particular container), so every new Seal in the strip is found and sized correctly with no change to the test or to `PLACE_CONTAINERS`. The Plain view still draws zero `svg` (Requirement 33, criterion 11, unchanged by this design). No conflict.
+7. **`hunt.order.property.test.ts` (sealed, Property V9) and `Hunt.test.tsx` 8.1, 8.11 (sealed).** All three call `buildTimeline` directly or read the rendered `<li>` order against it; `buildTimeline`/`TimelineEntry` are unedited (decision 2), so the order every `HistoryRow` appears in — which this design drives by *zipping* `buildTimeline(history)` with `orderRecords(history)` positionally, where `orderRecords` uses the identical comparator — matches `buildTimeline`'s own order exactly. No conflict, provided `orderRecords`'s comparator is kept byte-identical to `buildTimeline`'s (stated as a requirement on the implementation, checked by Property 40 in `hunt/history-rows.property.test.ts`, which asserts that the time and the commit of the two orderings agree for the same input).
+8. **`Hunt.blocked.test.tsx` 8.6, 8.7 (sealed) and `hunt-blocked-colour.test.ts` 8.6 (sealed).** Both read `.hunt__blocked` elements and the unscoped CSS rule on that selector; neither is touched (decision 5, and `hunt.css`'s decision to keep `.hunt__blocked` unscoped, see "What must stay unscoped" above). No conflict.
+9. **`amber-only-lock-log.test.ts` 9.1 (sealed), the `"var(--amber)` appears only in rules whose selector starts with `.hunt__blocked`" check.** This is why the design keeps `.hunt__blocked`'s selector text unprefixed (see decision above); no new rule in `hunt.css` or `plain.css` uses `--amber` (Requirement 35, criterion 8's own explicit statement, "NO rule of hunt.css or plain.css SHALL use the amber colour token"), confirmed by this design's own content: no rule above reads `var(--amber)`. No conflict.
+10. **`cross-cutting.test.tsx` 10.10 (sealed), joining text by the nearest block element.** Every new sentence in the design (the Coverage line's "and R more", the Result line, the two Newly-* sentences, the legend's "grouped by requirement, F to L", the Plain view's lead) is drawn as its own `<p>` (or, for the legend, one `<p>` whole), each well under 20 words, with no exclamation mark. The Seal strip's `aria-hidden="true"` wrapper holds no text node (only `svg`s and a numeric caption `<p>`), so it contributes no joined text beyond the numeric caption itself, which is a bare number, not a sentence. No conflict.
+11. **`cross-cutting.test.tsx` 10.6 (Tab reachability) and 10.5 (creature-link shape/label).** The new `<a>` on the Plain view's "Bug" cell and the new `summary` of a Long list are both natively Tab-reachable (`<a href>` and `<summary>`, as the Verdict's own `summary` elements already are, confirmed sealed-test-passing today). No new `.creature-link` is added (the "Bug" link is a plain `<a>`, matching the Verdict's own stray links' precedent, conflict 7 of the Verdict audit above); `.hunt__killed`'s existing `CreatureLink` usage is unchanged. No conflict.
+12. **`class-rules.test.ts` (sealed).** Every new class used in a `className` in this group (`hunt__legend`, `hunt__legend-entry`, `hunt__legend-grouped`, `hunt__run-column`, `hunt__seals`, `hunt__seal-group`, `hunt__seal-number`, `hunt__coverage`, `hunt__unguarded`, `hunt__through`, `hunt__newly-caught`, `hunt__newly-guarded`, `hunt__detail`, `hunt__foot`, `plain__lead`) gets a rule in `hunt.css`/`plain.css` in the same commit that introduces the class. No conflict, by construction.
+13. **`no-inline-style.test.ts`, `frame-rules.test.ts`, `shrink-and-scroll.test.ts`, `tokens.test.ts`, `tokens.design.test.ts`, `no-raw-colour.test.ts` (all sealed, general).** No new `.tsx` under `src` writes a `style` attribute; every new rule that declares `flex`/`flex-basis` under the new scoped selectors (`.hunt__seals`, `.hunt__detail`) also declares `min-width: 0`, following the same discipline the Verdict and Autopsy groups used; no font size under 14px is introduced (the smallest new size is 14px, matching the data font sizes used throughout); no new raw colour, gradient, filter or shadow is added; no token changes. No conflict.
+14. **`verdict-retired-classes.test.ts`, `specimen-retired-classes.test.ts` (sealed, scoped to their own screens' retired-class patterns).** This group adds no class matching either pattern and does not touch the Verdict's or the Autopsy's files. No conflict.
+15. **`prose-font-scope.test.ts` (sealed).** As with the Autopsy's own conflict 21 above, its generic "every rule scoped under `.page[data-screen=\"...\"]`" assertion already accepts `hunt` and `plain` as valid screen ids inside that regex (`^\.page\[data-screen="[a-z-]+"\] \S`), and its Landing-only and Verdict-only constant lists (`PLEX`, `MONO`, `DISPLAY`, `VERDICT_PROSE`, etc.) name no class this group introduces, so no existing assertion in the sealed file is newly exercised or broken. No conflict; the two screens' own prose tables are checked by the two new files listed in the Testing strategy table.
+
+## Texts the design completed
+
+The owner's message and the requirements left these open. The design chose:
+
+| Case | Text or rule chosen |
+| --- | --- |
+| History headline, `N = 0` | "No history was loaded." |
+| History headline, `N ≥ 2`, both ends have `coverageCounts` | "N runs. Promises guarded A → B." |
+| History headline, `N = 1` with `coverageCounts` | "1 run. 1 promise guarded." (singular) / "1 run. A promises guarded." |
+| History headline, otherwise | "N runs." / "1 run." |
+| Legend, no group splits | "grouped by requirement" alone when F equals L, otherwise "grouped by requirement, F to L" |
+| History headline and paragraph with no Run | A missing Run counts as no Records: the `<h1>` "No history was loaded." and the paragraph "no history was loaded" (30.3, 30.5) |
+| Newly caught order, every list | Planted bugs by Criterion order in the coverage list, then strays by Species, then ids the Run does not hold (31.9) |
+| Coverage line order of parts | guarded, unguarded, set aside, no bug planted — only the parts whose count is not 0, separated by " · " |
+| "N unguarded" continuation | a colon, one space, then up to five ids, then " and R more" when any remain |
+| Result line | "C caught · G got through · planted bugs and strays", `G` in ember and bold when nonzero, bone when 0 (no sealed test pins the zero case's colour; chosen to match the Verdict's own "0 of got through stays bone" rule, Requirement 18 criterion 10, for consistency across screens) |
+| Run 1's sentence | "N caught in this first run" ("0" is never shown this way: when M is 0, no sentence and no list are drawn, criterion 31.6) |
+| Run N (N≥2)'s sentence | "Since run P: M bugs newly caught." / "Since run P: 1 bug newly caught." / "Since run P: no bug newly caught." |
+| Newly guarded, 1 to 5 ids | "Promise X newly guarded." / "Promises X and Y newly guarded." / "Promises X, Y and Z newly guarded." (comma-separated, "and" before the last) |
+| Newly guarded, more than 5 | first five, comma-separated, then " and R more newly guarded." |
+| Long-list `details` | closed on load; `summary` is exactly the Newly caught sentence (no separate visible count) |
+| Foot | "A guarded promise means its planted bug was caught. It does not prove the promise." — drawn only when at least one Record holds `coverageCounts` |
+| Plain view lead | "The same run as one table: every planted bug and every stray, one per row. Select a column header to sort." |
+| Plain view visible headers | "Bug", "Kind of change", "Result", "Status", "Promise", "File and line", "Caught by", in this order |
+| "Caught by" text | "both kinds of test", "property tests only", "example tests only", "" otherwise |
+| Bug link text | the id itself, whole, as the link's only text |
+| Initial sort | column `state` (visible header "Result"), direction `descending` |
+
+### Decided by the owner
+
+- **"Kind of change" and the forbidden words.** The column keeps the text of `counts.ts`. The text of the Species Oathbreaker holds the word "criterion", so the forbidden-words check leaves the whole "Kind of change" column out of the Plain view's text (Requirement 35, criterion 11). The check does not strip individual values; it excludes the column.
+- **Killed-list order.** Requirement 31, criterion 9 applies to every Newly caught list, folded or not: planted bugs first in the order of their Criteria, then strays by Species (Unclassified last), then ids the Run does not hold. `orderKilledList` is called for every Record with at least one id. Only the `details` wrapper depends on the Long list threshold.
+
+### Open question for the owner
+
+- **`.hunt__timeline`'s box model: restated scoped versus left unscoped.** No committed test pins the unscoped rule's declarations by selector (only the element's tag and class, via `querySelectorAll`), so the design chose to restate it scoped in `hunt.css` and delete the unscoped copy (see "What leaves screens.css" under `hunt.css` above), matching the convention `verdict.css` and `specimen.css` set for screen-owned box models. This is the design's own choice, not fixed by any criterion; flagged here for the owner's visibility since it is a case where the design went beyond the letter of "what leaves" to keep one screen's style sheet self-contained.
+
+## The sort statement: direction and tie-breaking
+
+Requirement 33, criterion 7 states: "Two rows with equal keys SHALL be ordered by Mutant id ascending in both directions and, on equal ids, in the order of the Run_Model." Reading the sealed `sort.ts` (`apps/viewer/src/plain-view/sort.ts`) directly:
+
+```ts
+const byId = (a: PlainRow, b: PlainRow): number =>
+  a.mutantId < b.mutantId ? -1 : a.mutantId > b.mutantId ? 1 : 0;
+
+export const sortRows = (rows, column, direction) => {
+  const def = COLUMNS.find((c) => c.id === column);
+  const sign = direction === "ascending" ? 1 : -1;
+  const compare = def?.compare;
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((x, y) => {
+      const primary = compare ? sign * compare(x.row, y.row) : 0;
+      return primary || byId(x.row, y.row) || x.index - y.index;
+    })
+    .map((entry) => entry.row);
+};
+```
+
+`byId`'s comparison is **not** multiplied by `sign`: it always returns the same value (ascending string comparison on `mutantId`) regardless of `direction`. This matches the requirement's text exactly — "ordered by Mutant id ascending **in both directions**" — so `sort.ts`'s real behaviour and Requirement 33, criterion 7's text **agree**, not conflict. On equal ids (which `mutantId` never actually produces, since ids are unique per the engine's own id scheme, but the code path exists), the fallback `x.index - y.index` preserves the input array's order, which **is** "the order of the Run_Model" whenever `rows` is `buildRows(model)` called with no intervening reorder — true for every call site in `PlainView.tsx` today and unchanged by this design (the lead paragraph, the new headers and the new cell text are all presentation added around `sortRows`'s untouched call).
+
+**No correction to the requirements text is needed here**: unlike the Plain-view run-line conflict above, this is not a contradiction. The design records this check for completeness, since the owner's message asked for it to be verified explicitly against the sealed function before any task relies on it.
+
+**The opening sort** (criterion 33.8, "sorted by Result in the direction descending") is implemented by initialising `PlainView`'s `sort` state to `{ column: "state", direction: "descending" }` rather than `undefined` (decision above, `plain-view/sort-state.ts`'s `INITIAL_SORT`). Reading `COLUMNS`'s `state` comparator (`compareValues(accessor(a), accessor(b))` where `accessor` is `stateLabel`, a string): descending string order on `stateLabel` puts, in the fixture's alphabet, `"survived"` before `"not counted"` before `"no test runs this code"` before `"killed"`/`"killed by ..."` before `"ghost, not counted"` — reading the exact strings `stateLabel` produces (`columns.ts`'s `stateLabel` function: `"survived"`, `` `killed by ${tests}` `` or `"killed"`, `"no test runs this code"`, `"ghost, not counted"`, `"not counted"`) and comparing them as plain strings descending (`s` > `n` > `k` > `g`, and among the two `n`-words, `"not counted"` > `"no test runs this code"` since `"ot"` > `"o "`... reading character by character: `"not counted"` vs `"no test runs this code"` — both start `"no"`, then `"t"` vs `" "` (space), and `"t"` (0x74) is greater than `" "` (0x20), so `"not counted"` sorts after `"no test..."` ascending, i.e. **before** it descending) gives exactly the order Requirement 33, criterion 8 states: survived, then not counted, then no-test-runs-this-code, then the killed variants, then ghost last. This is the same alphabetical accident the requirement's own wording describes ("so a bug that got through is above every killed bug"), confirmed here against the literal string values rather than assumed.
+
+## Pull-request grouping: Group 5 (History)
+
+One pull request, about 6 tasks. Order of the work, following the shared rules of task 15.1 and the rules of group 4 (tests first, the browser command, one command per validation line, the commit chain, reading JSON with `jq` or `python3 -c` only, a new style sheet per screen, a browser test per composition task), repeated here for this group's first task:
+
+1. The pure functions of Requirement 30 (`history-headline.ts`, `history-view.ts`'s assembly, `legend.ts`), with their example and property tests.
+2. The pure functions of Requirement 31 (`history-rows.ts`, `newly-caught.ts`, `killed-order.ts`), with their example and property tests.
+3. The `#/history` route case and its test, and the `Hunt.tsx` rewrite (headline, lead paragraph, legend, the rewritten `HistoryRow`, the foot), keeping `Killed`/`mergeItems`/the blocked branch unchanged.
+4. The new style sheet `hunt.css`, the removal of the superseded rules from `screens.css`, and the prose rules plus `prose-font-scope-hunt.test.ts`.
+5. The browser test `history-layout.e2e.ts` for Requirement 32's numbers, both demo runs.
+6. A checkpoint with no commit.
+
+A task that needs more than six source files is split. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` are not changed, and no task in this group touches `bestiary.md`.
+
+## Pull-request grouping: Group 6 (Plain view)
+
+One pull request, about 4 tasks, following the same shared rules:
+
+1. The pure functions of Requirement 33 (`caught-by.ts`, `kind-of-change.ts`, `sort-state.ts`), with their example and property tests; `columns.ts`, `state-cell.ts` and `sort.ts` are read, not edited.
+2. The `PlainView.tsx` rewrite (visible headers, lead paragraph, the Bug link, the two new cell texts, the initial sort). It draws no run line and passes no `intro`, so `plain-numbers.e2e.ts` stays sealed and green (conflict 1).
+3. The new style sheet `plain.css`, the relocation of `.state-counts` out of `screens.css`, and the prose rules plus `prose-font-scope-plain.test.ts`.
+4. The browser test `plain-view-layout.e2e.ts` for Requirement 34's numbers, both demo runs, and a checkpoint with no commit.
+
+A task that needs more than six source files is split. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` are not changed, and no task in this group touches `bestiary.md`.

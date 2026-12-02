@@ -7,6 +7,14 @@
     "15.2 Implement the card choice and its view, and the state words, with the card property test": {
       "status": "passed",
       "lastRunTimestamp": 1796163522942
+    },
+    "29.2 Implement the headline, the lead paragraph and the legend, with their property tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1796195576693
+    },
+    "30.2 Rewrite the History shell: headline, lead, legend, one row per run and the foot": {
+      "status": "passed",
+      "lastRunTimestamp": 1796196561127
     }
   },
   "executionHistory": {
@@ -599,6 +607,62 @@
         "executionId": "0439be28-3826-44f8-b128-428e78de530c",
         "chatSessionId": "sess_365f4490-fdd5-4729-bdc0-7363b9d6e2ce",
         "timestamp": 1796189933505
+      }
+    ],
+    "28.1 Delete the retired History test file and nothing else": [
+      {
+        "executionId": "4ee7e0ab-a79a-48a9-a588-6d032623fa77",
+        "chatSessionId": "sess_0abf45dd-7c66-48fd-b23e-dc1ea61ae7ae",
+        "timestamp": 1796194922010
+      }
+    ],
+    "29.1 Implement the ordered records, the Seal strip, the Coverage line and the Result line, with their property tests": [
+      {
+        "executionId": "7e90cc5d-d7f3-4ddd-b709-e0967a88b931",
+        "chatSessionId": "sess_67fb16fd-e636-4aac-aaa5-4ee281f718a9",
+        "timestamp": 1796195111052
+      }
+    ],
+    "29.2 Implement the headline, the lead paragraph and the legend, with their property tests": [
+      {
+        "executionId": "f3e83433-6167-4320-b8c6-d57bf07dea69",
+        "chatSessionId": "sess_5c34375f-9d3a-4501-8d6f-9d5ce89a5f04",
+        "timestamp": 1796195402604
+      }
+    ],
+    "29.3 Implement the Newly caught and Newly guarded sentences and the killed-list order, with their property tests": [
+      {
+        "executionId": "b44c132c-3121-4292-aa84-48a6905d3045",
+        "chatSessionId": "sess_d1d0bbb1-2651-4eca-bb2c-632c942d9330",
+        "timestamp": 1796195685769
+      }
+    ],
+    "30.1 Add `#/history` as a second address of the Hunt route": [
+      {
+        "executionId": "628194c0-2b88-4784-9adc-95dd0e6db03a",
+        "chatSessionId": "sess_dd198dd2-031e-4ce6-b1ec-5e25d431609f",
+        "timestamp": 1796195981252
+      }
+    ],
+    "30.2 Rewrite the History shell: headline, lead, legend, one row per run and the foot": [
+      {
+        "executionId": "91ecc9ab-edb9-40a6-92e6-9dda464771d4",
+        "chatSessionId": "sess_7fb60034-3bac-41bf-9178-57798205e9dc",
+        "timestamp": 1796196233519
+      }
+    ],
+    "31.1 Compose the History, set its prose in IBM Plex Sans and remove the superseded rules": [
+      {
+        "executionId": "6647b75c-c86c-47fc-a930-8073d4aefc92",
+        "chatSessionId": "sess_028b581f-8bb8-4a90-94b6-039ba17b3c58",
+        "timestamp": 1796196866606
+      }
+    ],
+    "32.1 Check the words, the states and the pages of the History": [
+      {
+        "executionId": "b2943084-0148-41c5-a115-3934750bf278",
+        "chatSessionId": "sess_bf06b28b-2b17-483c-9399-0109f03aee79",
+        "timestamp": 1796197621310
       }
     ]
   }
