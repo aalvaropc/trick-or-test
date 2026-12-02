@@ -1,0 +1,280 @@
+/* The bar of the Verdict, the Specimen, the Hunt and the Plain view (17.1 to 17.8, 17.11).
+   The Landing keeps its own rules in layout.css. No transition and no animation here. */
+.page:is(
+  [data-screen="verdict"],
+  [data-screen="specimen"],
+  [data-screen="hunt"],
+  [data-screen="plain"]
+) {
+  padding-top: 0;
+  margin-top: 0;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(3.5rem, auto) auto auto auto auto;
+  grid-template-areas:
+    "mark nav"
+    "rule rule"
+    "eyebrow eyebrow"
+    "title title"
+    "lede lede";
+  align-items: center;
+  gap: 0 2rem;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header::before {
+  content: "";
+  grid-area: rule;
+  border-top: 1px solid var(--rule);
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header
+  > :not(.page__mark):not(.page__title):not(.page__nav) {
+  grid-area: eyebrow;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header
+  > .page__title
+  ~ :not(.page__nav) {
+  grid-area: lede;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__mark {
+  grid-area: mark;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-self: start;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--bone);
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__mark
+  a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--bone);
+  text-decoration-line: none;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__mark
+  a:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__nav {
+  grid-area: nav;
+  align-items: center;
+  gap: 0.25rem 1.75rem;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__nav
+  a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-data);
+  font-size: var(--text-small);
+  color: var(--bone);
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__nav
+  a[aria-current="page"] {
+  box-sizing: border-box;
+  text-decoration-line: none;
+  border-bottom: 2px solid var(--bone);
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__title {
+  grid-area: title;
+  margin-top: 16px;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header[data-eyebrow="true"]
+  > :not(.page__mark):not(.page__title):not(.page__nav) {
+  margin-top: 16px;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header[data-eyebrow="true"]
+  > .page__title
+  ~ :not(.page__nav):not(.page__mark):not(.page__title) {
+  margin-top: 0;
+}
+.page:is(
+    [data-screen="verdict"],
+    [data-screen="specimen"],
+    [data-screen="hunt"],
+    [data-screen="plain"]
+  )
+  .page__header[data-eyebrow="true"]
+  .page__title {
+  margin-top: 8px;
+}
+@media (min-width: 768px) {
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__header {
+    grid-template-rows: minmax(4rem, auto) auto auto auto auto;
+  }
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__title {
+    margin-top: 28px;
+  }
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__header[data-eyebrow="true"]
+    > :not(.page__mark):not(.page__title):not(.page__nav) {
+    margin-top: 28px;
+  }
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__header[data-eyebrow="true"]
+    > .page__title
+    ~ :not(.page__nav):not(.page__mark):not(.page__title) {
+    margin-top: 0;
+  }
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__header[data-eyebrow="true"]
+    .page__title {
+    margin-top: 12px;
+  }
+}
+/* Three links do not fit beside the mark under 480px: the nav wraps under it (17.1, 17.7). */
+@media (max-width: 479px) {
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__header[data-links="3"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px 44px auto auto auto auto;
+    grid-template-areas:
+      "mark"
+      "nav"
+      "rule"
+      "eyebrow"
+      "title"
+      "lede";
+  }
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"]
+    )
+    .page__header[data-links="3"]
+    .page__nav {
+    justify-self: start;
+  }
+}

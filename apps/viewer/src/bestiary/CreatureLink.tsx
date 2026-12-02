@@ -3,6 +3,7 @@ import type { Species } from "trick-or-test/report";
 import { Creature } from "./Creature.js";
 import type { CreatureMutant } from "./creature.js";
 import type { CreaturePlace } from "./creature-sizes.js";
+import { mutantHash } from "./mutant-hash.js";
 import type { CreatureState } from "./state.js";
 
 export type CreatureLinkProps = {
@@ -53,9 +54,7 @@ function StateShape({ state }: { state: CreatureState }) {
   );
 }
 
-export function mutantHash(mutantId: string): string {
-  return `#/mutant/${encodeURIComponent(mutantId)}`;
-}
+export { mutantHash };
 
 /** A focusable creature that opens its Specimen on click, tap, Enter or Space. */
 export function CreatureLink({ mutantId, species, state, mutant, place }: CreatureLinkProps) {

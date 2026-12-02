@@ -1,75 +1,85 @@
-import type { Verdict as VerdictFile } from "trick-or-test/report";
 import { useRun } from "../app/run-context.js";
 import { ScreenFrame } from "../app/ScreenFrame.js";
-import { screenTitle } from "../app/screen-title.js";
-import { Headline } from "./verdict/Headline.js";
-import { SealGrid } from "./verdict/SealGrid.js";
-import { SpeciesLegend } from "./verdict/SpeciesLegend.js";
-import { StraysStrip } from "./verdict/StraysStrip.js";
-import { WhoKilledPanel } from "./verdict/WhoKilledPanel.js";
+import { computeCoverageView } from "../bestiary/coverage.js";
+import { buildTimeline } from "../hunt/timeline.js";
+import type { RunModel } from "../loader/run-model.js";
+import { ChecksBlock } from "./verdict/ChecksBlock.js";
+import { ClaimsBlock } from "./verdict/ClaimsBlock.js";
+import { chooseCard } from "./verdict/card.js";
+import { Figures } from "./verdict/Figures.js";
+import { buildFigures } from "./verdict/figures.js";
+import { verdictHeadline } from "./verdict/headline-text.js";
+import { Lead } from "./verdict/Lead.js";
+import { leadSentences } from "./verdict/lead.js";
+import { PromiseCard } from "./verdict/PromiseCard.js";
+import { PromisesBlock } from "./verdict/PromisesBlock.js";
+import { plantedCounts } from "./verdict/planted.js";
+import { RunLine } from "./verdict/RunLine.js";
+import { RunSwitch } from "./verdict/RunSwitch.js";
+import { runLineParts } from "./verdict/run-line.js";
+import { StraysBlock } from "./verdict/StraysBlock.js";
+import { VerdictFoot } from "./verdict/VerdictFoot.js";
 
-/** The facts the Verdict_File holds about the run; absent or blank ones are left out (13.9). */
-function runFacts(verdict: VerdictFile | undefined): string[] {
-  const m: Partial<VerdictFile["metadata"]> | undefined = verdict?.metadata;
-  if (m === undefined) return [];
-  const facts: [string, string | undefined][] = [
-    ["engine", m.engineVersion],
-    ["stryker", m.strykerVersion],
-    ["vitest", m.vitestVersion],
-    ["typescript", m.typescriptVersion],
-    ["node", m.nodeVersion],
-    ["date", m.timestamp?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? m.timestamp],
-  ];
-  return facts.flatMap(([label, value]) =>
-    typeof value === "string" && value.trim() !== "" ? [`${label} ${value}`] : [],
-  );
+const NO_VERDICT_TITLE = "Mutants that survived the tests";
+
+function leadOf(run: RunModel): string[] {
+  const verdict = run.verdict;
+  if (verdict === undefined) return [];
+  const seals = computeCoverageView(run);
+  const baseline: unknown = verdict.baselineTests;
+  return leadSentences({
+    tests: Array.isArray(baseline) ? baseline.length : undefined,
+    stryker: verdict.strykerCounts,
+    planted: plantedCounts(run),
+    unguarded: seals.filter((seal) => seal.status === "unguarded").length,
+    coverage: seals.length,
+  });
 }
 
 /**
- * Verdict screen (6.1, 6.13, 6.14, 10.11, 13.9). Without a Verdict_
- * File the seals and the who-killed panel are left out and a message says why.
+ * Verdict screen (14.1 to 14.12, 19.2). It opens on the headline, the run line, the Lead and the
+ * Figures. Without a Verdict_File a message says why and nothing else of the head is drawn.
  */
 export function Verdict() {
-  const { run } = useRun();
+  const { run, origin } = useRun();
+  const title =
+    run === undefined || run.verdict === undefined
+      ? NO_VERDICT_TITLE
+      : verdictHeadline(plantedCounts(run));
+  const card =
+    run === undefined || run.verdict === undefined
+      ? undefined
+      : chooseCard(computeCoverageView(run), run.mutants, buildTimeline(run.history));
   return (
-    <ScreenFrame screen="verdict" title={screenTitle("verdict", { run })}>
+    <ScreenFrame screen="verdict" title={title}>
       {run === undefined ? (
         <p>no run is loaded</p>
       ) : (
         <>
-          <div className="run-bar">
-            <span className="run-bar__mark">Trick or Test</span>
-            {runFacts(run.verdict).map((fact) => (
-              <span key={fact} className="run-bar__fact">
-                {fact}
-              </span>
-            ))}
-          </div>
-          <p className="verdict__lead">
-            Each creature below is a deliberate bug. A survivor is a bug that every test let
-            through. A seal shows whether a broken promise in the spec would be noticed.
-          </p>
-          <Headline model={run} />
           {run.verdict === undefined ? (
             <p>no verdict file was loaded</p>
           ) : (
-            <div className="verdict__columns">
-              <div className="verdict__seals">
-                <SealGrid model={run} />
+            <>
+              <div className="verdict__head">
+                <RunLine parts={runLineParts(run.verdict)} />
+                <RunSwitch origin={origin} />
               </div>
-              <WhoKilledPanel model={run} />
-            </div>
+              <div className="verdict__area" data-card={card === undefined ? undefined : "true"}>
+                <PromiseCard model={run} choice={card} />
+                <div className="verdict__left">
+                  <Lead sentences={leadOf(run)} />
+                  <Figures entries={buildFigures(run)} />
+                </div>
+              </div>
+              <ChecksBlock model={run} />
+              <PromisesBlock model={run} />
+              <ClaimsBlock model={run} />
+            </>
           )}
-          <div className="verdict__actions">
-            <a className="button button--primary" href="#/hunt">
-              Release the hunt
-            </a>
-            <a className="button button--secondary" href="#/plain">
-              Plain table view
-            </a>
-          </div>
-          <StraysStrip model={run} />
-          <SpeciesLegend model={run} />
+          <StraysBlock model={run} />
+          {run.verdict === undefined ? null : (
+            <VerdictFoot verdict={run.verdict} origin={origin} historyLength={run.history.length} />
+          )}
         </>
       )}
     </ScreenFrame>

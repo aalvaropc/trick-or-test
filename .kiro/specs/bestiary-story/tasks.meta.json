@@ -3,6 +3,10 @@
     "2.1 Add the `closedEyeSurvivor` option to the Creature_Generator, with its example and property tests": {
       "status": "passed",
       "lastRunTimestamp": 1796079184432
+    },
+    "15.2 Implement the card choice and its view, and the state words, with the card property test": {
+      "status": "passed",
+      "lastRunTimestamp": 1796163522942
     }
   },
   "executionHistory": {
@@ -338,6 +342,169 @@
         "executionId": "e05b241b-41b0-4c1b-9269-a0a462cadf59",
         "chatSessionId": "sess_b79153b8-54ac-4f4e-8317-3402016d9382",
         "timestamp": 1796141634869
+      }
+    ],
+    "14.1 Delete the fourteen retired test files and nothing else": [
+      {
+        "executionId": "8c044d28-7f55-4710-be01-6823551e91c2",
+        "chatSessionId": "sess_fe54fb6a-26bd-40eb-8584-0e5437c0c342",
+        "timestamp": 1796162775515
+      },
+      {
+        "executionId": "8c044d28-7f55-4710-be01-6823551e91c2",
+        "chatSessionId": "sess_fe54fb6a-26bd-40eb-8584-0e5437c0c342",
+        "timestamp": 1796162874587
+      }
+    ],
+    "14. Group 3 start: retire the tests of the old Verdict and the old bar": [
+      {
+        "executionId": "8c044d28-7f55-4710-be01-6823551e91c2",
+        "chatSessionId": "sess_fe54fb6a-26bd-40eb-8584-0e5437c0c342",
+        "timestamp": 1796162874816
+      }
+    ],
+    "15.1 Implement the planted counts, the headline, the run line, the Lead and the Figures, with their property tests": [
+      {
+        "executionId": "e711f658-6029-4d4a-95e1-5e41caf59401",
+        "chatSessionId": "sess_cf083bd1-e947-4f05-b32f-6141b924edbd",
+        "timestamp": 1796162992109
+      }
+    ],
+    "15.2 Implement the card choice and its view, and the state words, with the card property test": [
+      {
+        "executionId": "92fba42c-e9fb-4ab6-96b5-70721609ad70",
+        "chatSessionId": "sess_e13ab11b-9ace-4490-a32d-115b39e658a9",
+        "timestamp": 1796163374599
+      },
+      {
+        "executionId": "75d462f6-bb97-45f7-ae1d-ee493089c672",
+        "chatSessionId": "sess_e13ab11b-9ace-4490-a32d-115b39e658a9",
+        "timestamp": 1796163552759
+      }
+    ],
+    "15.3 Implement the checks, the promise groups and the claims, with their property tests": [
+      {
+        "executionId": "eadc2ee8-1fbb-45e6-b161-4434daaeba56",
+        "chatSessionId": "sess_bc31a86a-5166-4d22-a9fd-ae739d91f0eb",
+        "timestamp": 1796163791735
+      }
+    ],
+    "15.4 Implement the strays and the foot, with the strays property test": [
+      {
+        "executionId": "daddc294-1d63-48ae-a41a-efc076f4deff",
+        "chatSessionId": "sess_25e287b6-9ba8-432f-94a2-6a3ebf4d0f3c",
+        "timestamp": 1796164100469
+      }
+    ],
+    "16.1 Derive the bar links, draw the mark link and compose the bar": [
+      {
+        "executionId": "228fc460-7b65-49de-8e94-3f56cc6a7f44",
+        "chatSessionId": "sess_cdf4614f-fb36-4717-85b5-38b1ee6858ac",
+        "timestamp": 1796164414787
+      },
+      {
+        "executionId": "26ea1ad1-47ed-4187-903f-4640e1bc1288",
+        "chatSessionId": "sess_cdf4614f-fb36-4717-85b5-38b1ee6858ac",
+        "timestamp": 1796164714509
+      }
+    ],
+    "17.1 Rewrite the Verdict shell: headline, run line, Lead and Figures": [
+      {
+        "executionId": "2c72af90-ab47-45ef-8b7b-1361b5b78f7f",
+        "chatSessionId": "sess_b197a6e7-ea1b-4bdc-b0c5-25dfa72f8fd8",
+        "timestamp": 1796165363943
+      },
+      {
+        "executionId": "641ca49e-cfb7-4074-b232-cecbb2fd8125",
+        "chatSessionId": "sess_b197a6e7-ea1b-4bdc-b0c5-25dfa72f8fd8",
+        "timestamp": 1796165602424
+      }
+    ],
+    "17.2 Draw the card of one promise": [
+      {
+        "executionId": "9026b24b-9020-46a4-b903-f52f97630760",
+        "chatSessionId": "sess_079fb4e6-0e04-4060-9195-62d7f47a6897",
+        "timestamp": 1796166063725
+      }
+    ],
+    "17.3 Draw the checks and the promises, and rewrite the seal grid": [
+      {
+        "executionId": "28793a84-8924-49c3-aefa-cc48a1b02660",
+        "chatSessionId": "sess_e2698050-dc41-4294-93ea-66abf52a3437",
+        "timestamp": 1796166919235
+      }
+    ],
+    "17.4 Draw the claims": [
+      {
+        "executionId": "694867a0-cd3d-41be-9877-4fcba0f88921",
+        "chatSessionId": "sess_ae4363d3-b1f4-400a-992a-f162e59bc43f",
+        "timestamp": 1796167655166
+      }
+    ],
+    "17.5 Draw the strays and the foot, and remove the three old components": [
+      {
+        "executionId": "29bb9b1e-2b29-4344-b860-a6b5fe454c27",
+        "chatSessionId": "sess_db01afa9-4f30-492c-8cd9-95163df2dac8",
+        "timestamp": 1796168309034
+      }
+    ],
+    "18.1 Write the successors of the three general-rule files and the screen-level tests, and remove the dead style rules": [
+      {
+        "executionId": "b19ab49a-5452-4ef9-b66b-ed96817c4218",
+        "chatSessionId": "sess_307b1f61-802b-438f-a697-40062c4596b8",
+        "timestamp": 1796168897901
+      }
+    ],
+    "18.2 Write the two browser tests of numbers, one per screen": [
+      {
+        "executionId": "4915948d-2d21-4f36-85be-7d1f67137979",
+        "chatSessionId": "sess_43f51bb2-2a23-4753-b4c6-f7167a362034",
+        "timestamp": 1796169560882
+      }
+    ],
+    "18.3 Measure the pages of both demo runs": [
+      {
+        "executionId": "45bea641-6e52-4c91-bf49-7dbf1fefca52",
+        "chatSessionId": "sess_79c1eb62-6c7d-4c88-8e20-65037bb7f7a2",
+        "timestamp": 1796170123584
+      }
+    ],
+    "19.1 Keep the Run_Origin and draw the switch and the file links": [
+      {
+        "executionId": "ccd7d48a-8df0-46bf-bbf8-ae3d16942169",
+        "chatSessionId": "sess_f20dea8d-6610-4f46-91f0-209aecfd891c",
+        "timestamp": 1796172851927
+      },
+      {
+        "executionId": "eb7dd53d-3df3-43d5-aa82-f1882f569a8f",
+        "chatSessionId": "sess_f20dea8d-6610-4f46-91f0-209aecfd891c",
+        "timestamp": 1796173057113
+      }
+    ],
+    "19.2 Compose the Verdict as the approved mockup": [
+      {
+        "executionId": "69284907-9497-4f56-aa2f-03c75dde1f8c",
+        "chatSessionId": "sess_cec50112-cdb0-4e97-b8b1-2619c23f4151",
+        "timestamp": 1796175039442
+      },
+      {
+        "executionId": "ba67dec0-3e0c-45ff-8577-16d4af7dde8e",
+        "chatSessionId": "sess_cec50112-cdb0-4e97-b8b1-2619c23f4151",
+        "timestamp": 1796175334627
+      }
+    ],
+    "19.3 Retire prose-font.test.ts": [
+      {
+        "executionId": "4976dd69-4656-4479-902e-04cc2a70a3a4",
+        "chatSessionId": "sess_ea66ec58-ad7a-4c9f-84ae-d5c58d5588a1",
+        "timestamp": 1796176196972
+      }
+    ],
+    "19.4 Prose of the Verdict in IBM Plex Sans": [
+      {
+        "executionId": "fb437de4-42b2-459c-aa5d-ac6209826d00",
+        "chatSessionId": "sess_67cfa3e6-ac80-49b6-bf58-5588c286cbe4",
+        "timestamp": 1796176402855
       }
     ]
   }

@@ -127,30 +127,6 @@ code {
   gap: 0.5rem;
 }
 
-.who-killed__groups {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.who-killed__group {
-  border: 1px solid var(--mist);
-  padding: 0.75rem;
-  font-size: 0.875rem;
-}
-
-.who-killed__group summary {
-  cursor: pointer;
-}
-
-.who-killed__list {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 .specimen__creature svg {
   width: min(100%, 20rem);
   height: auto;
@@ -339,6 +315,23 @@ code {
   }
 }
 
+/* Landing with a Run open: three links wrap under the mark below 480px (17.10) */
+@media (max-width: 479px) {
+  .page[data-screen="landing"] .page__header[data-links="3"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px 44px auto auto auto auto;
+    grid-template-areas:
+      "mark"
+      "nav"
+      "rule"
+      "eyebrow"
+      "title"
+      "lede";
+  }
+  .page[data-screen="landing"] .page__header[data-links="3"] .page__nav {
+    justify-self: start;
+  }
+}
 /* Landing composition: block gaps, bottom space, block headings (12.32) */
 .page[data-screen="landing"] .witness,
 .page[data-screen="landing"] .coverage,

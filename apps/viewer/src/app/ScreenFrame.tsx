@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect } from "react";
+import { barLinks } from "./bar-links.js";
 import { useRun } from "./run-context.js";
 
 export type ScreenId = "landing" | "verdict" | "specimen" | "hunt" | "plain";
@@ -39,19 +40,26 @@ export function ScreenFrame({
     document.title = `${name} - ${APP_NAME}`;
   }, [name]);
 
+  const links = barLinks(screen, run !== undefined);
+
   return (
     <div className="page" data-screen={screen}>
-      <header className="page__header">
-        <p className="page__mark">{APP_NAME}</p>
+      <header
+        className="page__header"
+        data-links={links.length === 1 ? "1" : "3"}
+        data-eyebrow={eyebrow === undefined || eyebrow === null ? undefined : "true"}
+      >
+        <p className="page__mark">
+          {screen === "landing" ? APP_NAME : <a href="#/">{APP_NAME}</a>}
+        </p>
         {eyebrow}
         <h1 className="page__title">{title}</h1>
         <nav className="page__nav" aria-label="Screens">
-          <a href="#/plain" aria-current={screen === "plain" ? "page" : undefined}>
-            {SCREEN_NAMES.plain}
-          </a>
-          {screen === "plain" && run !== undefined ? (
-            <a href="#/verdict">{SCREEN_NAMES.verdict}</a>
-          ) : null}
+          {links.map((link) => (
+            <a key={link.href} href={link.href} aria-current={link.current ? "page" : undefined}>
+              {link.label}
+            </a>
+          ))}
         </nav>
         {intro}
       </header>

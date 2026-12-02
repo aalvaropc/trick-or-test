@@ -1,0 +1,1241 @@
+/* Verdict composition: page padding, head and Figures (18.1, 18.2, 18.3, 18.7 to 18.11) */
+.page[data-screen="verdict"] {
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 56px;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] {
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-bottom: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="verdict"] {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+.page[data-screen="verdict"] .page__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 4.2vw, 54px);
+  line-height: 1.06;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .page__main {
+  gap: 0;
+  margin-top: 10px;
+}
+
+.page[data-screen="verdict"] .verdict__head {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .verdict__head {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .page[data-screen="verdict"] .verdict__run-line {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .page[data-screen="verdict"] .verdict__switch {
+    flex: none;
+    min-width: 0;
+  }
+}
+
+.page[data-screen="verdict"] .verdict__run-line {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+/* The run switch (21.3, 21.4) */
+.page[data-screen="verdict"] .verdict__switch {
+  display: flex;
+  gap: 8px;
+}
+
+.page[data-screen="verdict"] .verdict__switch-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bone-dim);
+  font-family: var(--font-data);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.page[data-screen="verdict"] .verdict__switch-link[aria-current="true"] {
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__spec-name {
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 28px;
+  margin-top: 24px;
+}
+
+.page[data-screen="verdict"] .verdict__left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 22px;
+}
+
+.page[data-screen="verdict"] .verdict__lead {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .verdict__figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .verdict__figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.page[data-screen="verdict"] .verdict__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 22px;
+  row-gap: 6px;
+  min-width: 0;
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .verdict__figure[data-wide="true"] {
+  row-gap: 4px;
+}
+
+.page[data-screen="verdict"] .verdict__figure > dt {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .verdict__figure[data-wide="true"] {
+  grid-column: 1 / -1;
+}
+
+.page[data-screen="verdict"] .verdict__figure-label {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__figure-value,
+.page[data-screen="verdict"] .verdict__figure-note {
+  display: flex;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .verdict__figure-caption {
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .verdict__figure-number {
+  font-family: var(--font-data);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__figure[data-wide="true"] .verdict__figure-number {
+  font-size: 20px;
+}
+
+.page[data-screen="verdict"] .verdict__figure-number[data-tone="good"] {
+  color: var(--verdigris);
+}
+
+.page[data-screen="verdict"] .verdict__figure-number[data-tone="bad"] {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] .verdict__figure-number[data-tone="plain"] {
+  color: var(--bone);
+}
+
+/* The area and the Card of one promise (15, 18.4 to 18.6, 18.12 to 18.15, 18.26) */
+@media (min-width: 1024px) {
+  .page[data-screen="verdict"] .verdict__area[data-card="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(520px, 1.3fr);
+    column-gap: 48px;
+  }
+
+  .page[data-screen="verdict"] .verdict__area[data-card="true"] .verdict__card {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .page[data-screen="verdict"] .verdict__area[data-card="true"] .verdict__left {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+}
+
+.page[data-screen="verdict"] .verdict__card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px 24px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--plate);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .verdict__card {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.page[data-screen="verdict"] .verdict__card-plate {
+  display: grid;
+  flex: none;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .verdict__card-plate {
+    width: 228px;
+  }
+}
+
+.page[data-screen="verdict"] .specimen__plate {
+  flex: none;
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--ink);
+}
+
+.page[data-screen="verdict"] .specimen__plate .creature {
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .specimen__plate .creature svg {
+  display: block;
+  width: 200px;
+  height: 200px;
+  max-width: none;
+}
+
+.page[data-screen="verdict"] .verdict__card-state {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone);
+  text-align: center;
+}
+
+.page[data-screen="verdict"] .verdict__card-state-word[data-state="survivor"] {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__card-cta {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--bone);
+  border-radius: 4px;
+  background: var(--bone);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.page[data-screen="verdict"] .verdict__card-cta:hover {
+  color: var(--ink);
+}
+
+.page[data-screen="verdict"] .verdict__card-body {
+  display: grid;
+  flex: 1 1 280px;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .verdict__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .verdict__card-head .seal__drawing {
+  width: 28px;
+  height: 28px;
+}
+
+.page[data-screen="verdict"] .verdict__card-id {
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__card-id[data-status="unguarded"] {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] .verdict__card-id[data-status="guarded"] {
+  color: var(--verdigris);
+}
+
+.page[data-screen="verdict"] .verdict__card-req {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__card-note {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .verdict__card-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.26;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__card-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .verdict__card-fact {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .verdict__card-fact dt {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__card-fact dd {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="verdict"] .verdict__card-bug {
+  margin: 0;
+  font-size: 16px;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__card-where {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__proof {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-screen="verdict"] .verdict__proof th,
+.page[data-screen="verdict"] .verdict__proof td {
+  padding: 4px 0 4px 12px;
+  text-align: right;
+  font-weight: 400;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__proof th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.page[data-screen="verdict"] .verdict__proof thead th {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__proof tbody tr {
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .verdict__proof td.verdict__proof-bug,
+.page[data-screen="verdict"] .verdict__proof-line .verdict__proof-bug {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .verdict__proof-line {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__proof-label {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__card-failed {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__card-failed[data-tone="bad"] {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] .verdict__card-failed[data-tone="good"] {
+  color: var(--verdigris);
+}
+
+/* Blocks: checks and promises (16.1 to 16.14, 18.17 to 18.21) */
+.page[data-screen="verdict"] .checks,
+.page[data-screen="verdict"] .promises,
+.page[data-screen="verdict"] .claims {
+  margin-top: 80px;
+}
+
+.page[data-screen="verdict"] .verdict__block-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(28px, 3.1vw, 40px);
+  line-height: 1.1;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .verdict__block-line,
+.page[data-screen="verdict"] .claims__sentence {
+  margin: 8px 0 0;
+  font-family: var(--font-data);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .checks__band {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.page[data-screen="verdict"] .checks__band > li {
+  display: flex;
+  flex: 1 1 230px;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  column-gap: 10px;
+  min-width: 0;
+  padding: 14px 18px;
+}
+
+.page[data-screen="verdict"] .checks__arrow,
+.page[data-screen="verdict"] .checks__number {
+  flex: none;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .checks__caption {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .checks__arrow {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .checks__number {
+  font-family: var(--font-data);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .checks__caption,
+.page[data-screen="verdict"] .checks__note {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .checks__note {
+  margin: 12px 0 0;
+}
+
+/* The legend lines of the promises block and of the claims block share these two rules (18.19) */
+.page[data-screen="verdict"] .promises__legend,
+.page[data-screen="verdict"] .claims__legend {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  row-gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .promises__legend > li,
+.page[data-screen="verdict"] .claims__legend > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page[data-screen="verdict"] .promises__legend-text,
+.page[data-screen="verdict"] .claims__legend-text {
+  margin: 0;
+}
+
+.page[data-screen="verdict"] .promises__legend .seal__drawing {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* Claims (16.15 to 16.19, 18.22, 18.31) */
+.page[data-screen="verdict"] {
+  font-variant-ligatures: none;
+}
+
+.page[data-screen="verdict"] .claims__rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .claim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 4px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .claim:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .claim > * {
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .claim__file {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="verdict"] .claim__name {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 16px;
+  /* 21px puts the 16px baseline at the same offset from the top as the 14px file (line height 22.4px), so the shared baseline also gives equal tops (18.22). */
+  line-height: 21px;
+  color: var(--bone);
+  overflow-wrap: anywhere;
+}
+
+.page[data-screen="verdict"] .claim__marks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .claim__item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .claim__id {
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .claim__outcome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page[data-screen="verdict"] .claim__mark {
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+}
+
+.page[data-screen="verdict"] [data-outcome="held"] .claim__mark {
+  color: var(--verdigris);
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-others"] .claim__mark {
+  color: var(--ember);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::before,
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 12px;
+  height: 2px;
+  background: currentColor;
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::before {
+  transform: rotate(45deg);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__mark::after {
+  transform: rotate(-45deg);
+}
+
+.page[data-screen="verdict"] [data-outcome="unchecked"] .claim__mark {
+  color: var(--mist);
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+}
+
+.page[data-screen="verdict"] [data-outcome="unknown"] .claim__mark {
+  color: var(--mist);
+  border: 2px solid currentColor;
+}
+
+.page[data-screen="verdict"] [data-outcome="held"] .claim__id {
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-others"] .claim__id {
+  color: var(--ember);
+}
+
+.page[data-screen="verdict"] [data-outcome="not-held-none"] .claim__id {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] [data-outcome="unchecked"] .claim__id,
+.page[data-screen="verdict"] [data-outcome="unknown"] .claim__id {
+  color: var(--mist);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .claim {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .page[data-screen="verdict"] .claim__file {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .page[data-screen="verdict"] .claim__name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .page[data-screen="verdict"] .claim__marks {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="verdict"] .claim {
+    grid-template-columns: 200px minmax(0, 1fr) 364px;
+  }
+
+  .page[data-screen="verdict"] .claim__marks {
+    grid-column: 3;
+    grid-row: 1;
+    width: 364px;
+  }
+}
+
+.page[data-screen="verdict"] .seal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="verdict"] .seal-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr));
+    column-gap: 40px;
+  }
+}
+
+.page[data-screen="verdict"] .promise-group {
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .promise-group > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 6px 14px;
+  min-height: 56px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+  cursor: pointer;
+}
+
+.page[data-screen="verdict"] .promise-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.page[data-screen="verdict"] .promise-group > summary::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--mist);
+  border-bottom: 2px solid var(--mist);
+  transform: rotate(-45deg);
+}
+
+.page[data-screen="verdict"] details.promise-group[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.page[data-screen="verdict"] .promise-group__number {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .promise-group__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .promise-group__seals {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.page[data-screen="verdict"] .promise-group__seals .seal__drawing {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.page[data-screen="verdict"] .promise-group__counts {
+  margin-left: auto;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .promise-group__unguarded {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .promise-group__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .seal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 12px;
+  padding: 12px 0 12px 26px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.page[data-screen="verdict"] .seal > .seal__drawing {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.page[data-screen="verdict"] .seal__criterion {
+  box-sizing: border-box;
+  flex: none;
+  width: 34px;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .seal__body {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .seal__text {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .seal__set-aside {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .seal__reason {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .seal__aside {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  justify-items: end;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .seal__aside .seal__label {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .seal__label[data-status="unguarded"] {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .seal__label[data-status="skipped"],
+.page[data-screen="verdict"] .seal__label[data-status="unattacked"] {
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .seal__aside .seal__survivors {
+  margin: 0;
+  justify-content: flex-end;
+}
+
+/* Strays (16.20 to 16.25, 18.23) */
+.page[data-screen="verdict"] .strays {
+  margin-top: 80px;
+}
+
+.page[data-screen="verdict"] .strays__note {
+  margin: 16px 0 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .strays__twins {
+  color: inherit;
+}
+
+.page[data-screen="verdict"] .strays__rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .stray-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  column-gap: 18px;
+  row-gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .stray-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.page[data-screen="verdict"] .stray-row > * {
+  min-width: 0;
+}
+
+.page[data-screen="verdict"] .stray-row .species-legend {
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.page[data-screen="verdict"] .stray-row .species-legend .creature {
+  display: block;
+}
+
+.page[data-screen="verdict"] .stray-row .species-legend .creature svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+  max-width: none;
+}
+
+.page[data-screen="verdict"] .stray-row__name {
+  max-width: 100%;
+  box-sizing: border-box;
+  width: 330px;
+}
+
+.page[data-screen="verdict"] .stray-row__species {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--bone);
+}
+
+.page[data-screen="verdict"] .stray-row__kind {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .stray-row__marks {
+  max-width: 100%;
+}
+
+.page[data-screen="verdict"] .stray-row__squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.page[data-screen="verdict"] .stray-square {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  background: var(--mist);
+}
+
+.page[data-screen="verdict"] .stray-square[data-state="through"] {
+  background: var(--ember);
+}
+
+.page[data-screen="verdict"] .stray-row__under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+  margin-top: 4px;
+}
+
+.page[data-screen="verdict"] .stray-row__through-line {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .stray-row__through {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.page[data-screen="verdict"] .stray-row__links {
+  display: contents;
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="verdict"] .stray-row__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.page[data-screen="verdict"] .stray-row__count {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--bone);
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="verdict"] .stray-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .page[data-screen="verdict"] .stray-row__name {
+    flex: 0 0 330px;
+  }
+
+  .page[data-screen="verdict"] .stray-row__marks {
+    flex: 1 1 0;
+    min-width: 200px;
+  }
+
+  .page[data-screen="verdict"] .stray-row__count {
+    margin-left: auto;
+  }
+}
+
+/* Foot (16.26, 18.24, 21.5) */
+.page[data-screen="verdict"] .verdict__foot {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+.page[data-screen="verdict"] .verdict__foot-note {
+  margin: 0;
+  color: var(--bone-dim);
+}
+
+.page[data-screen="verdict"] .verdict__foot-tools,
+.page[data-screen="verdict"] .verdict__foot-files {
+  margin: 8px 0 0;
+}
+
+.page[data-screen="verdict"] .verdict__foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page[data-screen="verdict"] .verdict__foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Prose of the Verdict in IBM Plex Sans (8.2, 18.33). Placed last so it wins over the earlier family of each class. */
+.page[data-screen="verdict"] .verdict__lead {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__figure-caption {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__figure-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__card-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__card-cta {
+  font-family: var(--font-prose);
+  font-weight: 600;
+}
+
+.page[data-screen="verdict"] .verdict__card-bug {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__block-line {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .checks__arrow {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .checks__caption {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .checks__note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .claims__sentence {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .seal__reason {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .claim__name {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .stray-row__kind {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .strays__note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__foot-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__foot-files {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}

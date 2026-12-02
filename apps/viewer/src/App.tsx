@@ -40,7 +40,7 @@ type DemoFailure = { which: "before" | "after"; error: LoadError };
 
 function Shell() {
   const route = useHashRoute();
-  const { run, applyLoad } = useRun();
+  const { run, applyDemoLoad } = useRun();
   const [failure, setFailure] = useState<DemoFailure | undefined>(undefined);
   const demo = route.kind === "demo" ? route.which : undefined;
 
@@ -55,13 +55,13 @@ function Shell() {
         setFailure({ which: demo, error: result.error });
         return;
       }
-      applyLoad({ ok: true, value: buildRunModel(result.value) });
+      applyDemoLoad({ ok: true, value: buildRunModel(result.value) }, demo);
       window.location.hash = "#/verdict";
     });
     return () => {
       current = false;
     };
-  }, [demo, applyLoad]);
+  }, [demo, applyDemoLoad]);
 
   const screen = (): ReactNode => {
     switch (route.kind) {
