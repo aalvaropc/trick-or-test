@@ -1153,3 +1153,89 @@
   align-items: center;
   min-height: 44px;
 }
+
+/* Prose of the Verdict in IBM Plex Sans (8.2, 18.33). Placed last so it wins over the earlier family of each class. */
+.page[data-screen="verdict"] .verdict__lead {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__figure-caption {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__figure-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__card-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__card-cta {
+  font-family: var(--font-prose);
+  font-weight: 600;
+}
+
+.page[data-screen="verdict"] .verdict__card-bug {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__block-line {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .checks__arrow {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .checks__caption {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .checks__note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .claims__sentence {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .seal__reason {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .claim__name {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .stray-row__kind {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .strays__note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__foot-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="verdict"] .verdict__foot-files {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
