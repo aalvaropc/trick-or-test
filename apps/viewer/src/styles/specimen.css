@@ -150,3 +150,29 @@
   align-items: center;
   min-height: 44px;
 }
+
+/* The proof (Requirement 25). The input, the table and the answer lines reuse the witness__ rules. */
+.page[data-screen="specimen"] .specimen__proof-opening {
+  margin: 0 0 16px;
+}
+
+.page[data-screen="specimen"] .specimen__proof-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page[data-screen="specimen"] .specimen__proof-columns > * {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="specimen"] .specimen__proof-columns {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .page[data-screen="specimen"] .specimen__proof-columns > :first-child {
+    flex: 0 0 300px;
+  }
+}

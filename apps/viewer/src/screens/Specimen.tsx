@@ -12,6 +12,7 @@ import { Breadcrumb } from "./specimen/Breadcrumb.js";
 import { buildAutopsyView } from "./specimen/specimen-view.js";
 import { TheBug } from "./specimen/TheBug.js";
 import { ThePromise } from "./specimen/ThePromise.js";
+import { TheProof } from "./specimen/TheProof.js";
 import { trackEyes } from "./specimen/use-eye-tracking.js";
 import { RunLine } from "./verdict/RunLine.js";
 import { runLineParts } from "./verdict/run-line.js";
@@ -77,6 +78,7 @@ export function Specimen({ mutantId }: { mutantId: string }) {
         <div className="specimen__body">
           {view.promise === undefined ? null : <ThePromise view={view.promise} />}
           <TheBug view={view} />
+          {view.proof === undefined ? null : <TheProof view={view.proof} />}
         </div>
       </div>
       <Foot />
