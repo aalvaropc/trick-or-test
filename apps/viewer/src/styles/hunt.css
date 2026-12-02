@@ -1,0 +1,66 @@
+/* The History (Requirements 30 to 32). Every rule sits under the screen scope.
+   Structure only here; the measures of Requirement 32 follow in a later task.
+   No transition, no animation, no gradient, no shadow, no filter. */
+.page[data-screen="hunt"] .hunt__lead {
+  margin: 0;
+}
+.page[data-screen="hunt"] .hunt__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.page[data-screen="hunt"] .hunt__legend-entry {
+  display: inline-flex;
+  align-items: center;
+}
+.page[data-screen="hunt"] .hunt__legend-grouped {
+  color: var(--mist);
+}
+.page[data-screen="hunt"] .hunt__run-column {
+  min-width: 0;
+}
+.page[data-screen="hunt"] .hunt__detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.page[data-screen="hunt"] .hunt__seals {
+  display: flex;
+  flex-wrap: wrap;
+}
+.page[data-screen="hunt"] .hunt__seal-group {
+  display: flex;
+  flex-direction: column;
+}
+.page[data-screen="hunt"] .hunt__seal-number {
+  margin: 0;
+}
+.page[data-screen="hunt"] .hunt__seal-group svg {
+  width: 18px;
+  height: 18px;
+}
+.page[data-screen="hunt"] .hunt__legend svg {
+  width: 18px;
+  height: 18px;
+}
+.page[data-screen="hunt"] .hunt__coverage {
+  margin: 0;
+}
+.page[data-screen="hunt"] .hunt__unguarded {
+  color: var(--ember);
+}
+.page[data-screen="hunt"] .hunt__through {
+  display: inline;
+}
+.page[data-screen="hunt"] .hunt__newly-caught {
+  margin: 0;
+}
+.page[data-screen="hunt"] .hunt__newly-guarded {
+  margin: 0;
+}
+.page[data-screen="hunt"] .hunt__foot {
+  display: block;
+}
+.page[data-screen="hunt"] .hunt__foot-note {
+  margin: 0;
+}
