@@ -3,22 +3,29 @@ import { useRun } from "../app/run-context.js";
 import { ScreenFrame } from "../app/ScreenFrame.js";
 import { screenTitle } from "../app/screen-title.js";
 import { computeStateCounts } from "../bestiary/counts.js";
+import { mutantHash } from "../bestiary/mutant-hash.js";
+import { caughtByText } from "../plain-view/caught-by.js";
 import { buildRows, type ColumnId } from "../plain-view/columns.js";
+import { kindOfChangeText } from "../plain-view/kind-of-change.js";
 import { type SortDirection, sortRows } from "../plain-view/sort.js";
+import { INITIAL_SORT } from "../plain-view/sort-state.js";
 import { type StateCellView, stateCellView } from "../plain-view/state-cell.js";
 
 type View = { id: ColumnId; label: string };
 
-/** Seven columns (9.2): file and line share one column, sorted by file. */
+/** Seven columns (33.5): file and line share one column, sorted by file. */
 const VIEW_COLUMNS: readonly View[] = [
-  { id: "id", label: "Mutant" },
-  { id: "species", label: "Species" },
-  { id: "state", label: "State" },
+  { id: "id", label: "Bug" },
+  { id: "species", label: "Kind of change" },
+  { id: "state", label: "Result" },
   { id: "status", label: "Status" },
-  { id: "requirement", label: "Criterion" },
+  { id: "requirement", label: "Promise" },
   { id: "file", label: "File and line" },
-  { id: "killClass", label: "Kill class" },
+  { id: "killClass", label: "Caught by" },
 ];
+
+const LEAD =
+  "The same run as one table: every planted bug and every stray, one per row. Select a column header to sort.";
 
 const COUNT_LABELS = [
   ["survivor", "survived"],
@@ -45,7 +52,9 @@ function StateCell({ view }: { view: StateCellView }) {
 /** Plain view (9): the same data as one sortable table, with no creature and no motion. */
 export function PlainView() {
   const { run } = useRun();
-  const [sort, setSort] = useState<{ column: ColumnId; direction: SortDirection } | undefined>();
+  const [sort, setSort] = useState<{ column: ColumnId; direction: SortDirection } | undefined>(
+    () => INITIAL_SORT,
+  );
 
   const rows = useMemo(() => {
     if (run === undefined) return [];
@@ -77,6 +86,7 @@ export function PlainView() {
 
   return (
     <ScreenFrame screen="plain" title={screenTitle("plain", { run })}>
+      <p className="plain__lead">{LEAD}</p>
       <dl className="state-counts">
         {COUNT_LABELS.map(([state, label]) => (
           <div key={state}>
@@ -110,15 +120,17 @@ export function PlainView() {
             ) : (
               rows.map((r) => (
                 <tr key={r.mutantId}>
-                  <td>{r.mutantId}</td>
-                  <td>{r.species}</td>
+                  <td>
+                    <a href={mutantHash(r.mutantId)}>{r.mutantId}</a>
+                  </td>
+                  <td>{kindOfChangeText(r.species)}</td>
                   <td>
                     <StateCell view={stateCellView(r, killingTests.get(r.mutantId))} />
                   </td>
                   <td>{r.status}</td>
                   <td>{r.requirement ?? ""}</td>
                   <td>{`${r.file}:${r.line}`}</td>
-                  <td>{r.killClass ?? ""}</td>
+                  <td>{caughtByText(r.killClass)}</td>
                 </tr>
               ))
             )}

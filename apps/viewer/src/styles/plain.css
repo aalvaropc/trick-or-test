@@ -1,0 +1,7 @@
+/* The lead (34.2): 18px, line height 1.5, bone-dim, under the h1 and above the counts. */
+.page[data-screen="plain"] .plain__lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
