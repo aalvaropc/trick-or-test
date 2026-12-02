@@ -332,16 +332,22 @@
   overflow-x: auto;
 }
 
+/* 24.12: the rows scroll together, so a long line keeps its indentation and the label stays. */
 .page[data-screen="specimen"] .specimen__change-rows {
   display: block;
   width: 100%;
   min-width: 0;
   padding-bottom: 4px;
   border-collapse: collapse;
+  white-space: pre;
+  overflow-x: auto;
 }
 
+/* Every row is as wide as the widest line, so an added row's background reaches the end of it. */
 .page[data-screen="specimen"] .specimen__change-rows tbody {
   display: block;
+  width: max-content;
+  min-width: 100%;
 }
 
 .page[data-screen="specimen"] .specimen__change-row {
@@ -352,7 +358,8 @@
   line-height: 1.4;
 }
 
-.page[data-screen="specimen"] .specimen__change-row:has(del) + .specimen__change-row {
+/* 27.4: an added line, of a change on one line or on several. */
+.page[data-screen="specimen"] .specimen__change-row[data-sign="+"] {
   background: var(--ink);
 }
 
@@ -368,23 +375,21 @@
   font-variant-numeric: tabular-nums;
 }
 
-.page[data-screen="specimen"]
-  .specimen__change-row:has(del)
-  + .specimen__change-row
-  .specimen__change-sign {
+.page[data-screen="specimen"] .specimen__change-row[data-sign="+"] .specimen__change-sign {
   color: var(--ember);
 }
 
 .page[data-screen="specimen"] .specimen__change-line {
   min-width: 0;
-  white-space: pre;
-  overflow-x: auto;
 }
 
 .page[data-screen="specimen"] .specimen__change-text {
   font-family: var(--font-data);
-  white-space: pre;
-  overflow-x: auto;
+}
+
+/* 24.7, 27.4: "the original" and "with the bug" are words beside the code, not code. */
+.page[data-screen="specimen"] .specimen__change-state {
+  color: var(--mist);
 }
 
 .page[data-screen="specimen"] .specimen__change-text del {
