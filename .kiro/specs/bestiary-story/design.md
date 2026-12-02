@@ -3442,7 +3442,7 @@ Decisions:
 
 1. **Tokens in one new style sheet.** All motion values are custom properties on `:root` in `apps/viewer/src/styles/motion.css`, not in `tokens.css`, because `tokens.test.ts` and `tokens.design.test.ts` read `tokens.css` only and the group adds no token to it (Requirement 50, criterion 1). `frame-rules.test.ts` merges the `:root` properties of all sheets, so the extra ones are harmless. No rule added by the group writes a duration or an easing as a literal.
 2. **The screen change is a pure decision plus one adapter.** The decision lives in two new files with no React: `src/app/screen-of-route.ts` and `src/app/screen-transition.ts`. Only `run-context.tsx` (a `.tsx`, so it may import React and `react-dom`, Requirement 12, criterion 8) wires them to the hash.
-3. **The cross-fade lives on the pseudo-elements of the root transition.** No element gets a `view-transition-name`, an animation or a transition (Requirement 50, criterion 3).
+3. **The screen change lives on the pseudo-elements of the root transition.** The old snapshot fades out, and the new one fades in and rises by `--motion-screen-rise`. No element gets a `view-transition-name`, an animation or a transition (Requirement 50, criterion 3).
 4. **The Appearance is a class and a keyframe on the Drawing, once per Visit.** The once-flag is one module variable in memory, read and written through two small functions.
 5. **The Step motion keeps two drawings for 540 ms.** The plate holds the Outgoing and the Incoming drawing in one grid cell, the Outgoing one marked `aria-hidden="true"`, and a timer removes it. A pure function `plateChange` says which of the two forward events a pair of Steps is.
 6. **No drawing file changes.** `drawLayers` and every file under `src/bestiary/` stay as they are (sealed group 7 tests). `Creature` gains one optional prop that adds one class. With no prop its output is byte-identical to today, so every other screen is unchanged.
@@ -3456,18 +3456,19 @@ All in `apps/viewer/src/styles/motion.css`, in one `:root` block, added above th
 
 | Token | Value | Used by |
 | --- | --- | --- |
-| `--motion-screen` | `180ms` | `animation-duration` of the three root view-transition pseudo-elements |
+| `--motion-screen` | `320ms` | the root view-transition group, and the `screen-out` and `screen-in` keyframes of the old and new snapshots |
+| `--motion-screen-rise` | `8px` | the start offset of `screen-in`, the new snapshot of a screen change |
 | `--motion-appear` | `400ms` | `creature-appear` keyframe of the Landing Drawing |
 | `--motion-step` | `540ms` | the four Step keyframes (wake out and in, decay out and in), and `readMotionMs` |
 | `--motion-rise` | `6px` | the start offset of `creature-appear` and the lift of the lids in `wake-out` |
-| `--motion-ease-out` | `cubic-bezier(0.2, 0, 0, 1)` | Appearance fade and rise; wake, the ember eyes appearing |
-| `--motion-ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | screen cross-fade; wake, lids lifting and fading; decay, eyes going out and the body fading |
+| `--motion-ease-out` | `cubic-bezier(0.2, 0, 0, 1)` | screen change, fade out, fade in and rise; Appearance fade and rise; wake, the ember eyes appearing |
+| `--motion-ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | wake, lids lifting and fading; decay, eyes going out and the body fading |
 
 What each move does going back:
 
 | Move | Forward | Going back |
 | --- | --- | --- |
-| Screen cross-fade | 180 ms, `--motion-ease-in-out` | The same fade, the same duration. It depends on no direction, so a back button and a forward link look alike. |
+| Screen change | 320 ms, `--motion-ease-out`, the new screen rises by 8px | The same move, the same duration. It depends on no direction, so a back button and a forward link look alike. |
 | Appearance | Once, on the first draw of a Visit | It never repeats, on any change of Step, any return to the Landing or any other route. A reload starts a new Visit. |
 | Wake (Broken to Unnoticed) | 540 ms | Unnoticed to Broken is instant, one svg at once (Requirement 52, criterion 4). |
 | Decay (Unnoticed to Caught) | 540 ms | Caught to Unnoticed is instant. Broken to Caught, and Caught to Broken, are also instant. |
@@ -3518,19 +3519,37 @@ A local `let ran = false` guard wraps `update`, so a browser that runs the callb
 **The CSS, in `motion.css`:**
 
 ```css
+@keyframes screen-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(var(--motion-screen-rise)); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(root) {
     animation-duration: var(--motion-screen);
-    animation-timing-function: var(--motion-ease-in-out);
+    animation-timing-function: var(--motion-ease-out);
+  }
+
+  ::view-transition-old(root) {
+    animation: screen-out var(--motion-screen) var(--motion-ease-out) both;
+    mix-blend-mode: plus-lighter;
+  }
+
+  ::view-transition-new(root) {
+    animation: screen-in var(--motion-screen) var(--motion-ease-out) both;
+    mix-blend-mode: plus-lighter;
   }
 }
 ```
 
-The user agent already supplies the cross-fade keyframes for `root`, so the group writes no keyframe, no transform and no `view-transition-name`. Inside the existing reduced-motion block the same three selectors get `animation: none !important` as a second guard. The sealed `motion.test.tsx`, criterion 10.7, reads that block with a greedy regex and still finds its declarations, so it keeps passing; the group names that test in its audit.
+The two keyframes replace the cross-fade keyframes of the user agent for `root`, and the group writes no `view-transition-name`. Only the new snapshot moves, by `--motion-screen-rise` upwards. Both snapshots use the same easing, so their opacities add up to one at every frame, and both blend with `plus-lighter` as the user agent's own cross-fade does, so the page does not darken halfway. The 180 ms cross-fade of the first version was hard to see; the owner asked for a change a visitor notices. Inside the existing reduced-motion block the same three selectors get `animation: none !important` as a second guard. The sealed `motion.test.tsx`, criterion 10.7, reads that block with a greedy regex and still finds its declarations, so it keeps passing; the group names that test in its audit.
 
-A note on pointer events: while the transition runs, the pseudo-element overlay takes the pointer, so a click in those 180 ms is lost for a person. Playwright retries a click until the element is actionable, so the sealed browser tests wait it out. This is recorded as a residual risk under "Conflicts".
+A note on pointer events: while the transition runs, the pseudo-element overlay takes the pointer, so a click in those 320 ms is lost for a person. Playwright retries a click until the element is actionable, so the sealed browser tests wait it out. This is recorded as a residual risk under "Conflicts".
 
 ## The Appearance of the creature
 
@@ -3744,7 +3763,7 @@ No committed test other than the three retired files blocks a point of Requireme
 
 **Residual risks named for the owner.**
 
-- Sealed browser tests that click during the 180 ms cross-fade retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail.
+- Sealed browser tests that click during the 320 ms screen change retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail.
 - For 400 ms after load, the svg of the Landing is at a lower opacity and offset by `--motion-rise`. The sealed fit tests read svg width and height only, which a transform does not change.
 - If any test above fails in the task that runs the browser suite, the task stops, names that test and leaves the decision to the owner. It does not narrow a point without saying so (Requirement 53, criterion 6).
 
@@ -3754,8 +3773,8 @@ No committed test other than the three retired files blocks a point of Requireme
 2. **Requirement 52, criterion 1, "the body SHALL NOT change".** The Incoming svg fades in from 30 percent over the identical Outgoing body, so for a few frames the same body is drawn twice at partial opacity. Anti-aliased edges can look a little heavier. The design accepts this because it keeps `drawLayers` and every drawing file untouched (sealed group 7 tests). The browser test compares the final markup, not these frames.
 3. **Requirement 52, criterion 2.** "The eyes go out" needs every `circle` of a living survivor to be an eye part. This is true in the files read, and the precondition test of the task checks it for the seven Species at the three Levels. If it is false, the task stops and reports.
 4. **Requirement 52, criterion 1, "lift by at most `--motion-rise`".** `--motion-rise` is 6px, and a CSS `translateY` on an SVG child is in the user units of the drawing, which the viewBox scales. The lift is therefore at most 6 units on the page scale, not exactly 6 screen pixels. The words "at most" in the requirement cover this.
-5. **Requirement 50, criterion 2 and 3, `view-transition-name`.** The design sets no name on any element and uses the root group only. The root snapshot includes the bar, so the bar cross-fades with the rest of the page but stays in place, because old and new bars are identical. This meets "the bar SHALL stay where it is".
-6. **Requirement 55, criterion 2.** The requirement reads the fade "as an animation of about 180 ms on the pseudo-elements". The design reads it from `getAnimations()` once the transition is ready, with `getComputedTiming()`. Chromium reports the UA fade there with the duration from `--motion-screen`.
+5. **Requirement 50, criterion 2 and 3, `view-transition-name`.** The design sets no name on any element and uses the root group only. The root snapshot includes the bar, so the new bar rises with the rest of the new page while the old one fades in place. The two bars are the same image, so the bar settles within the first half of the change and never moves sideways.
+6. **Requirement 55, criterion 2.** The requirement reads the screen change "as an animation of about 320 ms on the pseudo-elements". The design reads it from `getAnimations()` once the transition is ready, with `getComputedTiming()`. Chromium reports `screen-out` and `screen-in` there with the duration from `--motion-screen`.
 
 No other requirement of 50 to 55 is found wrong.
 

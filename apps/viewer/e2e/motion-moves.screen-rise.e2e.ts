@@ -11,12 +11,13 @@ import { installOriginGuard } from "./helpers/origin-guard.js";
 import { buildRouteList, VIEWPORTS } from "./helpers/routes.js";
 
 const ORIGIN = "http://127.0.0.1:4173";
-const SCREEN_MS = 180;
+const SCREEN_MS = 320;
+const SCREEN_RISE_PX = 8;
 const APPEAR_MS = 400;
 const STEP_MS = 540;
 
 /** A message for a difference of one unit or more, and undefined for equal values. */
-// biome-ignore lint/suspicious/noExportsInTest: task 56 names this pure helper as an export; no file imports it
+// biome-ignore lint/suspicious/noExportsInTest: a pure helper kept as an export, as in the file it succeeds; no file imports it
 export function motionMismatch(actual: number, expected: number): string | undefined {
   return actual === expected ? undefined : `motion mismatch: expected ${expected}, got ${actual}`;
 }
@@ -105,15 +106,25 @@ function expectFades(result: ActivateResult, where: string): void {
   }
 }
 
+/** One frozen frame of the screen change: opacity and translation of the two root snapshots. */
+type ScreenFrame = {
+  at: number;
+  oldOpacity: number;
+  newOpacity: number;
+  oldTransform: string;
+  newX: number;
+  newY: number;
+};
+
 test("55.9 the check reports a mismatch of one unit", () => {
-  expect(motionMismatch(179, 180)).toBeDefined();
+  expect(motionMismatch(319, 320)).toBeDefined();
   expect(motionMismatch(1, 2)).toBeDefined();
-  expect(motionMismatch(180, 180)).toBeUndefined();
+  expect(motionMismatch(320, 320)).toBeUndefined();
   expect(motionMismatch(2, 2)).toBeUndefined();
 });
 
 for (const viewport of VIEWPORTS) {
-  test(`55.2 a change between screens records one call and a fade of 180 ms on the view-transition pseudo-elements, and none for the first draw, another Autopsy id or #/hunt and #/history (${viewport.name})`, async ({
+  test(`55.2 a change between screens records one call and a change of 320 ms on the view-transition pseudo-elements, and none for the first draw, another Autopsy id or #/hunt and #/history (${viewport.name})`, async ({
     page,
   }) => {
     expect(mutantRoutes.length, "two Autopsy routes in the demo run").toBeGreaterThanOrEqual(2);
@@ -154,6 +165,85 @@ for (const viewport of VIEWPORTS) {
     expect(other.called, "another Autopsy id records no call").toBe(false);
     expect(motionMismatch(other.callCount, 4)).toBeUndefined();
     expect(foreign).toEqual([]);
+  });
+
+  test(`55.10 in a screen change the new screen fades in and rises by 8 px into place, while the old one only fades out (${viewport.name})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.addInitScript(() => {
+      const start = document.startViewTransition?.bind(document);
+      if (start === undefined) return;
+      document.startViewTransition = ((update?: ViewTransitionUpdateCallback) => {
+        const transition = start(update);
+        (window as unknown as { __screenChange?: ViewTransition }).__screenChange = transition;
+        return transition;
+      }) as typeof document.startViewTransition;
+    });
+    await openVerdict(page);
+    await page.getByRole("link", { name: "History", exact: true }).click();
+    await page.waitForFunction(
+      () => (window as unknown as { __screenChange?: ViewTransition }).__screenChange !== undefined,
+    );
+
+    const frames: ScreenFrame[] = await page.evaluate(async (screenMs) => {
+      const transition = (window as unknown as { __screenChange: ViewTransition }).__screenChange;
+      await transition.ready;
+      const animations = document
+        .getAnimations()
+        .filter((animation) =>
+          ((animation.effect as KeyframeEffect | null)?.pseudoElement ?? "").startsWith(
+            "::view-transition",
+          ),
+        );
+      for (const animation of animations) animation.pause();
+      const read = (at: number) => {
+        for (const animation of animations) animation.currentTime = at;
+        const old = getComputedStyle(document.documentElement, "::view-transition-old(root)");
+        const neu = getComputedStyle(document.documentElement, "::view-transition-new(root)");
+        const matrix = neu.transform === "none" ? new DOMMatrix() : new DOMMatrix(neu.transform);
+        return {
+          at,
+          oldOpacity: Number(old.opacity),
+          newOpacity: Number(neu.opacity),
+          oldTransform: old.transform,
+          newX: matrix.m41,
+          newY: matrix.m42,
+        };
+      };
+      const sampled = [0, 0.25, 0.5, 0.75, 1].map((part) => read(part * screenMs));
+      for (const animation of animations) animation.finish();
+      return sampled;
+    }, SCREEN_MS);
+
+    const [start] = frames;
+    const end = frames.at(-1);
+    expect(start?.newOpacity, "the new screen starts transparent").toBe(0);
+    expect(start?.newY, "the new screen starts 8 px lower").toBeCloseTo(SCREEN_RISE_PX, 3);
+    expect(start?.oldOpacity, "the old screen starts opaque").toBe(1);
+    expect(end?.newOpacity, "the new screen ends opaque").toBe(1);
+    expect(end?.newY, "the new screen ends in place").toBeCloseTo(0, 3);
+    expect(end?.oldOpacity, "the old screen ends transparent").toBe(0);
+    for (const [index, frame] of frames.entries()) {
+      expect(frame.oldTransform, `frame ${index}: the old screen never moves`).toBe("none");
+      expect(frame.newX, `frame ${index}: no sideways movement`).toBe(0);
+      expect(frame.newY, `frame ${index}: never above its place`).toBeGreaterThanOrEqual(0);
+      expect(frame.newY, `frame ${index}: never below the rise`).toBeLessThanOrEqual(
+        SCREEN_RISE_PX,
+      );
+      expect(
+        frame.oldOpacity + frame.newOpacity,
+        `frame ${index}: the opacities add up to one`,
+      ).toBeCloseTo(1, 3);
+      const previous = frames[index - 1];
+      if (previous !== undefined) {
+        expect(frame.newY, `frame ${index}: the new screen only rises`).toBeLessThanOrEqual(
+          previous.newY,
+        );
+      }
+    }
+    await expect(page.locator(".page[data-screen='hunt']")).toBeVisible();
   });
 
   test(`55.3 the Appearance of 400 ms runs once on load, not after a Step change and not after leaving the Landing and coming back, and runs again after a reload (${viewport.name})`, async ({
