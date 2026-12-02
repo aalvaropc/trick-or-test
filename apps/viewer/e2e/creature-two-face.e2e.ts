@@ -1,0 +1,15 @@
+import { expect, test } from "@playwright/test";
+import { measureSmallDrawings } from "./helpers/small-drawings.js";
+
+test("41.5 the four states of Two-Face at 48 px and at 96 px are not empty and inside the box", async ({
+  page,
+}) => {
+  for (const size of [48, 96]) {
+    const measures = await measureSmallDrawings(page, "Two-Face", size);
+    expect(measures).toHaveLength(4);
+    for (const measure of measures) {
+      expect(measure.drawn, `${measure.state} at ${size}`).toBeGreaterThan(0);
+      expect(measure.outside, `${measure.state} at ${size}`).toEqual([]);
+    }
+  }
+});

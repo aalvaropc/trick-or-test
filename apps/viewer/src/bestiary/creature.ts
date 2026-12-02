@@ -7,9 +7,13 @@ import {
   type Point,
   VIEW_BOX,
 } from "./creature.config.js";
+import { drawLayers } from "./draw-layers.js";
 import { escapeXml } from "./escape-xml.js";
 import { glyphFor } from "./glyph.js";
+import { hatchId } from "./hatch.js";
+import { isPlate, levelFor } from "./levels.js";
 import { fnv1a32, mulberry32 } from "./prng.js";
+import { SPECIES_DRAWINGS } from "./species-drawings.js";
 import type { CreatureState } from "./state.js";
 
 /** The parts of a mutant that the structure needs. All optional: a missing part never throws. */
@@ -144,11 +148,11 @@ function element(
 }
 
 /**
- * Structure of one creature as an SVG string. Pure and deterministic.
+ * The drawing of today, kept for a Species without Drawing data.
  * Jitter moves each body point by at most 8% of the viewBox width. Shared curve
  * endpoints move together, so the body stays closed.
  */
-export function creature(
+function legacyCreature(
   species: Species,
   seed: string,
   state: CreatureState,
@@ -190,4 +194,46 @@ export function creature(
     : "";
   const opacityAttr = style.opacity === null ? "" : ` opacity="${style.opacity}"`;
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="${minX} ${minY} ${width} ${height}"${opacityAttr}><title>${escapeXml(titleOf(species, state, mutant))}</title>${defs}${body}${glyph}</svg>`;
+}
+
+const GLYPH_FILL: Readonly<Record<CreatureState, string>> = {
+  survivor: COLOR_TOKENS.bone,
+  killed: COLOR_TOKENS.bone,
+  "in-the-dark": COLOR_TOKENS.ink,
+  ghost: COLOR_TOKENS.mist,
+};
+
+/**
+ * Structure of one creature as an SVG string. Pure and deterministic.
+ * A Species with Drawing data is drawn from it, at the level of the render size;
+ * the seed decides only the identifier of the hatch pattern. A Species without
+ * data is drawn by the code of today.
+ */
+export function creature(
+  species: Species,
+  seed: string,
+  state: CreatureState,
+  mutant: CreatureMutant,
+  renderSize?: number,
+  options?: CreatureOptions,
+): string {
+  const drawing = SPECIES_DRAWINGS[species];
+  if (drawing === undefined) {
+    return legacyCreature(species, seed, state, mutant, renderSize, options);
+  }
+  const level = levelFor(renderSize, state);
+  const layers = state === "killed" ? drawing.bones[level] : drawing.live[level];
+  const closedEye = state === "survivor" && options?.closedEyeSurvivor === true;
+  const body = drawLayers(layers, state, level, hatchId(seed, level), closedEye);
+  const { minX, minY, width, height } = VIEW_BOX;
+  let glyph = "";
+  if (isPlate(renderSize)) {
+    const text =
+      species === "Oathbreaker" && mutant.requirement !== undefined
+        ? mutant.requirement
+        : glyphFor(species, mutant.original, mutant.replacement) || "?";
+    const [x, y] = drawing.glyph;
+    glyph = `<text data-glyph="true" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono, monospace" font-size="14" fill="${GLYPH_FILL[state]}" stroke="none">${escapeXml(text)}</text>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="${minX} ${minY} ${width} ${height}"><title>${escapeXml(titleOf(species, state, mutant))}</title>${body}${glyph}</svg>`;
 }
