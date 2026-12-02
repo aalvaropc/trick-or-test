@@ -2556,7 +2556,7 @@ For any list of History_Records, the time and the commit of each record of `orde
 | An id in `newlyKilledIds` absent from the Run (History) | `Killed` already renders it as `<code>{id}</code>` (unchanged); `orderKilledList`'s third bucket places it after every known id |
 | No Lock_Log (History) | no Blocked row, no text that mentions a block (unchanged, Requirement 35 criterion 1) |
 | No Run (Plain view) | "no run is loaded", no table (unchanged, 33.10) |
-| Run with no Mutants (Plain view) | the seven headers stay, one row spanning all seven columns reads "this run has no mutants" (unchanged, 33.10) |
+| Run with no Mutants (Plain view) | the seven headers stay, one row spanning all seven columns reads "this run has no bugs" (unchanged, 33.10) |
 
 ## Testing strategy (Groups 5 and 6)
 
