@@ -664,6 +664,46 @@
         "chatSessionId": "sess_bf06b28b-2b17-483c-9399-0109f03aee79",
         "timestamp": 1796197621310
       }
+    ],
+    "34.1 Delete the retired Plain view test file and nothing else": [
+      {
+        "executionId": "0d5ce7a2-e5bb-4cbc-a82a-3776a896d425",
+        "chatSessionId": "sess_daf32e1a-7b00-452f-9111-16b8a22709f4",
+        "timestamp": 1796198656847
+      },
+      {
+        "executionId": "0d5ce7a2-e5bb-4cbc-a82a-3776a896d425",
+        "chatSessionId": "sess_daf32e1a-7b00-452f-9111-16b8a22709f4",
+        "timestamp": 1796198659294
+      }
+    ],
+    "35.1 Implement the Caught by text, the Kind of change text and the opening sort, with their property tests": [
+      {
+        "executionId": "81921f1a-f360-4432-8c41-d69f2ce1d56b",
+        "chatSessionId": "sess_3c210332-52de-4bc7-bd5d-99b2108a1a8f",
+        "timestamp": 1796198870715
+      }
+    ],
+    "36.1 Rewrite the Plain view shell: headers, lead, Bug link, cell texts and opening sort": [
+      {
+        "executionId": "88727782-3c6d-4dc8-8ede-c3ff8f031ec3",
+        "chatSessionId": "sess_db2aaf27-5b3b-4db1-b28e-218e437d0a4a",
+        "timestamp": 1796199168754
+      }
+    ],
+    "36.2 Write again the tests of the behaviour that stays, and check the words": [
+      {
+        "executionId": "b57bba36-c019-4ed4-b147-b3f0cd6ba4cc",
+        "chatSessionId": "sess_5ec89b6b-bf0d-4493-8dcd-3ed52fd11628",
+        "timestamp": 1796199699761
+      }
+    ],
+    "36.3 Compose the Plain view, set its prose in IBM Plex Sans and move the counts rules": [
+      {
+        "executionId": "b2320108-3416-4398-ab46-ac4842047d47",
+        "chatSessionId": "sess_d50b2697-1677-4183-891b-5a87fe1d44c3",
+        "timestamp": 1796200255109
+      }
     ]
   }
 }
