@@ -793,6 +793,17 @@ Conventions for every task:
     - _Requirements: 22.7, 23.1, 27.7, 27.8, 27.10, 27.11, 27.13, 27.14, 26.10_
     - _Validation: `npm run test:browser -w trick-or-test-viewer -- autopsy-pages` passes_
 
+  - [ ] 26.3 Compose the Autopsy as the approved mockup
+    - Scope, points 1 to 8 of the polish: (1) the breadcrumb on one line and one centre, with the separators `/` in mist and 10px on each side (22.11); (2) the run line, with the spec name in bone and bold, the rules scoped under the Autopsy (22.12); (3) the double frame of the plate: the outer frame `.specimen__creature` stays 380 by 380, a new inner element `.specimen__creature-inner` wraps the creature, and the creature is 320 (23.8); (4) the caption, the Seal text and the count colours (23.9); (5) the promise without border and with left padding (23.10); (6) the label as the first row inside the code box `.specimen__change-box` (24.12); (7) the Same-line stray rows with rules, padding and the state text at the right (24.13); (8) the confirmation sentence under the table, in the column of the table, with the names of the differing rows in bold (25.7, 25.8).
+    - Change only `apps/viewer/src/styles/specimen.css` and the components of the Autopsy: `AutopsyPlate.tsx`, `ChangeBox.tsx`, `TheProof.tsx`, `SameLineStrays.tsx`, `Breadcrumb.tsx` and the files they need under `apps/viewer/src/screens/specimen/`. Change `apps/viewer/src/screens/Specimen.tsx` only if a wiring needs it. Do not edit `WitnessTable.tsx`, the Landing, `screens.css`, `layout.css`, `verdict.css` or any committed test.
+    - Tests first. Browser test in the new file `apps/viewer/e2e/autopsy-polish-layout.e2e.ts`, visiting `#/demo/before` and `#/demo/after` and the bug routes of a planted bug at 1280x800, with one test per point 1 to 8, each named after its criterion (for example `22.11 the breadcrumb items share one line and one centre`), reading computed styles and boxes, in the manner of `autopsy-layout.e2e.ts` (read its harness and keep it). Component test in the new file `apps/viewer/test/screens/Specimen.polish.test.tsx` for the points that change markup: the inner frame wraps the creature and is absent without it, `data-state` is on the caption, `p.specimen__where` is the first child of `.specimen__change-box`, and the note is the third child of `.specimen__proof-columns`. Run both files and see them fail before the change.
+    - AUDIT: before the change, run each edit against the committed tests of the files it touches, the ones of Groups 1 to 4 included, starting from the audit items 23 to 31 of the design (section "Audit against committed tests"). A committed test that blocks a point stays as it is: meet the point in another way, or stop and name the test. List each conflict and its correction in the report. The known one: the split caption of the mockup (Species in bone, state word in ember) is blocked by `Specimen.plate.test.tsx` 23.2 and 23.7. Draw the whole caption ember and bold for a survivor (23.9), do not edit those two assertions, and name them in the report.
+    - Note: the list of 26.2 names a browser test of an unknown id, and the committed `autopsy-pages.e2e.ts` holds none, because the App sends an unknown id to the Landing_Screen (22.7). Change nothing there and say so in the report.
+    - The heights of Requirement 27 stay met (27.7, 27.8, 27.10, 27.15). Run `autopsy-pages` and `autopsy-layout` too.
+    - Run `npm run check` and the whole browser suite with `npm run test:browser -w trick-or-test-viewer` yourself before the commit. Stage exactly `apps/viewer/e2e/autopsy-polish-layout.e2e.ts`, `apps/viewer/test/screens/Specimen.polish.test.tsx`, `apps/viewer/src/styles/specimen.css` and the components changed. Commit subject `feat(viewer): compose the Autopsy as the approved mockup`.
+    - _Requirements: 22.7, 22.11, 22.12, 23.7, 23.8, 23.9, 23.10, 24.12, 24.13, 25.7, 25.8, 27.15_
+    - _Validation: `npm run test:browser -w trick-or-test-viewer -- autopsy-polish-layout` passes_
+
 - [ ] 27. Checkpoint - Group 4 complete
   - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. If a sealed test or a sealed browser test fails (`screenshots.e2e.ts`, `overflow.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts` and the files of Groups 1 to 3 included), stop, name it and report to the owner under the sealed-test convention.
   - Make no commit and change no tracked file. The owner takes the screenshots and compares them with the approved mockup of the Autopsy, then merges Group 4.
@@ -883,7 +894,8 @@ Conventions for every task:
     { "id": 66, "tasks": ["24.3"] },
     { "id": 67, "tasks": ["25.1"] },
     { "id": 68, "tasks": ["26.1"] },
-    { "id": 69, "tasks": ["26.2"] }
+    { "id": 69, "tasks": ["26.2"] },
+    { "id": 70, "tasks": ["26.3"] }
   ]
 }
 ```
