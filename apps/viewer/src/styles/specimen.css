@@ -1,9 +1,91 @@
-/* The Autopsy (Requirements 22 and 23). Structural rules only; the numbers of Requirement 27 come
-   with the composition task. Every rule sits under the screen scope. No transition, no animation. */
+/* The Autopsy (Requirements 22 to 27). Every rule sits under the screen scope.
+   No transition, no animation, no gradient, no shadow, no filter. */
+
+/* The page frame (27.9, Requirement 18 criterion 1 restated) and the data font of code (27.13). */
+.page[data-screen="specimen"] {
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 56px;
+}
+
+.page[data-screen="specimen"] {
+  font-variant-ligatures: none;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="specimen"] {
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-bottom: 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="specimen"] {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+/* The head (27.1): the breadcrumb, then the h1 as the Verdict sets it. */
+.page[data-screen="specimen"] .specimen__breadcrumb {
+  font-family: var(--font-data);
+  font-size: 14px;
+}
+
+.page[data-screen="specimen"] .specimen__breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.page[data-screen="specimen"] .page__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 4.2vw, 54px);
+  line-height: 1.06;
+  color: var(--bone);
+}
+
+.page[data-screen="specimen"] .page__main {
+  gap: 0;
+  margin-top: 10px;
+}
+
+/* The run line sits under the h1 (28.8): the bar rules give it the area of the breadcrumb otherwise. */
+.page[data-screen="specimen"]
+  .page__header[data-eyebrow="true"]
+  > .page__title
+  ~ :not(.page__nav):not(.page__mark):not(.page__title) {
+  grid-area: lede;
+}
+
+.page[data-screen="specimen"] .verdict__run-line {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--mist);
+}
+
+/* The area (27.2, 27.8, 27.9): one column, two from 1024px. */
 .page[data-screen="specimen"] .specimen__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 32px;
+  margin-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .page[data-screen="specimen"] .specimen__layout {
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .page[data-screen="specimen"] .specimen__plate-column {
+    position: sticky;
+    top: 24px;
+  }
 }
 
 .page[data-screen="specimen"] .specimen__plate-column {
@@ -14,8 +96,57 @@
   min-width: 0;
 }
 
+/* The plate (27.2): the frame is 380px square with the creature at 320px; narrow, the creature is at most 280px. */
+.page[data-screen="specimen"] .specimen__plate {
+  width: 100%;
+  max-width: 380px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.page[data-screen="specimen"] .specimen__creature {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  background: var(--plate);
+}
+
+.page[data-screen="specimen"] .specimen__creature .creature {
+  display: block;
+}
+
+.page[data-screen="specimen"] .specimen__creature svg {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+  max-width: none;
+}
+
+@media (min-width: 768px) {
+  .page[data-screen="specimen"] .specimen__creature {
+    width: 380px;
+    height: 380px;
+    padding: 0;
+  }
+
+  .page[data-screen="specimen"] .specimen__creature svg {
+    width: 320px;
+    height: 320px;
+  }
+}
+
 .page[data-screen="specimen"] .specimen__caption {
+  margin: 0;
   font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--bone);
+  text-align: center;
 }
 
 .page[data-screen="specimen"] .specimen__seal-line {
@@ -23,24 +154,63 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 16px 0 0;
+  margin: 12px 0 0;
+}
+
+.page[data-screen="specimen"] .specimen__seal-line .seal__drawing {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
 }
 
 .page[data-screen="specimen"] .specimen__seal-text {
   min-width: 0;
   font-family: var(--font-data);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .page[data-screen="specimen"] .specimen__failed-count {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   font-family: var(--font-data);
+  font-size: 14px;
   color: var(--mist);
+  text-align: center;
+}
+
+/* The sections (27.3): a rule of 1px, 44px above it and 25px from its top to the content. */
+.page[data-screen="specimen"] .specimen__section {
+  min-width: 0;
+}
+
+.page[data-screen="specimen"] .specimen__section + .specimen__section {
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.page[data-screen="specimen"] .specimen__section h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.5vw, 32px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--bone);
+}
+
+.page[data-screen="specimen"] .specimen__promise {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 26px;
 }
 
 .page[data-screen="specimen"] .specimen__promise-line {
   margin: 0;
   font-family: var(--font-data);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
@@ -49,7 +219,7 @@
 }
 
 .page[data-screen="specimen"] .specimen__foot {
-  margin: 44px 0 0;
+  margin: 12px 0 0;
 }
 
 .page[data-screen="specimen"] .specimen__foot a {
@@ -61,32 +231,60 @@
 /* The bug (Requirement 24). */
 .page[data-screen="specimen"] .specimen__description {
   margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .page[data-screen="specimen"] .specimen__where {
   margin: 0 0 12px;
   font-family: var(--font-data);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .page[data-screen="specimen"] .specimen__change-note {
   margin: 8px 0 0;
   font-family: var(--font-data);
+  font-size: 14px;
   color: var(--mist);
   overflow-wrap: anywhere;
 }
 
+/* The Change box (27.4): one grid row for each line, three columns. */
 .page[data-screen="specimen"] .specimen__change-box {
   display: block;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
   border-collapse: collapse;
+  background: var(--plate);
   font-family: var(--font-data);
+  font-size: 14px;
+  overflow-x: auto;
+}
+
+.page[data-screen="specimen"] .specimen__change-box tbody {
+  display: block;
+}
+
+.page[data-screen="specimen"] .specimen__change-row {
+  display: grid;
+  grid-template-columns: 5ch 2ch minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 1px 8px;
+  line-height: 1.4;
+}
+
+.page[data-screen="specimen"] .specimen__change-row:has(del) + .specimen__change-row {
+  background: var(--ink);
 }
 
 .page[data-screen="specimen"] .specimen__change-row td {
-  padding: 2px 8px;
+  min-width: 0;
+  padding: 0;
   vertical-align: top;
 }
 
@@ -96,11 +294,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.page[data-screen="specimen"] .specimen__change-sign {
-  width: 1ch;
+.page[data-screen="specimen"]
+  .specimen__change-row:has(del)
+  + .specimen__change-row
+  .specimen__change-sign {
+  color: var(--ember);
 }
 
 .page[data-screen="specimen"] .specimen__change-line {
+  min-width: 0;
   white-space: pre;
   overflow-x: auto;
 }
@@ -112,6 +314,7 @@
 }
 
 .page[data-screen="specimen"] .specimen__change-text del {
+  color: var(--ember);
   text-decoration: line-through;
 }
 
@@ -128,8 +331,10 @@
 }
 
 .page[data-screen="specimen"] .specimen__same-line-row {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
   min-width: 0;
 }
 
@@ -141,7 +346,6 @@
 
 .page[data-screen="specimen"] .specimen__same-line-state {
   margin: 0;
-  font-family: var(--font-data);
   color: var(--mist);
 }
 
@@ -151,7 +355,7 @@
   min-height: 44px;
 }
 
-/* The proof (Requirement 25). The input, the table and the answer lines reuse the witness__ rules. */
+/* The proof (27.5): the input is 300px wide beside the table from 1024px, above it otherwise. */
 .page[data-screen="specimen"] .specimen__proof-opening {
   margin: 0 0 16px;
 }
@@ -166,6 +370,12 @@
   min-width: 0;
 }
 
+.page[data-screen="specimen"] .specimen__proof-columns .witness__table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 @media (min-width: 1024px) {
   .page[data-screen="specimen"] .specimen__proof-columns {
     flex-direction: row;
@@ -174,15 +384,23 @@
 
   .page[data-screen="specimen"] .specimen__proof-columns > :first-child {
     flex: 0 0 300px;
+    min-width: 0;
+  }
+
+  .page[data-screen="specimen"] .specimen__proof-columns > :nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
-/* The tests of the bug (Requirement 26). */
+
+/* The tests of the bug (27.6). */
 .page[data-screen="specimen"] .specimen__claim-intro,
 .page[data-screen="specimen"] .specimen__caught-sentence,
 .page[data-screen="specimen"] .specimen__no-names {
   margin: 0 0 16px;
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__test-boxes,
 .page[data-screen="specimen"] .specimen__test-list {
   display: flex;
@@ -193,38 +411,48 @@
   list-style: none;
   min-width: 0;
 }
+
 .page[data-screen="specimen"] .specimen__test-box {
+  box-sizing: border-box;
   min-width: 0;
   border: 1px solid var(--rule);
   padding: 18px;
 }
+
 .page[data-screen="specimen"] .specimen__test-file {
   margin: 0 0 8px;
   font-family: var(--font-data);
   color: var(--mist);
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__test-name {
   margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__claim-ids {
   margin: 0 0 8px;
   font-family: var(--font-data);
   color: var(--mist);
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__claim-id {
   color: var(--bone);
 }
+
 .page[data-screen="specimen"] .specimen__claim-sentence {
   margin: 0 0 8px;
+  font-family: var(--font-data);
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__claim-sentence[data-outcome="not-held"] {
   color: var(--ember);
   font-weight: 700;
 }
+
 .page[data-screen="specimen"] .specimen__claim-sentence[data-outcome="not-held"]::before {
   content: "";
   display: inline-block;
@@ -247,31 +475,98 @@
     0 10%
   );
 }
+
 .page[data-screen="specimen"] .specimen__claim-note {
   margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__caught-group {
   margin: 0 0 16px;
   min-width: 0;
 }
+
 .page[data-screen="specimen"] .specimen__test-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 16px;
+  display: block;
   min-width: 0;
 }
+
 .page[data-screen="specimen"] .specimen__test-code {
   min-width: 0;
+  font-family: var(--font-data);
   overflow-wrap: anywhere;
 }
+
 .page[data-screen="specimen"] .specimen__test-kind {
   min-width: 0;
+  margin-left: 16px;
+  font-family: var(--font-data);
   color: var(--mist);
 }
+
 .page[data-screen="specimen"] .specimen__hidden-note,
 .page[data-screen="specimen"] .specimen__kill-class-note {
   margin: 16px 0 0;
   color: var(--mist);
+}
+
+/* The prose (27.12): IBM Plex Sans at weight 400, one rule for each class of the table. */
+.page[data-screen="specimen"] .specimen__description {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__same-line-sentence {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__same-line-state {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__proof-opening {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .witness__note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__claim-intro {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__test-name {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__claim-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__caught-sentence {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__kill-class-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__no-names {
+  font-family: var(--font-prose);
+  font-weight: 400;
+}
+
+.page[data-screen="specimen"] .specimen__hidden-note {
+  font-family: var(--font-prose);
+  font-weight: 400;
 }
