@@ -2740,3 +2740,450 @@ One pull request, about 4 tasks, following the same shared rules:
 6. A checkpoint with no commit.
 
 A task that needs more than six source files is split. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` are not changed, and no task in this group touches `bestiary.md`.
+
+## Group 7 overview (Requirements 37 to 43)
+
+Group 7 replaces the jittered body of every creature with a fixed engraving, in the approved drawings, at three levels of detail. The drawings are approved; the design below gives their structure, the paint rules and the conversion rules, and each task copies the data of its Species from the approved drawings into its own file. The size, place and `viewBox` of every creature stay as they are, so the sealed tests of the Landing, the Verdict, the Autopsy and the History read what they read today.
+
+Decisions:
+
+1. **Functional core.** New pure `.ts` files under `apps/viewer/src/bestiary/`, none of which imports `react`. `creature.ts` keeps `creature(species, seed, state, mutant, renderSize?, options?)`, `titleOf`, the use of `escapeXml` and `glyphFor`, and assembles the string. `Creature.tsx`, `with-size.ts`, `creature-sizes.ts`, `glyph.ts`, `use-eye-tracking.ts` and `motion.css` are not touched.
+2. **Data holds shapes, code holds paint.** A data file holds roles, path strings and eye triples, never a colour, a web address, a glyph text or an import of `react` (Requirement 37, criterion 9). `paint.ts` holds the table "Paint of the creatures" and reads the colours from `COLOR_TOKENS`.
+3. **Transition.** `SPECIES_DRAWINGS: Partial<Record<Species, SpeciesDrawing>>` lists the Species that have data. `creature()` draws from layers when the Species has an entry and otherwise by the code of today (`CREATURE_CONFIG`, jitter, `mulberry32`, `stateStyle`), so the site works after each task (Requirement 37, criterion 8). Task 42.2 adds the seventh entry and removes the code of today with `CREATURE_CONFIG`, `ElementDescriptor`, `ElementKind`, `Point` (if no one reads it), `stateStyle` and `mulberry32`. `fnv1a32` stays in `prng.ts`, because it makes the hatch identifier. `SPECIES_LIST`, `VIEW_BOX`, `COLOR_TOKENS` and `LIT_EYE_COLOR` stay in `creature.config.ts`, because sealed tests import them.
+4. **What the seed still decides.** Only the identifier of the hatch pattern, `shade-<fnv1a32(seed) in hexadecimal>-<level>`. The level is part of the identifier so that two creatures of different levels on one page never share one. The seed moves no point, no width and no dash.
+5. **The level is read from the number.** `sizeLevel(renderSize)` gives L when `renderSize` is `undefined` or not a finite number, L from 200, M from 80 to 199, S under 80 (0 and negative numbers give S). `levelFor(renderSize, state)` turns L into M for the states `in-the-dark` and `ghost`. The state names in code are `survivor`, `killed`, `in-the-dark` and `ghost`; the requirements say "survived" for `survivor`. The glyph size floor is `isPlate(renderSize)`, that is `renderSize === undefined || renderSize >= 200`, which is the rule of today. The level never reads the CSS box. `Creature.tsx` passes `CREATURE_SIZES[place]`, so the levels by place are:
+
+| Place | Attribute | Survived and killed | In the dark and ghost |
+| --- | --- | --- | --- |
+| `specimenPlate` (Landing plate, Verdict card, Autopsy plate) | 320 | L | M scaled to the plate |
+| `speciesLegend` (stray rows of the Verdict, shown at 48 px by CSS) | 96 | M | M |
+| `sealDrawing` | 64 | S | S |
+| `sealCreature`, `straysStrip` | 56 | S | S |
+| `panelList`, `huntEntry` | 48 | S | S |
+
+The sealed sizes table is not changed. The stray rows draw level M because their attribute is 96.
+
+6. **Output order.** `<svg xmlns role="img" viewBox>` with no `opacity`, then `<title>`, then `<defs>` only when a drawn layer is a hatch layer, then the layers in the order of the data, then the glyph.
+7. **Markup of a layer.** Every drawn layer is `<path data-kind="<role>" d fill stroke stroke-width>` followed by `stroke-dasharray`, `stroke-linecap` and `stroke-linejoin` where the paint table gives them. The ring and the halo of an eye are `<circle>` with no `data-kind`. A pupil and a lid carry `data-kind="eye"` as their first attribute.
+
+## Group 7 file map
+
+| File | Role |
+| --- | --- |
+| `apps/viewer/src/bestiary/levels.ts` (new) | `sizeLevel`, `levelFor`, `isPlate` |
+| `apps/viewer/src/bestiary/layers.ts` (new) | The types of the Drawing data |
+| `apps/viewer/src/bestiary/paint.ts` (new) | `layerPaint`, `eyeGeometry`, `lidPath`, the role tables and the widths |
+| `apps/viewer/src/bestiary/hatch.ts` (new) | `hatchId`, `hatchDefs` |
+| `apps/viewer/src/bestiary/draw-layers.ts` (new) | `drawLayers`: layers, eyes and lids to markup |
+| `apps/viewer/src/bestiary/species-drawings.ts` (new) | `SPECIES_DRAWINGS`, the registry |
+| `apps/viewer/src/bestiary/drawing-two-face.ts`, `drawing-oathbreaker.ts`, `drawing-hollow.ts`, `drawing-borderling.ts`, `drawing-miscount.ts`, `drawing-impostor.ts`, `drawing-unclassified.ts` (new) | The Drawing data of one Species each |
+| `apps/viewer/src/bestiary/creature.ts` (edited) | Assembly; the code of today stays until task 42.2 |
+| `apps/viewer/src/bestiary/prng.ts` (edited in 42.2) | Keeps `fnv1a32`, loses `mulberry32` |
+| `apps/viewer/src/bestiary/creature.config.ts` (edited in 42.2) | Keeps `SPECIES_LIST`, `VIEW_BOX`, `COLOR_TOKENS`, `LIT_EYE_COLOR`; loses `CREATURE_CONFIG` and its types |
+| `.kiro/steering/bestiary.md` (edited in 43.2, the creatures sections only) | Describes the new drawings; the colour token table and the Species table header, names and Mutators column stay as they are (conflict 17) |
+| `Creature.tsx`, `CreatureLink.tsx`, `with-size.ts`, `creature-sizes.ts`, `glyph.ts`, `escape-xml.ts`, `species.ts`, `state.ts`, `use-eye-tracking.ts`, `motion.css` | **not touched** |
+
+## The types
+
+```ts
+export type Level = "L" | "M" | "S";
+export type LivingRole =
+  | "body" | "solid" | "limb" | "hatch" | "fine" | "mid"
+  | "prop" | "curl" | "lines" | "ember" | "ctx" | "ctxfine";
+export type BoneRole = "bone" | "boneI" | "socket" | "twin" | "twinfine" | "ctx";
+export type Eye = readonly [x: number, y: number, r: number];
+export type Layer<R extends string> =
+  | { readonly role: R; readonly d: string }
+  | { readonly role: "eyes"; readonly eyes: readonly Eye[] };
+export type SpeciesDrawing = {
+  readonly live: Readonly<Record<Level, readonly Layer<LivingRole>[]>>;
+  readonly bones: Readonly<Record<Level, readonly Layer<BoneRole>[]>>;
+  /** Place of the glyph in the `viewBox`: x from 60 to 140, y from 80 to 120. */
+  readonly glyph: readonly [x: number, y: number];
+};
+```
+
+A bone list holds no `eyes` layer: a skeleton has no eyes. The roles `curl` and `lines` exist at level L of the Oathbreaker only; `fine` and `ctxfine` exist at level L only. A role that a level does not hold is never asked for at that level.
+
+## Paint of the creatures
+
+This is the table that Requirement 38 cites. `paint.ts` holds it and nothing else holds a width or a dash.
+
+**Stroke widths by level (L / M / S):**
+
+| Role | L | M | S |
+| --- | --- | --- | --- |
+| body | 3 | 4.2 | 8.4 |
+| prop | 2.6 | 3.6 | 7 |
+| limb | 3 | 4.2 | 8.4 |
+| mid | 2.6 | 3.4 | 6.3 |
+| fine, ctxfine | 1.8 | 2.6 | 6.3 |
+| ember | 3 | 4 | 7 |
+| ctx | 2 | 3 | 6.3 |
+| curl | 2.2 | not drawn | not drawn |
+| lines | 3.2 | not drawn | not drawn |
+| bones (bone, boneI, twin, twinfine) | 1.8 | 3.4 | 6.3 |
+| socket | 1.8 | 2.8 | not drawn |
+| edge (the outline of the in the dark state and the ring of a large eye) | 2 | 3 | 5 |
+
+**Dashes by level (L / M / S):** ctx `7 6` / `9 8` / `13 11`; twin `4 4` / `7 6` / `11 9`; ghost width and dash 2.6 `0.1 7` / 3.6 `0.1 9.5` / 7 `0.1 15` (a dash of 0.1 with round caps draws a dot).
+
+**Paint by state and role.** "round cap" and "round join" are `stroke-linecap="round"` and `stroke-linejoin="round"`. A role with no row for a state is not drawn, and `layerPaint` returns `undefined` for it.
+
+| State | Role | Fill | Stroke | Width | Dash | Cap and join |
+| --- | --- | --- | --- | --- | --- | --- |
+| survivor | ctx | none | mist | ctx | ctx dash | round cap |
+| survivor | ctxfine | none | mist | fine | none | round cap |
+| survivor | body | ink | bone | body | none | round join |
+| survivor | solid | bone | bone | body | none | round join |
+| survivor | limb | none | bone | limb | none | round cap and join |
+| survivor | fine | none | bone | fine | none | round cap and join |
+| survivor | mid | none | bone | mid | none | round cap and join |
+| survivor | prop | ink | bone | prop | none | round join |
+| survivor | curl | ink | bone | 2.2 | none | round join |
+| survivor | lines | none | bone | 3.2 | none | round cap |
+| survivor | ember | none | ember | ember | none | round cap and join |
+| survivor | hatch (L and M) | `url(#<pattern id>)` | none | none | none | none |
+| killed | bone | none | bone | bones | none | round cap and join |
+| killed | boneI | ink | bone | bones | none | round cap and join |
+| killed | socket | ink | bone | socket | none | none |
+| killed | twin | none | mist | bones | twin dash | round cap and join |
+| killed | twinfine | none | mist | bones | none | none |
+| killed | ctx | none | mist | ctx | ctx dash | round cap |
+| in the dark (M, S) | body, solid, prop | mist | ink | edge | none | round join |
+| in the dark (M, S) | limb, mid | none | mist | its survivor width | none | round cap and join |
+| in the dark (M, S) | ctx | as survivor | | | | |
+| ghost (M, S) | body, solid, prop, limb, mid | none | mist | ghost width | ghost dash | round cap |
+| ghost (M, S) | ctx | as survivor | | | | |
+
+In the dark and ghost draw no `ember`, no `hatch`, no eyes, and no `fine`, `ctxfine`, `curl` or `lines` (those four exist at level L only, which these two states never use). The Closed-eye survivor draws the role `ember` with the bone stroke in place of the ember stroke (see "Eyes").
+
+## The hatch pattern
+
+`hatch.ts` writes one pattern for the levels L and M, with `patternUnits="userSpaceOnUse"`, `patternTransform="rotate(35)"` and one `<line x1="0" y1="0" x2="0" y2="<size>">` inside it, stroked in the mist token:
+
+| Level | Pattern width and height | Line stroke width |
+| --- | --- | --- |
+| L | 7 | 1.2 |
+| M | 11 | 2 |
+
+The identifier is `shade-<hash>-<level>`. Level S has no hatch layer, so no `<defs>` is drawn at S. The approved page draws this line in bone at half opacity. Opacity is banned (Requirement 38, criterion 6), so the line uses mist, the nearest token (an open question for the owner, below).
+
+## Eyes
+
+**Open eyes, survivor only.** An eye `(x, y, r)` is drawn as follows.
+
+| Case | Markup, in order |
+| --- | --- |
+| Level L, any `r`; level M with `r` of 8 or more (a large eye) | Ring: `<circle cx cy r fill=ink stroke=ember stroke-width=edge/>` with no `data-kind`; then Pupil: `<circle data-kind="eye" fill=ember cx cy r=pupil/>` |
+| Level M with `r` under 8; every eye at level S (a small eye) | Halo: `<circle cx cy r="r+2" (M) or "r+3.5" (S) fill=ink/>` with no `data-kind` and no stroke; then Pupil: `<circle data-kind="eye" fill=ember cx cy r="r"/>` |
+
+The pupil radius of a large eye is `round(0.45 r * 2) / 2` at L (r 10 gives 4.5, r 9 gives 4, r 5.5 gives 2.5) and `0.5 r` at M (r 9 gives 4.5, r 10 gives 5). `data-kind="eye"` is the first attribute and `fill` follows before the closing `>`, because the sealed `amber-only-lock-log.test.ts` reads `<circle data-kind="eye"[^>]*fill="…"`. `LIT_EYE_COLOR` is the only fill of a pupil.
+
+**Tracking.** `MAX_EYE_SHIFT` is 3 and the Autopsy moves exactly the elements with `data-kind="eye"`, which are the pupils (and the lids on the Landing, which does not track). At level L the pupil stays inside the ring at the largest shift when `pupil + 3 <= r + edge / 2`: r 9 gives 7 <= 10, r 10 gives 7.5 <= 11, r 5.5 gives 5.5 <= 6.5. Property 46 checks this over the data. Only the Autopsy plate tracks, and it is drawn at L.
+
+**Lids, the Closed-eye survivor.** Each eye `(x, y, r)` becomes one path and nothing else (no ring, no pupil, no halo):
+
+`<path data-kind="eye" d="M <x-0.9r> <y> Q <x> <y+0.8r> <x+0.9r> <y>" fill="none" stroke="bone" stroke-width="<mid width of the level>" stroke-linecap="round"/>`
+
+with every number rounded to 0.1. For r 10 at L this is `M73 70 Q82 78 91 70` for the eye at (82, 70), the shape of the approved closed Oathbreaker. The layer of the role `ember` is drawn with the bone stroke instead of ember in the Closed-eye survivor, because the sealed `amber-only-lock-log.test.ts` (9.2) fails when the string holds the ember colour anywhere. This changes the tear of the approved closed Oathbreaker from ember to bone (an open question for the owner). A state other than survivor ignores the option, so its string is byte-identical to the call without it.
+
+## The glyph
+
+The glyph is as today: `<text data-glyph="true" x y text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono, monospace" font-size="14" fill stroke="none">`, drawn last and only when `isPlate(renderSize)`. `x` and `y` come from the data of the Species. The fill is bone for survived and killed, ink for in the dark, mist for ghost.
+
+| Species | Glyph place (x, y) |
+| --- | --- |
+| Two-Face | 126, 120 |
+| Hollow | 100, 120 |
+| Borderling | 100, 116 |
+| Miscount | 112, 109 |
+| Impostor | 86, 120 |
+| Unclassified | 100, 96 |
+| Oathbreaker | 92, 114 |
+
+The approved page prints the glyph at 20 px, bold, with the baseline at `y`. The design keeps 14 and `dominant-baseline="central"` (Requirement 40, criterion 4), so the text sits centred on `y` and not above it. The "7.4" of the approved Oathbreaker plates is not drawn: the glyph is the id of the requirement and the glyph code draws it. Whether the places read well at 14 is an open question for the owner, to be judged by eye.
+
+## The Drawing data of each Species
+
+These lists are what the data-file tests assert: the roles in order, the eyes and the glyph place. A list is written as `role, role, …`; `eyes` is the layer of the eyes. Paths are copied by the task from the approved drawings.
+
+| Species | Living L | Living M | Living S |
+| --- | --- | --- | --- |
+| Oathbreaker | limb, body, hatch, eyes, prop, ember, prop, curl, lines | limb, body, hatch, eyes, prop, ember, prop | limb, body, eyes, prop |
+| Two-Face | limb, solid, body, hatch, eyes | limb, solid, body, hatch, eyes | limb, solid, body, eyes |
+| Hollow | body, hatch, mid, eyes | body, hatch, mid, eyes | body, eyes |
+| Borderling | ctx, limb, limb, limb, body, body, body, hatch, fine, eyes | ctx, limb, limb, limb, body, body, body, hatch, eyes | ctx, limb, limb, body, eyes |
+| Miscount | limb, limb, body, hatch, fine, eyes | limb, limb, body, hatch, eyes | limb, body, eyes |
+| Impostor | ctx, ctxfine, limb, body, hatch, eyes | ctx, limb, body, hatch, eyes | ctx, limb, body, eyes |
+| Unclassified | body, fine, eyes, body, hatch | body, eyes, body, hatch | body, body, eyes |
+
+| Species | Skeleton L | Skeleton M | Skeleton S |
+| --- | --- | --- | --- |
+| Oathbreaker | bone, bone, bone, bone, bone, boneI, boneI, bone | bone, bone, socket, bone, boneI, boneI | bone, bone, bone, boneI |
+| Two-Face | bone, bone, socket, bone, bone, bone | bone, bone, socket, bone | bone, bone, bone |
+| Hollow | bone, bone, bone, boneI, socket, bone | bone, bone, boneI, socket | bone, bone, bone |
+| Borderling | ctx, bone, bone, bone, socket, bone, bone, bone | ctx, bone, bone, bone, socket, bone | ctx, bone, bone, bone |
+| Miscount | bone, bone, bone, bone, boneI, socket, bone, bone | bone, bone, bone, boneI, socket | bone, bone, bone |
+| Impostor | twin, twinfine, boneI, socket, bone, bone, bone | twin, boneI, socket, bone, bone | twin, boneI, bone |
+| Unclassified | bone, boneI, socket, boneI, bone | bone, boneI, boneI | bone, bone, boneI |
+
+In the Oathbreaker skeleton at level L, the two eye circles of the approved bones plate are one `bone` layer of two circles (fill none), the second `boneI` is the ring-shaped ellipse of the prop, and the last `bone` layer holds the six short lines of the scroll.
+
+| Species | Eyes at L and M `(x, y, r)` | Eyes at S |
+| --- | --- | --- |
+| Oathbreaker | (82, 70, 10), (118, 70, 10) | (82, 68, 10), (118, 68, 10) |
+| Two-Face | (70, 80, 10), (130, 92, 10) | (70, 80, 9), (130, 92, 9) |
+| Hollow | (86, 90, 9), (114, 90, 9) | (86, 94, 9), (114, 94, 9) |
+| Borderling | (78, 56, 9), (122, 56, 9) | (78, 54, 10), (122, 54, 10) |
+| Miscount | (139, 71, 9), (159, 67, 5.5) | (139, 72, 9), (160, 67, 5) |
+| Impostor | (70, 90, 9), (102, 90, 9) | (70, 100, 10), (102, 100, 10) |
+| Unclassified | (78, 129, 10), (122, 129, 10) | (76, 131, 9), (124, 131, 9) |
+
+Every Species therefore has two eyes at every level, which is why `creature.closed-eye.test.ts` (one eye for three Species) is retired.
+
+**Conversion rules of the data.** Every `d` is copied from the approved drawings, with these changes only:
+
+1. A relative arc command (`a`) becomes an absolute `A`: `M15 108a7 16 0 1 0 14 0a7 16 0 1 0 -14 0Z` becomes `M15 108 A7 16 0 1 0 29 108 A7 16 0 1 0 15 108 Z`. The relative arcs are the only source of negative numbers in the approved data.
+2. An ellipse or circle element of the three large Oathbreaker drawings becomes such a path. The circles of the bones drawing become one `bone` layer of absolute arcs.
+3. A `<g>` becomes its children, and the colours of the large drawings are dropped (the paint is code).
+4. `url(#tot-hatch)` becomes a `hatch` layer, and the `<text>` of the large drawings is dropped.
+5. The lit, closed and bones drawings of the Oathbreaker become its level L: the lit drawing gives the living layers, the closed drawing gives the lid positions (which `lidPath` derives from the eyes), and the bones drawing gives the skeleton.
+
+After conversion no number of a `d` is below -16 or above 216, and every point of every shape lies from 0 to 200 on both axes, stroke excluded. The data-file test parses each `d` by command to check this (the arc radii and flags are not points).
+
+## Assembly of `creature()`
+
+```text
+level   = levelFor(renderSize, state)
+drawing = SPECIES_DRAWINGS[species]
+if drawing is undefined: return the drawing of today          // removed in task 42.2
+layers  = state === "killed" ? drawing.bones[level] : drawing.live[level]
+closed  = state === "survivor" && options?.closedEyeSurvivor === true
+id      = hatchId(seed, level)
+body    = drawLayers(layers, state, level, id, closed)
+defs    = state === "survivor" && level !== "S" && layers has a hatch layer ? hatchDefs(id, level) : ""
+glyph   = isPlate(renderSize) ? glyphText(drawing.glyph, state, glyphFor(...)) : ""
+return `<svg xmlns role="img" viewBox="0 0 200 200"><title>…</title>${defs}${body}${glyph}</svg>`
+```
+
+The title, its escaping, `escapeXml` and `glyphFor` are the ones of today; the requirement glyph of the Oathbreaker (`mutant.requirement`) is read as today. `drawLayers` asks `layerPaint` for each layer and skips a layer for which it returns `undefined`. The option `closedEyeSurvivor` changes the string only for the state survivor.
+
+## Correctness Properties of Group 7
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+The pure functions `sizeLevel`, `levelFor`, `layerPaint`, `eyeGeometry`, `lidPath` and `creature` take plain values and return strings, so these properties apply. The browser tests of the group draw the small drawings and measure them; they are examples, not properties.
+
+### Property 41: The level follows the render size and the state
+
+For any `renderSize` (a number, `undefined`, `NaN` or an infinity) and any state, `sizeLevel` is L when the size is `undefined` or not finite or at least 200, M when it is from 80 to 199, and S when it is under 80; `levelFor` equals `sizeLevel` for the states survivor and killed, and turns L into M for the states in the dark and ghost without changing M or S. The `viewBox` of the result is the same for every level.
+
+**Validates: Requirements 37.3, 37.4**
+
+### Property 42: The paint uses only tokens, none or the hatch pattern
+
+For any Species, seed, state, mutant, render size and option, every `fill` and `stroke` value of the string is one of the six `COLOR_TOKENS` values (never the amber one), `none`, or `url(#<id of the pattern>)` with that identifier defined in the string; the string holds no `opacity`, `gradient`, `filter`, `ellipse`, `rect` or web address; and for any role and level, `layerPaint` returns the widths and dashes of the table "Paint of the creatures".
+
+**Validates: Requirements 38.6, 38.7, 38.9, 40.6, 40.9**
+
+### Property 43: The seed changes only the pattern identifier
+
+For any Species, state, mutant, render size, option and two seeds, replacing in each string the identifier `shade-<hash>-<level>` by a fixed word gives two equal strings, and the sequence of `data-kind` values is the same.
+
+**Validates: Requirements 37.5, 40.7**
+
+### Property 44: Every drawing is well formed, absolute, in range and inside the box
+
+For any Species, seed, state, mutant, render size and option, `creature` never throws and returns XML with one root `svg`, whose children are `title`, at most one `defs`, the layers and exactly one glyph `<text>` placed last when drawn; every `d` holds only the commands M, L, C, Q, A and Z; every number of a `d` and every `cx`, `cy`, `x` and `y` lies from -16 to 216; every point of every layer, stroke excluded, lies from 0 to 200; and the `<title>` and the glyph text are escaped, so the number of `<` does not depend on the text of the mutant.
+
+**Validates: Requirements 40.1, 40.2, 40.4, 40.5, 40.8, 41.1**
+
+### Property 45: The Closed-eye survivor has one lid for each eye and no ember colour
+
+For any Species, seed, mutant and render size, the Closed-eye survivor holds exactly as many `path` elements with `data-kind="eye"` as the open survivor holds pupils, no circle with `data-kind="eye"`, no ring, no halo, no ember colour value, and the same `data-kind` values outside `eye` as the open survivor; and for any state other than survivor the string is byte-identical to the call without the option.
+
+**Validates: Requirements 39.4, 39.5, 39.6, 39.7**
+
+### Property 46: The pupil stays inside its ring at the largest shift
+
+For any eye of any Species at level L, the radius of its pupil plus the largest shift of 3 viewBox units is at most the radius of its ring plus half the edge width, and every ring at level L belongs to an eye that has one pupil with `data-kind="eye"` and no other element of the eye carries it.
+
+**Validates: Requirements 39.2, 39.3**
+
+## Error handling (Group 7)
+
+- `creature` never throws (Requirement 40, criterion 8). A missing file, line, original or replacement gives the `unknown location` title and the `?` glyph, as today.
+- A Species with no entry in `SPECIES_DRAWINGS` (only between tasks 40.1 and 42.2) is drawn by the code of today.
+- A layer whose role `layerPaint` does not draw in the state (it returns `undefined`) is skipped, so in the dark and ghost never draw an ember, hatch or eye layer.
+- A render size that is not a finite number is read as absent (level L, glyph drawn). A render size of 0 or below is level S and draws no glyph.
+- A hatch layer at level S (which no data file holds) draws nothing and writes no `<defs>`.
+- Text that reaches the string (title, glyph) goes through `escapeXml`. No data file holds text.
+
+## Testing strategy (Group 7)
+
+Tests are written first, in `*.test.ts` and `*.property.test.ts` (never mixed), and each name starts with the criterion it guards. Property tests use the fixed fast-check configuration of the setup file. All unit and property tests are under `apps/viewer/test/bestiary/`.
+
+| File | Kind | Guards |
+| --- | --- | --- |
+| `levels.test.ts` | example | 37.3, 37.4, 41.4: the sizes 79, 80, 199 and 200, `undefined`, `NaN`, 0 and negative, `isPlate` at 199 and 200 |
+| `levels.property.test.ts` | property | Property 41 |
+| `paint.test.ts` | example | 38.1 to 38.5, 38.9: the whole table of widths, dashes, fills and strokes, and `undefined` for a role a state does not draw; 39.2 geometry of rings, halos and pupils; the lid path of the eye (82, 70, 10) |
+| `paint.property.test.ts` | property | Property 42 (the paint half), Property 46 (the geometry half) |
+| `draw-layers.test.ts` | example | 37.6, 37.7: order of the elements, `data-kind` equal to the role, `<defs>` only with a hatch layer, no `<defs>` at S |
+| `creature.seed.test.ts` | example | 37.1: identical arguments give identical strings; 37.5: the identifier `shade-<hex>-<level>`; two creatures of different levels get different identifiers |
+| `creature.seed.property.test.ts` | property | Property 43 |
+| `creature.form.test.ts` | example | 40.4, 40.5, 40.6: title and escaping, root attributes with no `opacity`, glyph attributes and places, one pattern at one angle, one size for each of L and M |
+| `creature.form.property.test.ts` | property | Property 44 |
+| `creature.states.layers.test.ts` | example | 38.1 to 38.8: the four states of every Species at the three levels, the Plate at M for in the dark and ghost |
+| `creature.eyes.test.ts` | example | 39.1, 39.2, 39.7: ember eyes, ring and pupil, halo for a small eye, the threshold of 8 at M, `data-kind` first, no eye outside survivor |
+| `creature.eyes.property.test.ts` | property | Property 46 over the data of the seven Species |
+| `creature.lids.test.ts` | example | 39.4, 39.5, 39.6: one lid for each eye of every Species and level, the tear in bone, the option ignored for other states |
+| `creature.lids.property.test.ts` | property | Property 45 |
+| `creature.told-apart.test.ts` | example | 41.2, 41.3: at 48 px, with every colour value (a `#` and six hexadecimal digits) replaced by an empty string, the four states of each Species differ and the seven survived silhouettes differ |
+| `creature.tokens.test.ts` | example | 38.7, 42.3: the colour tokens equal the values in `bestiary.md`; every colour written in `creature.config.ts` and `paint.ts` is a token; no data file holds a colour |
+| `creature.hash.test.ts` | example | 37.5: `fnv1a32` matches the published FNV-1a 32-bit vectors and is deterministic |
+| `creature.sources.test.ts` | example | 37.1, 37.9, 42.5: the new files read no clock and no unseeded random source, import no `react`, and the data files hold no `http://` or `https://` |
+| `drawing-<species>.test.ts` (seven) | example | 37.2, 37.9, 40.1 to 40.3: the role lists, eyes and glyph place of the tables above, only absolute commands, numbers from -16 to 216, geometry from 0 to 200 |
+
+Browser tests are under `apps/viewer/e2e/`, run by `npm run test:browser -w trick-or-test-viewer`, and each task that changes a drawing has one of its own (Requirement 41, criterion 7):
+
+| File | Task | Checks |
+| --- | --- | --- |
+| `helpers/small-drawings.ts` | 40.1 | Builds the strings with `creature` and `withSize`, imported from `../src/bestiary/`, sets them in a page with `page.setContent`, and measures each `svg`: at least one shape with a non-zero `getBBox`, and the `getBBox` of every `path` and `circle` inside 0 to 200. If `tsc -p tsconfig.e2e.json` rejects the import of these pure modules, the task stops and reports; it does not edit the tsconfig |
+| `creature-two-face.e2e.ts` | 40.1 | The four states of Two-Face at 48 px and at 96 px: not empty, inside the box |
+| `creature-oathbreaker.e2e.ts` | 40.2 | The same for the Oathbreaker, and the plate at 320 in the four states |
+| `landing-creature-fit.e2e.ts` | 40.2 | Criteria 12.10 to 12.14 and 41.6: first screen, plate box and Replay height, at 1280 by 800 and 375 by 812, on the three Steps. Re-run by the validation lines of 41.1 and 43.1 |
+| `creature-hollow.e2e.ts` | 40.3 | The four states of Hollow |
+| `creature-closed-eyes.e2e.ts` | 41.1 | The Closed-eye survivor of the seven Species at 320: one lid for each eye, none empty, none outside the box |
+| `creature-borderling-miscount.e2e.ts` | 42.1 | The four states of the two Species |
+| `creature-impostor-unclassified.e2e.ts` | 42.2 | The four states of the two Species |
+| `creature-small-drawings.e2e.ts` | 43.1 | The 28 small drawings (seven Species, four states) at 48 px: none empty, none overflows |
+
+Because property tests do not run in a browser and the drawings are strings, the browser tests are examples that measure real geometry. A Species that has no data yet is drawn by the code of today and is measured by the same helper, so the helper works after every task.
+
+## Retirement map (Group 7)
+
+The four files below delete with the owner's approval in task 38.1, which does nothing else. Their 31 tests map as follows.
+
+`creature.config.test.ts` (11 tests):
+
+| Test | Replaced by, or "gone" |
+| --- | --- |
+| "5.4 every species has 3 to 5 body curves" | gone (the body is not made of curves any more); the role lists are asserted by `drawing-<species>.test.ts`: `37.2 …` |
+| "5.4 each body curve has four control points" | gone (same reason) |
+| "5.4 the viewBox is fixed and every base point leaves room for 8% jitter" | the viewBox in `creature.form.test.ts`: `40.5 …`; the jitter is gone, and the range of the numbers is `creature.form.property.test.ts`: `40.2 …` |
+| "5.5 the element kinds of a species are a fixed sequence, curves first" | gone in its old form; the sequences are the role lists of `drawing-<species>.test.ts` (`37.2`) and the same sequence for two seeds is Property 43 (`40.7`) |
+| "5.12 the colour tokens equal the values in bestiary.md" | `creature.tokens.test.ts`: `38.7 …` |
+| "5.12 every colour value written in the config source is a bestiary.md token" | `creature.tokens.test.ts`: `42.3 …`, now over `creature.config.ts`, `paint.ts` and the data files |
+| "5.3 fnv1a32 matches the published FNV-1a 32-bit test vectors" | `creature.hash.test.ts`: `37.5 …` |
+| "5.3 the same hash gives the same sequence" | gone (`mulberry32` is removed); the determinism of the hash is in `creature.hash.test.ts` |
+| "5.3 different ids give different sequences, all values in [0, 1)" | gone (`mulberry32` is removed); two seeds give two identifiers in `creature.seed.test.ts`: `37.5 …` |
+| "5.3 the generator source reads no clock and no unseeded random source" | `creature.sources.test.ts`: `37.1 …`, over the new files |
+| "5.3 the pure modules import no React" | `creature.sources.test.ts`: `37.9 …`, over the new files |
+
+`creature.states.test.ts` (6 tests):
+
+| Test | Replaced by, or "gone" |
+| --- | --- |
+| "5.7 survivor has full-ink stroke and fill and eyes in the lit-eye token" | `creature.states.layers.test.ts`: `38.1 …` and `creature.eyes.test.ts`: `39.1 …` |
+| "5.8 killed has bones only, thin stroke, no fill and no eyes" | `creature.states.layers.test.ts`: `38.2 …` (the bones of the same Species, ink fill allowed on the roles `boneI` and `socket`, so "no fill" is gone in that form) |
+| "5.9 in the dark is a single-colour filled silhouette with no eyes" | `creature.states.layers.test.ts`: `38.3 …` |
+| "5.10 ghost is a dashed outline with no fill at opacity exactly 0.4" | `creature.states.layers.test.ts`: `38.4 …` and `38.6 …` (dotted, no opacity; the 0.4 is gone) |
+| "5.13 shade is a pattern of parallel lines at a single angle" | `creature.form.test.ts`: `40.6 …` |
+| "5.12 no gradient, filter or shadow element and only token colours, for every species and state" | `creature.form.property.test.ts`: `40.6 …` and Property 42 |
+
+`creature.test.ts` (10 tests):
+
+| Test | Replaced by, or "gone" |
+| --- | --- |
+| "5.1 returns one SVG string with a single root svg, role img and viewBox" | `creature.form.test.ts`: `40.5 …` |
+| "5.2 same arguments give the same string" | `creature.seed.test.ts`: `37.1 …` |
+| "5.6 title names species, state, file and line" | `creature.form.test.ts`: `40.5 …` |
+| "5.15 title says unknown location when file and line are missing" | `creature.form.test.ts`: `40.5 …` |
+| "5.15 title says unknown location when only the line is missing" | `creature.form.test.ts`: `40.5 …` |
+| "5.4 curve points move at most 8% of the viewBox width from the base shape" | gone (no jitter) |
+| "5.5 different seeds give the same curve count and element-kind sequence" | `creature.seed.property.test.ts`: `40.7 …` (Property 43) |
+| "5.17 element-kind sequence differs by species but not by seed" | `creature.told-apart.test.ts`: `41.3 …` and Property 43 |
+| "5.14 escapes the file name in the title" | `creature.form.test.ts`: `40.5 …` |
+| "5.16 never throws when everything is missing" | `creature.form.property.test.ts`: `40.8 …` |
+
+`creature.closed-eye.test.ts` (4 tests):
+
+| Test | Replaced by, or "gone" |
+| --- | --- |
+| "4.1 absent or false option is byte-identical to the five-argument call" | `creature.lids.test.ts`: `39.6 …`, besides the sealed `creature.closed-eye.property.test.ts` Property 3 |
+| "4.2 closed eyes keep the body stroke and fill, the eye count and the eye positions, use no lit-eye colour and no colour outside the tokens" | `creature.lids.test.ts`: `39.4 …` and `39.5 …`; Property 45. The old test fixed one eye for three Species and banned a `<circle>` in a closed drawing; the new one asserts one lid for each of the two eyes of every Species |
+| "4.5 the option is ignored for every state except survivor" | `creature.lids.test.ts`: `39.6 …` |
+| "4.6 the closed-eye survivor differs from the open-eyed survivor" | `creature.lids.test.ts`: `39.4 …` |
+
+## Conflicts with committed tests and how the design meets them (Group 7)
+
+Each edit was run against the committed tests of every file it touches, over the unit, component, style and browser tests of this spec and of the Viewer spec. The commit that retires the four files is the only commit that changes a committed test.
+
+1. **`amber-only-lock-log.test.ts` 9.2 (sealed).** It requires that the Closed-eye survivor of every Species holds no `#E5484D` anywhere, and that every `<circle data-kind="eye"[^>]*fill="…"` of an open survivor has the ember fill. The design draws the layer `ember` of the Oathbreaker with the bone stroke in the closed drawing, writes the pupil with `data-kind` first and `fill` before the end of the tag, and gives the rings and halos no `data-kind`, so the regular expression matches pupils only. Met by what is drawn; the test stays.
+2. **`CreaturePlate.test.tsx` (sealed).** Broken (closed) must hold no `circle[data-kind='eye']` and at least one `path[data-kind='eye']`; Unnoticed's `circle[data-kind='eye']` must all be ember; Caught (killed) must hold no `[data-kind='eye']` at all. Lids are paths, pupils are the only circles with `data-kind`, and a skeleton draws its sockets with the role `socket`, never `eye`. The plate is drawn at 320, level L. Met.
+3. **`creature.well-formed.property.test.ts` (sealed).** It reads the numbers of every `d` in pairs and requires them from -16 to 216 (the old jitter bound), at least one coordinate in every state including ghost, one root `svg`, one `title`, and the same `data-kind` sequence for two seeds. The conversion rules remove every relative arc, so no number is below -16; every state draws a path; Property 43 holds the kinds. It also reads `line[x1]`, `[cx]` and `rect`: the pattern line has `x1` and `y1` of 0 and `y2` of 7 or 11, and the circles are inside the range. Met.
+4. **`creature.closed-eye.property.test.ts` (sealed).** The `data-kind` values other than `eye` must be equal between the open and the closed survivor, the closed string must not hold `#F2B544`, and it must differ from the open one. Rings and halos have no `data-kind`, lids and pupils both have `eye`, and every other layer is the same. Met.
+5. **The glyph tests (`creature.glyph.test.ts`, `creature.glyph.property.test.ts`, `creature.glyph-size-floor.test.ts`, `creature.requirement-glyph*.test.ts`, sealed).** One `[data-glyph]`, `<text data-glyph="true"` as the first attribute, `x` from 60 to 140 and `y` from 80 to 120 in every Species and state with no render size (the places above are inside, with 120 as the largest `y`), escaped text, no glyph at 199 and a glyph at 200, the requirement glyph of the Oathbreaker, and the other Species ignoring the requirement byte for byte. The glyph code is untouched and the floor is the same expression. Met.
+6. **`escape.property.test.ts` (sealed).** The number of `<` must not depend on the text of the mutant. No data file holds text and the glyph and title are escaped as today. Met (Property 44).
+7. **`no-raw-colour.test.ts` and `no-inline-style.test.ts` (sealed).** They read the style sheets and the `.tsx` sources. The group adds no style sheet and no `.tsx`; the colours of the drawings come from `COLOR_TOKENS`, and `creature.tokens.test.ts` extends the check to the data files and `paint.ts`. Met.
+8. **`creature-sizes-table.test.ts`, `Creature.test.tsx` (sealed).** They read the sizes of the `svg` boxes and that the drawing is injected with `dangerouslySetInnerHTML` from the string of `creature(`. The sizes are attributes added by `withSize`, which is not touched, and the string still starts with `<svg`. Met.
+9. **`cross-cutting.test.tsx` 10.4 (sealed).** The glyph `font-size` stays 14. Met.
+10. **The eye tracking tests (`eye-tracking.test.tsx`, `Specimen.plate.test.tsx`, sealed).** Every `[data-kind="eye"]` receives `translate(3 0)` or `translate(0 3)`, and none receives a `transform` with reduced motion. Only pupils (and lids) carry `data-kind="eye"`, so rings and halos stay still and the pupil stays inside its ring (Property 46). Met.
+11. **`motion.css` and the erase animation (not pinned by a test).** `.creature--erasing svg [data-kind]` animates `stroke-width` from 3px to 1.5px for 600 ms on every element with a `data-kind`. The new killed drawing is bones at 1.8 at level L, so the animation ends near the final width. It is not touched and no test pins its numbers. Met.
+12. **`with-size.test.ts`, `with-size.property.test.ts` (sealed).** They need the root tag only. The root has `xmlns`, `role` and `viewBox` and no `opacity`. Met.
+13. **The sealed browser tests.** They read the sizes of `svg` boxes, which are attributes; they read no path. The Landing, the Verdict card at 200 px, the Autopsy plate at 320 px, the stray rows at 48 px and the History keep their sizes. Met.
+14. **The stray rows.** `StraysBlock` passes the place `speciesLegend` (attribute 96), so the rows draw level M and CSS shows them at 48 px. The sealed sizes table stays as it is. The 28 small drawings at 48 px of Requirement 41, criterion 5 are level S and are drawn with `renderSize` 48 by the browser test. Not a conflict; stated so that nobody reads the CSS box.
+15. **`.kiro/steering/bestiary.md` (amended by task 43.2 only, Requirement 42, criterion 4).** Before task 43.2 it says: "Seed … small variations", "Fixed `viewBox`. The body is three to five cubic curves with seeded jitter", "A species must stay recognisable for every seed. Jitter changes proportions, never topology", "Ghost … Dashed outline at 40% opacity", "In the dark … Filled silhouette", the state channel "(eyes, bones, opacity)", and, in the Species table, "Unclassified … Plain shape with a dotted outline" (the new Unclassified survivor is not dotted). Task 43.2 amends it, in the creature sections only, and changes these lines: the Species table row "Unclassified", whose body "Plain shape with a dotted outline" becomes the egg cracked open, with no dotted outline; the State table rows for Killed, In the dark and Ghost; the channel row "State (eyes, bones, opacity)"; the channel row "Seed (the mutant id)"; and, in "Drawing rules", the line on `creature(species, seed, state)`, the line "Fixed `viewBox`. The body is three to five cubic curves with seeded jitter" and the line "A species must stay recognisable for every seed". The wording of each change is the owner's description in task 43.2.
+16. **`creature.hash` replaces the vectors of a retired file.** `prng.ts` keeps `fnv1a32` and no sealed test imports `mulberry32` (checked by search of the committed tests), so task 42.2 removes it.
+17. **What the amendment must keep, because committed tests read `bestiary.md`.** `tokens.test.ts` parses the rows that match `` | `--name` | `#hex` | `` and needs exactly the six tokens, so every row of the colour token table keeps its prefix (`` | `--ink` | `#0C0E12` | `` and the five others) and the `--amber` row stays as it is. `species.test.ts` and `species.property.test.ts` find the Species table by the header line that starts with `| Species` and contains `Mutators`, read the first two cells of each row up to the first line that does not start with `|`, and compare the species name and the mutator names with `species.ts`; so the header, the species names, the Mutators column and the row order stay, and only the wording of the Body column may change. `favicon.test.ts` and `creature.config.test.ts` (retired in task 38.1) read the same six token values. The amendment adds no table row and no `|` line directly under the Species table.
+
+## Decisions about the data (Group 7)
+
+| Case | Decision |
+| --- | --- |
+| What the seed decides | Only the hatch pattern identifier, with the level in it |
+| Level of in the dark and ghost at 200 px or more, or at no render size | M, scaled by the `viewBox` |
+| Render size that is not a finite number | Read as absent: level L |
+| Level of the stray rows | M, because the attribute is 96 |
+| Ghost body | No fill, dotted mist outline. The approved page fills ghost bodies with ink; the request says no fill, so the dots of a shape that lies under another show through |
+| The `ctx` line in the four states | Dashed mist, never filled, also in the dark (a `ctx` circle of the Impostor is not a closed shape for this rule) |
+| Glyph colour | Bone for survived and killed, ink on the mist body in the dark, mist for ghost |
+| Glyph text of the approved data | Not used. The glyph code decides the text; the data gives the place only |
+| Glyph size and baseline | 14 and `central`, as today |
+| Hatch line colour | Mist (the approved page uses bone at half opacity) |
+| Lid width | The `mid` width of the level |
+| Ring threshold at level M | An eye with `r` of 8 or more |
+| Tear of the Closed-eye Oathbreaker | Bone, not ember |
+| Skeleton of the Oathbreaker | The bones drawing of the large Oathbreaker, as level L; M and S from the data of the Species |
+| Eyes of the skeletons | None; a skeleton draws sockets (role `socket`, never `eye`) |
+| The browser tests import the pure modules | Yes, through `../src/bestiary/`; the task stops if the e2e tsconfig rejects it |
+| `mulberry32` | Removed in 42.2; `fnv1a32` kept |
+| The second approved option, "bones lying down" | Not built |
+| The seals and the lock mark of the approved page | Not creatures; not built |
+| Old drawing of a Species without data | Kept until its task |
+| Owner's acceptance | Accepted by the owner: the tear of the closed Oathbreaker in bone, the hatch in mist, no fill for the ghost, and level M for the stray rows. The glyph (size, baseline and place) and the hatch are still judged by eye at the checkpoint (task 44) |
+
+## Open questions for the owner (Group 7)
+
+1. **Hatch colour.** Mist in place of bone at half opacity. Is mist acceptable, or should the hatch use bone at the cost of a new rule?
+2. **Glyph size and baseline.** 14 and `central` at the places above, against 20 bold with the baseline at `y` on the approved page. To judge by eye after task 40.1.
+3. **Closed Oathbreaker tear in bone.** Forced by the sealed amber test; ember is not possible while that test stays sealed.
+4. **Ghost fill.** None (the request) against ink (the approved page).
+5. **Stray rows at level M.** The rows read 96, not 48; accept the M drawing at 48 px, or change the place (which would change the sealed sizes table).
+6. **Amending `bestiary.md`.** Decided: task 43.2 amends the creature sections of the steering file, in a commit of its own with the scope `docs`, and changes the lines listed in conflict 15 (Requirement 42, criterion 4). Conflict 17 lists what it must keep.
+
+## Pull-request grouping: Group 7 (the drawings)
+
+One pull request, tasks 38 to 44, following the shared rules of task 15.1 and the rules of the later groups (tests first, the browser command, one command per validation line, the commit chain, reading JSON with `jq` or `python3 -c` only, and a browser test for each task that changes a drawing). The site works after each task, because a Species without its data keeps the drawing of today.
+
+1. 38.1 The deletion of the four files, and nothing else (Requirement 43).
+2. 39.1 `levels.ts`; 39.2 `paint.ts` and `hatch.ts`; 39.3 `layers.ts` and `draw-layers.ts`, with `species-drawings.ts` empty and the pure tests.
+3. 40.1 Two-Face (wires `creature()` to the registry); 40.2 Oathbreaker; 40.3 Hollow. Each has its data file, its data test and its browser test.
+4. 41.1 The closed eyes of the seven Species (the lids are in `paint.ts`; the task adds the lid tests, Property 45 and the browser test).
+5. 42.1 Borderling and Miscount; 42.2 Impostor and Unclassified, which removes the code of today.
+6. 43.1 The browser test of the 28 small drawings; 43.2 the amendment of the creature sections of `.kiro/steering/bestiary.md`, one file, one commit, scope `docs`.
+7. 44 A checkpoint with no commit.
+
+The group is still tasks 38 to 44. A task that needs more than six source files is split. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` and `.kiro/steering/bestiary.md` are not changed, and only task 43.2 touches `bestiary.md`.
