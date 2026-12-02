@@ -124,7 +124,15 @@ export function PlainView() {
                     <a href={mutantHash(r.mutantId)}>{r.mutantId}</a>
                   </td>
                   <td>{kindOfChangeText(r.species)}</td>
-                  <td>
+                  <td
+                    data-state={
+                      r.stateLabel === "survived"
+                        ? "survivor"
+                        : r.stateLabel === "no test runs this code"
+                          ? "in-the-dark"
+                          : "other"
+                    }
+                  >
                     <StateCell view={stateCellView(r, killingTests.get(r.mutantId))} />
                   </td>
                   <td>{r.status}</td>
