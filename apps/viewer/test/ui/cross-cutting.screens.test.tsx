@@ -10,7 +10,6 @@ import { readFixture } from "../fixtures/load.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const viewerRoot = resolve(here, "../..");
-
 const walk = (dir: string): string[] => {
   if (!existsSync(dir)) return [];
   const out: string[] = [];
@@ -22,7 +21,6 @@ const walk = (dir: string): string[] => {
   }
   return out.sort();
 };
-
 const TEXT_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".html", ".json", ".jsonl", ".txt"]);
 const textFilesUnder = (dir: string): { rel: string; text: string }[] =>
   walk(join(viewerRoot, dir))
@@ -31,24 +29,19 @@ const textFilesUnder = (dir: string): { rel: string; text: string }[] =>
       rel: relative(viewerRoot, file).split("\\").join("/"),
       text: readFileSync(file, "utf8"),
     }));
-
 const sourceFiles = textFilesUnder("src");
 const testFiles = textFilesUnder("test");
 const indexHtml = { rel: "index.html", text: readFileSync(join(viewerRoot, "index.html"), "utf8") };
-
 /** The screens, as hash routes, with the title word each one must carry. */
 const SCREENS: { id: string; name: string; hash: string }[] = [
   { id: "landing", name: "Landing", hash: "#/" },
   { id: "verdict", name: "Verdict", hash: "#/verdict" },
-  { id: "specimen", name: "Specimen", hash: "#/mutant/m1" },
-  { id: "hunt", name: "Hunt", hash: "#/hunt" },
+  { id: "specimen", name: "Autopsy", hash: "#/mutant/m1" },
+  { id: "hunt", name: "History", hash: "#/hunt" },
   { id: "plain", name: "Plain view", hash: "#/plain" },
 ];
-
 const fileOf = (url: string): string => url.slice(url.lastIndexOf("/") + 1);
-
 const fetchCalls: string[] = [];
-
 const stubFetch = () => {
   const bodies: Record<string, string> = {
     "mutation-report.json": readFixture("report.json"),
@@ -63,14 +56,12 @@ const stubFetch = () => {
     }),
   );
 };
-
 const goto = async (hash: string) => {
   await act(async () => {
     window.location.hash = hash;
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 };
-
 /** Opens the demo run, then returns once the Verdict screen has the Run loaded. */
 const openRun = async () => {
   window.location.hash = "#/demo/before";
@@ -83,7 +74,6 @@ const openRun = async () => {
   );
   return view;
 };
-
 /** Visits every screen with the fixtures loaded and hands each rendered container to `check`. */
 const eachScreen = async (check: (name: string, root: HTMLElement) => void) => {
   const view = await openRun();
@@ -95,20 +85,17 @@ const eachScreen = async (check: (name: string, root: HTMLElement) => void) => {
     check(name, view.container);
   }
 };
-
 beforeEach(() => {
   window.location.hash = "";
   fetchCalls.length = 0;
   stubFetch();
 });
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-
-describe("cross-cutting UI checks", () => {
+describe("cross-cutting UI checks of every screen", () => {
   it("10.6 every interactive element of every screen is reachable by Tab", async () => {
     await eachScreen((name, root) => {
       const interactive = root.querySelectorAll<HTMLElement>(
@@ -121,7 +108,6 @@ describe("cross-cutting UI checks", () => {
       expect(unreachable).toEqual([]);
     });
   });
-
   it("10.6 the Landing screen has a Tab-reachable control that stands in for the hidden file input", async () => {
     await eachScreen((name, root) => {
       if (name !== "Landing") return;
@@ -131,7 +117,6 @@ describe("cross-cutting UI checks", () => {
       expect(button?.tabIndex).toBe(0);
     });
   });
-
   it("10.11 every screen has exactly one h1 and a title that contains the screen name", async () => {
     await eachScreen((name, root) => {
       expect(root.querySelectorAll("h1")).toHaveLength(1);
@@ -141,7 +126,6 @@ describe("cross-cutting UI checks", () => {
       expect(document.title).toContain(name);
     });
   });
-
   it("10.5 each state has its own text label and its own shape", () => {
     const expected: Record<CreatureState, string> = {
       survivor: "survived",
@@ -178,7 +162,6 @@ describe("cross-cutting UI checks", () => {
     expect(shapes.size).toBe(4);
     expect(labels.size).toBe(4);
   });
-
   it("10.5 every creature link on every screen carries a shape and a text label", async () => {
     let links = 0;
     await eachScreen((_name, root) => {
@@ -192,7 +175,6 @@ describe("cross-cutting UI checks", () => {
     });
     expect(links).toBeGreaterThan(0);
   });
-
   it("10.10 no user-facing sentence has more than 20 words and no exclamation mark appears", async () => {
     await eachScreen((name, root) => {
       const copy = root.cloneNode(true) as HTMLElement;
@@ -220,7 +202,6 @@ describe("cross-cutting UI checks", () => {
       expect(long, `${name} long sentences`).toEqual([]);
     });
   });
-
   it("10.4 no font-size under 14px in the styles, the markup or the drawn creatures", async () => {
     const toPx = (value: string): number | undefined => {
       const match = /^(\d*\.?\d+)(px|rem|em)$/.exec(value.trim());
@@ -243,7 +224,6 @@ describe("cross-cutting UI checks", () => {
     await eachScreen((name, root) => scan(name, root.innerHTML));
     expect(small).toEqual([]);
   });
-
   it("11.9 opening a run and visiting every screen writes no storage and no cookie", async () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     const cookie = vi.spyOn(document, "cookie", "set");
@@ -253,7 +233,6 @@ describe("cross-cutting UI checks", () => {
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
   });
-
   it("11.9 the source never refers to storage, cookies or IndexedDB", () => {
     const offenders = sourceFiles
       .filter(({ rel }) => /\.tsx?$/.test(rel))
@@ -263,7 +242,6 @@ describe("cross-cutting UI checks", () => {
       .map(({ rel }) => rel);
     expect(offenders).toEqual([]);
   });
-
   it("12.11 every fetch goes to the page's own origin", async () => {
     await eachScreen(() => {});
     expect(fetchCalls.length).toBeGreaterThan(0);
@@ -272,7 +250,6 @@ describe("cross-cutting UI checks", () => {
     );
     expect(foreign).toEqual([]);
   });
-
   it("12.11 src and index.html hold no http(s) URL to a third party", () => {
     // The SVG namespace identifier is not a request; every other absolute URL is.
     const NAMESPACE = "http://www.w3.org/2000/svg";
@@ -284,7 +261,6 @@ describe("cross-cutting UI checks", () => {
     }
     expect(offenders).toEqual([]);
   });
-
   it("12.13 neither the source nor the tests refer to the design scratch folder", () => {
     // Built from parts so that this file does not contain the string it forbids.
     const needle = [".trick", "ortest", "/", "des", "ign"].join("");
@@ -293,7 +269,6 @@ describe("cross-cutting UI checks", () => {
       .map(({ rel }) => rel);
     expect(offenders).toEqual([]);
   });
-
   it("10.9 no screen renders an img element or an emoji", async () => {
     const emoji = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F/u;
     await eachScreen((name, root) => {
@@ -301,7 +276,6 @@ describe("cross-cutting UI checks", () => {
       expect(emoji.test(root.textContent ?? ""), `${name} emoji`).toBe(false);
     });
   });
-
   it("3.6 the Landing source contains no hard-coded count", () => {
     const source = readFileSync(join(viewerRoot, "src/screens/Landing.tsx"), "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "")

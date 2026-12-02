@@ -3187,3 +3187,204 @@ One pull request, tasks 38 to 44, following the shared rules of task 15.1 and th
 7. 44 A checkpoint with no commit.
 
 The group is still tasks 38 to 44. A task that needs more than six source files is split. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` and `.kiro/steering/bestiary.md` are not changed, and only task 43.2 touches `bestiary.md`.
+
+# Group 8: the tab names (Requirements 44 to 47)
+
+This part of the design covers the sixth message. Groups 1 to 7 above do not change, except where this group supersedes a sentence, which is named under "What group 8 supersedes". Behaviour, exact texts and limits are in `requirements.md` (Requirements 44 to 47). This part records decisions, the change of one table, the retirement map and the audit against committed tests.
+
+## Group 8 overview
+
+Decisions:
+
+1. **One table changes, one derivation stays.** `SCREEN_NAMES` in `apps/viewer/src/app/ScreenFrame.tsx` is the only source change. `ScreenFrame` already writes `document.title = "<name> - Trick or Test"` from `SCREEN_NAMES[screen]` in a `useEffect`, so no line of that effect changes. `screenTitle` and its tests do not change, and no screen starts or stops calling it (Requirement 45, criterion 2).
+2. **The names feed the document title only.** They never reach an `<h1>`, a breadcrumb or any visible text (Requirement 44, criterion 5). The `<h1>` of the Autopsy_Screen stays the headline of Requirement 22 and that of the History_Screen the headline of Requirement 30.
+3. **The type stays.** `ScreenId`, the props of `ScreenFrame`, the `data-screen` values and the route kinds do not change. `SCREEN_NAMES` keeps its type `Record<ScreenId, string>`, so the compiler still forces one entry for each screen id.
+4. **`#/history` needs nothing.** `parseHashRoute("#/history")` already returns `{ kind: "hunt" }` (Requirement 30, criterion 1), so the screen id is `hunt` and the title is "History - Trick or Test" with no code of its own.
+5. **No new dependency, token, style or `style` attribute.** The group changes no style sheet. It touches `apps/viewer` and `.kiro/specs/bestiary-story` only.
+6. **Three tests retire and are written again, one for one.** Their rules do not weaken (Requirement 46).
+
+## The change of `SCREEN_NAMES` and the document title
+
+```ts
+// apps/viewer/src/app/ScreenFrame.tsx (the only source edit of the group)
+export const SCREEN_NAMES: Record<ScreenId, string> = {
+  landing: "Landing",
+  verdict: "Verdict",
+  specimen: "Autopsy",
+  hunt: "History",
+  plain: "Plain view",
+};
+```
+
+The doc comment above the table (`Internal screen names. They feed the document title only, never the <h1> (13.6)`) is reworded to "Tab names" and says that they are the words the visitor sees on the screen. No other line of the file changes.
+
+| Screen id | Route | Tab name | Document title |
+| --- | --- | --- | --- |
+| `landing` | `#/` | Landing | Landing - Trick or Test |
+| `verdict` | `#/verdict` | Verdict | Verdict - Trick or Test |
+| `specimen` | `#/mutant/<id>` | Autopsy | Autopsy - Trick or Test |
+| `hunt` | `#/hunt`, `#/history` | History | History - Trick or Test |
+| `plain` | `#/plain` | Plain view | Plain view - Trick or Test |
+
+**Derivation.** `name = SCREEN_NAMES[screen]`, then `document.title = name + " - " + "Trick or Test"`. The effect depends on `[name]`, so a route change from one screen to another rewrites the title, and nothing of the earlier title stays because the whole string is replaced (Requirement 44, criterion 3). `screenTitle` is a separate function that builds the `<h1>` text for the screens that still call it; it does not read `SCREEN_NAMES`.
+
+## What group 8 supersedes
+
+These sentences of the earlier groups stay in place and are overridden for the two document titles named by Requirement 44, criterion 6, and for nothing else:
+
+- Group 3, "Bar and frame": the line "`History` is the label of the link only … `SCREEN_NAMES`, the document title and the Hunt `<h1>` are not edited". The link text is unchanged; `SCREEN_NAMES` and the document title for `hunt` now read "History".
+- Group 4, decision 6: "The screen id, the route kind, `SCREEN_NAMES` and the document title stay `specimen`." The screen id and the route kind stay `specimen`; the Tab name and the document title read "Autopsy".
+- Group 5 and 6, decision 4 and the History overview: the document title of `hunt` reads "History - Trick or Test", not "Hunt - Trick or Test".
+- Group 5 and 6, "Conflicts", item 4 and the retirement map lines that say `SCREEN_NAMES` or the title keep their text. Those lines described the old words.
+
+## Retirement map (Requirement 46)
+
+The three files delete in task 45.1, which does nothing else. Their 44 tests (18 + 14 + 12) map as follows, one line each. A successor test keeps its retired test's criterion prefix. The only changes allowed are the Tab names "Specimen" to "Autopsy" and "Hunt" to "History" where one appears as a Tab name or a document title, and the one wording change noted in the Hunt table. No assertion is removed, loosened or made conditional.
+
+### `test/app/ScreenFrame.test.tsx` (18 tests) to `test/app/ScreenFrame.tab-names.test.tsx`
+
+The successor file holds the same fixtures (`OpenRun`, `afterEach` that resets `document.title`), with `SCREENS` as `[["landing","Landing"],["verdict","Verdict"],["specimen","Autopsy"],["hunt","History"],["plain","Plain view"]]`. Each `it.each` over `SCREENS` keeps one case for each screen.
+
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 to 5 | `10.11 %s has exactly one h1 named after the screen` (landing, verdict, specimen, hunt, plain) | Same name and body, five cases. One `h1`, and `data-screen` equals the screen id. |
+| 6 to 10 | `10.11 document title of %s contains the screen name` | Same name and body, five cases. `document.title` contains the new Tab name. |
+| 11 | `10.11 the document title follows a route change` | Same name. Renders `hunt`, expects the title to contain "History", re-renders `verdict`, expects "Verdict" and `not.toContain("History")`. |
+| 12 | `10.11 names cover exactly the five screens` | Same name. The sorted values of `SCREEN_NAMES` equal `["Autopsy", "History", "Landing", "Plain view", "Verdict"]`. |
+| 13 to 17 | `9.1 %s shows a visible link to the Plain_View` | Same name and body, five cases. |
+| 18 | `9.1 the Plain_View links to the Verdict_Screen only when a Run is open` | Same name and body. |
+
+The successor adds one test that is not a mapped one, to meet Requirement 46, criterion 5: `44.2 the document title of each screen is exactly "<Tab name> - Trick or Test"`, an `it.each` over the five exact strings of the table above with `toBe`. A second added test, `44.3 a route change leaves no part of the earlier title`, renders `specimen` then `plain` and expects `toBe("Plain view - Trick or Test")`. These two are new behaviour and sit in the same file after the 18.
+
+**How the successor reads today's bar.** The retired file already renders `ScreenFrame` inside `RunProvider`, so it meets the bar of group 3 as it is. With no Run the bar holds one link, and `getByRole("link", { name: "Plain view" })` finds exactly one on every screen (the mark link on the four non-Landing screens is named "Trick or Test"). In the Run-open test, `queryByRole("link", { name: "Verdict" })` is `null` before the click, and after it the link "Verdict" has `href` `#/verdict`; the new links "History" and "Plain view" do not match that name, so the lookup stays unique. The test keeps `toBe` on the href and `toBeNull`, with no matcher loosened.
+
+### `test/screens/Hunt.test.tsx` (12 tests) to `test/screens/Hunt.entries.test.tsx`
+
+The successor copies the fixtures and the `setup` helper of the retired file unchanged, so it renders `Hunt` as the retired tests do. The History group's markup (Requirement 31) is already what `Hunt` draws, and the sealed `Hunt.history-route.test.tsx` does not overlap with these names.
+
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 | `8.1 shows one entry per record, oldest first, equal times in file order` | Same name and body. |
+| 2 | `8.2 shows the run time, git commit, killed creatures and survivor count` | Same name and body. |
+| 3 | `8.3 the survivor count of each entry is statusCounts.Survived of its record` | Same name and body. |
+| 4 | `8.12 a survivor count that differs from the mutants list still follows statusCounts` | Same name and body. |
+| 5 | `8.4 activating a creature opens the Specimen route` | `8.4 activating a creature opens the Autopsy route`. The route kind is still `specimen`, so the assertion on the address is unchanged. Only the words of the name change (Requirement 46, criterion 9 allows the old word in no new test). |
+| 6 | `8.5 an id missing from the run is plain text and not a link` | Same name and body. |
+| 7 | `8.8 a run loaded without a History_File shows the no history message and no entries` | Same name and body. |
+| 8 | `8.10 an explicit empty history list shows the no history message and no entries` | Same name and body. |
+| 9 | `8.8 with no run loaded shows no entries` | Same name and body. |
+| 10 | `8.9 the timeline is an ordered list and nothing in the screen has an animation class` | Same name and body. |
+| 11 | `8.11 the number of entries equals the number of records` | Same name and body. |
+| 12 | `10.11 has exactly one h1 and sets the document title` | Same name. One `h1`, `data-screen` is `hunt`, and `document.title` `toBe("History - Trick or Test")`. |
+
+**How the successor reads today's bar.** `Hunt` renders inside `ScreenFrame`, so the bar is the one of group 3. The retired tests query by class (`ol.hunt__timeline > li`, `.hunt__survivors-count`, `a.creature-link`) or by the first `a` whose `href` starts with `#/mutant/`. The bar links are `#/`, `#/verdict`, `#/hunt` and `#/plain`, none of which starts with `#/mutant/`, so the lookup of test 5 still finds the first newly caught creature. The text queries of tests 7 to 9 read the message "no history was loaded"; the new headline of Requirement 30 does not hold that lower-case text, so they find one element each.
+
+### `test/ui/cross-cutting.test.tsx` (14 tests) to `test/ui/cross-cutting.screens.test.tsx`
+
+The successor copies the whole fixture block of the retired file (the walk and text-file helpers, `stubFetch`, `goto`, `openRun`, `eachScreen`, `beforeEach` and `afterEach`). The only edit of that block is the `SCREENS` list: `{ id: "specimen", name: "Autopsy", hash: "#/mutant/m1" }` and `{ id: "hunt", name: "History", hash: "#/hunt" }`. The helpers MAY move to one new file `test/ui/cross-cutting-helpers.ts` that both new files import, as Requirement 46, criterion 9 allows; the design keeps them inline in the successor so that each file reads alone.
+
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 | `10.6 every interactive element of every screen is reachable by Tab` | Same name and body, over the five screens. |
+| 2 | `10.6 the Landing screen has a Tab-reachable control that stands in for the hidden file input` | Same name and body. |
+| 3 | `10.11 every screen has exactly one h1 and a title that contains the screen name` | Same name and body. The title contains "Autopsy" on the Autopsy_Screen and "History" on the History_Screen. |
+| 4 | `10.5 each state has its own text label and its own shape` | Same name and body. |
+| 5 | `10.5 every creature link on every screen carries a shape and a text label` | Same name and body. |
+| 6 | `10.10 no user-facing sentence has more than 20 words and no exclamation mark appears` | Same name and body. |
+| 7 | `10.4 no font-size under 14px in the styles, the markup or the drawn creatures` | Same name and body. |
+| 8 | `11.9 opening a run and visiting every screen writes no storage and no cookie` | Same name and body. |
+| 9 | `11.9 the source never refers to storage, cookies or IndexedDB` | Same name and body. |
+| 10 | `12.11 every fetch goes to the page's own origin` | Same name and body. |
+| 11 | `12.11 src and index.html hold no http(s) URL to a third party` | Same name and body. |
+| 12 | `12.13 neither the source nor the tests refer to the design scratch folder` | Same name and body. The needle is still built from parts, so neither the new file nor this spec contains the string it forbids. |
+| 13 | `10.9 no screen renders an img element or an emoji` | Same name and body. |
+| 14 | `3.6 the Landing source contains no hard-coded count` | Same name and body. |
+
+**How the successor reads today's bar without weakening a check.** The retired file already drives the real `App` with the demo run open (`openRun` waits for `#/verdict`), so on every screen the bar holds the three links of Requirement 13 and, on the four non-Landing screens, the mark as a link. The checks that depend on the bar stay as strong as they were:
+
+- Test 1 queries `a[href], button, input, select, textarea, summary, [tabindex]` over the whole container, so the mark link, the three nav links, the `summary` elements of the Verdict groups, the Autopsy breadcrumb and the History Long-list `details` are all in scope. Its filter and its expectation (`toEqual([])` over elements with `tabIndex < 0` or `disabled`) do not change.
+- Tests 3 and 5 count one `h1` and read `data-screen`; the eyebrow breadcrumb of the Autopsy and the headline of each screen add no second `h1`.
+- Test 6 joins the text of the nearest block element. The bar text is short links, so it adds no sentence over 20 words.
+- Tests 7, 13 and 14 read the style sheets, all markup and the source. The group adds no style rule, so they read the same files they read before, plus the two new test files and the helpers, which hold no `<img>`, no emoji and no `http` literal.
+- Test 12 reads every test file; the new files hold the needle only in parts.
+- Test 11 reads `src` and `index.html` for a third-party URL; the group adds none.
+
+The test of the retired file that sets the Tab names only in its `SCREENS` list (3) needs nothing else. The 44 mapped tests together keep every rule: Tab reachability, the one `h1`, the shape and label of each state, the 20 words, the font sizes, no storage and no cookie, the own-origin fetches, no third-party address, no `<img>`, no emoji, no hard-coded count on the Landing, and the scratch folder.
+
+## The browser test of the document title (Requirement 47)
+
+One new file, `apps/viewer/e2e/tab-titles.e2e.ts`, in the Browser_Suite, run with `npm run test:browser -w trick-or-test-viewer -- tab-titles.e2e.ts` and never part of `npm run check`. It uses the helpers of the other Verdict and Autopsy browser files (`installOriginGuard`, `VIEWPORTS` at 1280 by 800, and the committed `NAMED_MUTANT_ID` for the id of the Autopsy route, whose Mutant is in the `after` demo run) and imports no committed test file.
+
+```ts
+// Pure helper in the same file, so that the self-check can call it.
+export const titleMismatch = (actual: string, expected: string): string | undefined =>
+  actual === expected ? undefined : `expected "${expected}" but read "${actual}"`;
+
+const ROUTES = [
+  { hash: "#/", screen: "landing", title: "Landing - Trick or Test" },
+  { hash: "#/verdict", screen: "verdict", title: "Verdict - Trick or Test" },
+  { hash: "#/mutant/<NAMED_MUTANT_ID>", screen: "specimen", title: "Autopsy - Trick or Test" },
+  { hash: "#/hunt", screen: "hunt", title: "History - Trick or Test" },
+  { hash: "#/plain", screen: "plain", title: "Plain view - Trick or Test" },
+];
+```
+
+| Test | Reads |
+| --- | --- |
+| `47.1 the five routes of the after run draw their screen` | Opens `#/demo/after`, waits for `#/verdict`, then visits each route of `ROUTES` and waits for `h1.page__title` to be visible. |
+| `47.2 document.title and data-screen of each route are those of the table` | After each route, `document.title` equals `title` through `titleMismatch` (result `undefined`) and `.page` carries `data-screen` equal to `screen`. |
+| `47.3 #/history has the title of #/hunt` | Opens `#/history`, reads the title, and expects it to equal the title read for `#/hunt` and to equal "History - Trick or Test". |
+| `47.4 the h1 of the Autopsy and the History is the headline and not the tab name` | Reads the `<h1>` text of `#/mutant/<id>` and of `#/hunt`. It expects the first to start with "Promise " or "Line " and the second to match "N runs." or "No history was loaded.", and neither to equal "Autopsy" or "History". |
+| `47.5 the title check reports a one-character difference` | Calls `titleMismatch("Autopsy - Trick or Tes", "Autopsy - Trick or Test")` and expects a string, and `titleMismatch` of two equal strings to be `undefined`. This is the self-check that proves the test can fail. |
+
+The test names each start with the criterion it guards. It writes nothing outside the page and touches no committed file. The `47.4` test reads the real headline text from the page; it does not copy the headline function.
+
+## Correctness Properties
+
+Property-based testing does not apply to this group. The change is one constant table of five strings and one template that already exists. There is no input space to generate, so a "for all" statement would reduce to the five examples, and Requirement 13 already tests its own ten bar combinations exhaustively by examples for the same reason. The table and the derivation are checked by examples:
+
+- the exact five titles (`44.2` in `ScreenFrame.tab-names.test.tsx`) and the exact set of five names (`10.11 names cover exactly the five screens`);
+- the change after a route change (`10.11 the document title follows a route change`, `44.3`);
+- the real built site (`tab-titles.e2e.ts`).
+
+## Error handling (Group 8)
+
+There is no new runtime path. A screen id has one entry in `SCREEN_NAMES` because of its type, so the lookup cannot return `undefined`. A route that is not known goes to the Landing_Screen as before, with the title "Landing - Trick or Test".
+
+## Testing strategy (Group 8)
+
+Tests are written first in new files, one criterion for each name, and never in a committed file. Property tests do not apply (see above).
+
+| File (all new) | Guards |
+| --- | --- |
+| `test/app/ScreenFrame.tab-names.test.tsx` | The 18 mapped tests (Requirement 46, criteria 4 and 5), plus `44.2` and `44.3` |
+| `test/screens/Hunt.entries.test.tsx` | The 12 mapped tests (Requirement 46, criteria 4 and 6) |
+| `test/ui/cross-cutting.screens.test.tsx` | The 14 mapped tests (Requirement 46, criteria 4, 7, 8 and 9) |
+| `e2e/tab-titles.e2e.ts` | Requirement 47 |
+
+## Conflicts with committed tests and how the design meets them
+
+Each edit was checked against the committed tests that read `SCREEN_NAMES`, `document.title` or the old words. A search of `apps/viewer/test`, `e2e` and `src` for `SCREEN_NAMES`, `document.title`, "Specimen - " and "Hunt - " found these readers:
+
+1. **`ScreenFrame.test.tsx`, `Hunt.test.tsx`, `cross-cutting.test.tsx`.** They pin the old names. They are the three retired files, deleted in task 45.1.
+2. **`ScreenFrame.design.test.tsx` (sealed).** It reads `Object.keys(SCREEN_NAMES)` against `data-screen` and `expect(document.title).toContain(SCREEN_NAMES[screenId])`, with no literal old name. Both hold after the change. No conflict.
+3. **`ScreenFrame.bar.test.tsx` (sealed).** It only resets `document.title`. No conflict.
+4. **`Hunt.history-route.test.tsx` (sealed).** It compares the title of `#/history` with the title of `#/hunt` read from the page (`huntTitle`) and expects it not to be empty. Both become "History - Trick or Test". No conflict.
+5. **The title tests of `screenTitle` (`Specimen.title.test.ts`, `Hunt.title.test.ts` and the others).** They test `screenTitle` and not `SCREEN_NAMES`. `screenTitle` is not edited. No conflict.
+6. **The Browser_Suite.** No committed browser file reads `document.title`. No conflict.
+7. **`src`.** Only `ScreenFrame.tsx` reads `SCREEN_NAMES`.
+
+No committed test other than the three retired files blocks a criterion. One ambiguity is settled by the design: test 5 of `Hunt.test.tsx` has the word "Specimen" in its name as the route name, not as a Tab name. Requirement 46, criterion 9 forbids the old word in a new test except to check that a title does not hold it, so the successor renames it "Autopsy route" and keeps the assertion on the address. The owner may prefer to keep the old name; the design reports it here and does not decide for the owner.
+
+## Pull-request grouping: Group 8
+
+One pull request, 5 work tasks (45.1 to 45.5) and a separate checkpoint, top-level task 46, after the last task of group 7. The shared rules of task 15.1 and the rules of the later groups apply (tests first in new files, appending to no committed test file, the browser command, one command per validation line, the commit chain).
+
+1. 45.1 The deletion of the three files, and nothing else. The commit body names each file, its number of tests and its criteria (Requirement 46, criterion 2). `npm run check` passes with it.
+2. 45.2 The change of `SCREEN_NAMES` and the successor `ScreenFrame.tab-names.test.tsx`. The successor is written first and fails on the old names, then the table changes.
+3. 45.3 The successor `Hunt.entries.test.tsx`.
+4. 45.4 The successor `cross-cutting.screens.test.tsx`.
+5. 45.5 The browser test `tab-titles.e2e.ts`.
+6. 46 A checkpoint with no commit, a top-level task of its own and not part of 45.5.
+
+A task that needs more than six source files is split. Files outside `apps/viewer` and `.kiro/specs/bestiary-story` are not changed, and no task of this group touches `bestiary.md`.

@@ -4,12 +4,12 @@ import { useRun } from "./run-context.js";
 
 export type ScreenId = "landing" | "verdict" | "specimen" | "hunt" | "plain";
 
-/** Internal screen names. They feed the document title only, never the `<h1>` (13.6). */
+/** The Tab names, the words the visitor sees. They feed the document title only, never the `<h1>` (13.6). */
 export const SCREEN_NAMES: Record<ScreenId, string> = {
   landing: "Landing",
   verdict: "Verdict",
-  specimen: "Specimen",
-  hunt: "Hunt",
+  specimen: "Autopsy",
+  hunt: "History",
   plain: "Plain view",
 };
 

@@ -24,6 +24,8 @@ Requirements 30 to 36 are the fourth message. They are the fifth and sixth group
 
 Requirements 37 to 43 are the fifth message. They are the seventh group of this spec: the new drawings of the creatures. Requirement 37 gives the layers, the levels and what the seed still decides. Requirement 38 gives the four states and the plate. Requirement 39 gives the eyes, the pupil that follows the pointer and the closed eyes. Requirement 40 gives the form of the drawing: absolute paths, numbers, colours and the glyph. Requirement 41 gives the tests that tell the drawings apart, among them a browser test of the 28 small drawings. Requirement 42 lists what must not change and which committed tests decide it. Requirement 43 retires four committed test files and no other. The drawings are read from the approved drawings, which are data and a page kept in a folder that is git-ignored, so that they are never committed, never named in a test and never referenced from source. Where the approved drawings and Requirements 37 to 43 differ, Requirements 37 to 43 win. Requirements 37 to 43 replace, for the drawing of a creature alone, criteria 5.3, 5.4, 5.5, 5.8, 5.9, 5.10 and 5.17 of the Viewer spec (the seeded generator and its jitter, three to five curves, bones at half the survivor stroke, the single-colour silhouette, the dashed ghost at opacity 0.4, and the equal count of body curves). Criteria 5.1, 5.2, 5.6, 5.7, 5.11 to 5.16 and 5.18 of the Viewer spec stay. Nothing in Requirements 37 to 43 is true only of one spec. Groups 1 to 6 are built and their tests are sealed.
 
+Requirements 44 to 47 are the sixth message. They are the eighth group of this spec, a small one: the tab names. Requirement 44 gives the document titles of the five screens. Requirement 45 lists what must not change. Requirement 46 retires three committed test files and no other, and states which rules their successors keep. Requirement 47 adds a browser test that reads the document title of each route. Nothing in Requirements 44 to 47 is true only of one spec. Requirement 44 replaces, for the document title of the Autopsy_Screen and of the History_Screen alone, the statements that those titles do not change (Requirement 13, criterion 5; Requirement 22, criterion 1; Requirement 30, criterion 1; Requirement 35, criterion 2). Groups 1 to 7 are built and their tests are sealed.
+
 ## Glossary
 
 - **Replay**: The three-step sequence on the Landing_Screen (Requirement 2) that shows the `before` Demo_Run, the same Demo_Run with its baseline tests run against the star, and the `after` Demo_Run.
@@ -112,6 +114,13 @@ Terms of Requirements 37 to 43 (the fifth message):
 - **Eye**: A circle of the Drawing data with a centre and a radius. **Ring**: The outer circle of a large Eye. **Pupil**: The inner circle of an Eye, which follows the pointer. **Halo**: The disc around the Pupil of a small Eye. **Lid**: The curve that replaces an Eye in the Closed-eye creature.
 - **Small drawing**: One of the 28 drawings of the seven Species in the four states at Render size 48.
 - **Token colour**: A value of `COLOR_TOKENS`.
+
+Terms of Requirements 44 to 47 (the sixth message):
+
+- **Tab name**: The screen name that `SCREEN_NAMES` holds for a screen id and that `ScreenFrame` writes into the document title in the form "<Tab name> - Trick or Test".
+- **Document title**: The value of `document.title` while a screen is shown.
+- **Retired file**: One of the three committed test files that Requirement 46 deletes: `test/app/ScreenFrame.test.tsx` (18 tests), `test/ui/cross-cutting.test.tsx` (14 tests) and `test/screens/Hunt.test.tsx` (12 tests), all under `apps/viewer`.
+- **Successor**: A new test file that Requirement 46 creates after the deletion commit, one for each Retired file, which keeps every rule of that file.
 
 ## Requirements
 
@@ -1086,3 +1095,57 @@ In this requirement the stroke widths, dashes and paints of each Role, Level and
 3. WHEN that commit is applied, THE command `npm run check` SHALL pass with that commit applied. No other test file SHALL be deleted or edited by the group, and this requirement takes precedence over Requirement 11, criterion 4, Requirement 19, criterion 18 and Requirement 36, criterion 3 for those four files only.
 4. THE behaviours that stay SHALL be tested again in new files created after the deletion commit, each test name starting with the criterion id it guards.
 5. THE design SHALL map every test of the four files to its replacement, or say that the behaviour is gone.
+
+### Requirement 44: The tab names
+
+**User Story:** As a visitor, I want the browser tab to use the words I see on the screen, so that a tab reads "Autopsy" or "History" and not an internal name.
+
+#### Acceptance Criteria
+
+1. THE `SCREEN_NAMES` table SHALL hold exactly these five Tab names: `landing` "Landing", `verdict` "Verdict", `specimen` "Autopsy", `hunt` "History" and `plain` "Plain view". THE table SHALL keep its type, one entry for each `ScreenId`.
+2. THE `ScreenFrame` SHALL set the Document title of every screen to the Tab name, one space, a hyphen, one space and "Trick or Test", so that the five Document titles read "Landing - Trick or Test", "Verdict - Trick or Test", "Autopsy - Trick or Test", "History - Trick or Test" and "Plain view - Trick or Test".
+3. WHEN the shown screen changes, THE Document title SHALL change to the title of the newly shown screen, and no part of the Document title of the screen shown before SHALL remain.
+4. WHEN the URL hash is `#/history`, THE Document title SHALL be "History - Trick or Test", the same as for `#/hunt` (Requirement 30, criterion 1).
+5. THE Tab names SHALL feed the Document title only. THE words "Autopsy" and "History" SHALL appear in no `<h1>` and in no other text that this requirement adds, so that Requirement 28, criterion 7 and Requirement 30, criterion 3 stay true.
+6. THIS requirement takes precedence over Requirement 13, criterion 5, Requirement 22, criterion 1, Requirement 30, criterion 1 and Requirement 35, criterion 2, which keep the Document titles "Specimen - Trick or Test" and "Hunt - Trick or Test", for those two Document titles alone.
+
+### Requirement 45: What must not change in the tab names group
+
+**User Story:** As a maintainer, I want only the two Document titles to change, and the committed tests that fix everything else named, so that no task breaks a route or a screen by accident.
+
+#### Acceptance Criteria
+
+1. THE group SHALL keep the addresses and routes, the route kinds, the screen ids (`specimen` and `hunt` included), the `data-screen` values, the `<h1>` of every screen, the links of the bar (Requirement 13) and every other text of every screen as they are.
+2. THE function `screenTitle`, all its cases and its tests (`Specimen.title.test.ts`, `Hunt.title.test.ts`, `PlainView.title.test.ts` and the other title tests) SHALL stay as they are, and no screen SHALL start or stop calling `screenTitle` because of this group.
+3. THE type `ScreenId`, the props of `ScreenFrame` and the `data-screen` attribute SHALL stay as they are, and the group SHALL change only the values of `SCREEN_NAMES`.
+4. EVERY committed test outside the three Retired files SHALL stay sealed, those of groups 1 to 7 included. Among them, `ScreenFrame.design.test.tsx`, `ScreenFrame.bar.test.tsx` and `Hunt.history-route.test.tsx` read `SCREEN_NAMES` or compare titles without a literal old name and SHALL pass unchanged. IF one of them fails after a change made under this group, THEN the task SHALL stop and name that test, and SHALL NOT edit it, as Requirement 19, criterion 18 states.
+5. THE group SHALL add no dependency, no token and no inline `style`, SHALL change no file outside `apps/viewer` and `.kiro/specs/bestiary-story`, and SHALL make every sentence it adds at most 20 words with no exclamation mark.
+
+### Requirement 46: Retiring the tests this group makes obsolete
+
+**User Story:** As a maintainer, I want the three tests that pin the old tab names removed in their own commit and written again with every rule kept, so that the history shows what changed and no check is lost.
+
+#### Acceptance Criteria
+
+1. THE first task of the group SHALL delete the three Retired files, with the owner's approval, and SHALL make no other change, so that its commit holds only deletions. No other test file SHALL be deleted or edited by the group, and this requirement takes precedence over Requirement 11, criterion 4, Requirement 19, criterion 18 and Requirement 28, criterion 2 for those three files only.
+2. THE commit body SHALL name each of the three files, its number of tests and the criteria of the Viewer spec it guarded: 10.11 and 9.1 for `ScreenFrame.test.tsx` (the table of names and the Document titles pin the old words "Specimen" and "Hunt"); 3.6, 10.4, 10.5, 10.6, 10.9, 10.10, 10.11, 11.9, 12.11 and 12.13 for `cross-cutting.test.tsx` (its list of screens gives "Specimen" and "Hunt" as the Document title words); 8.1 to 8.5, 8.8 to 8.12 and 10.11 for `Hunt.test.tsx` (its last test reads the Document title "Hunt - Trick or Test").
+3. WHEN that commit is applied, THE command `npm run check` SHALL pass with that commit applied.
+4. EACH Successor SHALL be a new file created after the deletion commit, in the same folder as its Retired file, and SHALL keep every test of its Retired file, one for one: 18 tests, 14 tests and 12 tests. THE name of each test SHALL start with the criterion id that the retired test started with. THE only change allowed in a test is a name that appears in it: "Specimen" becomes "Autopsy" and "Hunt" becomes "History" where they are Tab names or Document titles, and the table of names and the sentence that counts the names follow Requirement 44, criterion 1. NO assertion SHALL be removed, loosened or made conditional, and the design SHALL map each retired test to its Successor test, one line each.
+5. THE Successor of `ScreenFrame.test.tsx` SHALL keep: for each of the five screens, one `<h1>` and the `data-screen` value; for each of the five screens, a Document title that contains its Tab name; the change of the Document title after a route change, now with "History" in place of "Hunt"; the check that the names cover exactly the five screens; for each of the five screens, a visible link to the Plain_View; and the rule that the Plain_View links to the Verdict_Screen only when a Run is open. THE Successor SHALL also check the exact Document titles of Requirement 44, criterion 2.
+6. THE Successor of `Hunt.test.tsx` SHALL keep its 12 tests: one entry for each Record, oldest first, equal times in file order; the time, commit, killed creatures and survivor count of an entry; the survivor count that follows `statusCounts.Survived`, including a count that differs from the mutants list; the creature that opens the Autopsy route; an id missing from the Run as plain text; the message for a Run with no History_File, for an explicit empty list and for no Run; the ordered list with no animation class; the number of entries equal to the number of Records; and the one `<h1>`, the `data-screen` value `hunt` and the exact Document title "History - Trick or Test".
+7. THE Successor of `cross-cutting.test.tsx` SHALL keep all 14 rules, each over every screen of its list: every interactive element reachable by Tab; the Landing control that stands in for the hidden file input reachable by Tab; one `<h1>` and a title that contains the Tab name, with the `data-screen` value of the screen; each state with its own text label and its own shape; every creature link with a shape and a text label; no sentence of more than 20 words and no exclamation mark; no font size under 14 px in the styles, the markup and the drawn creatures; no storage and no cookie written while a Run is opened and every screen is visited; no reference to storage, cookies or IndexedDB in the source; every fetch to the page's own origin; no third-party address in `src` and `index.html`; no reference to the design scratch folder in the source or the tests; no `<img>` and no emoji on any screen; and no hard-coded count in the Landing source. THE screens of its list SHALL carry the Tab names "Autopsy" for `specimen` and "History" for `hunt`.
+8. EACH Successor SHALL read the screens as they are now, with the bar of Requirements 13 and 17 (three links WHILE a Run is open, one link WHILE no Run is open), and SHALL NOT weaken a check to fit the bar: where a Retired test read the bar of an earlier group, the Successor SHALL read the bar of today with the same strength, so that the Tab order of the mark link, the navigation links and the content, the `summary` elements included, is still checked on every screen.
+9. THE Successors MAY share helper code in new files under `apps/viewer/test/`, and SHALL write the old words "Specimen" and "Hunt" as Tab names or Document titles in no new test, except to check that a Document title does not hold them.
+
+### Requirement 47: A browser test reads the title of each route
+
+**User Story:** As a maintainer, I want a browser to read the real tab title of each route, so that the names are checked in the built site and not only in a unit test.
+
+#### Acceptance Criteria
+
+1. THE Browser_Suite SHALL gain one new file that opens the built site at 1280x800, opens the `after` Demo_Run, visits the five screens by their routes (`#/`, `#/verdict`, `#/mutant/<id>` for the id of one Mutant of that Run, `#/hunt` and `#/plain`) and reads `document.title` after each route has drawn its `<h1>`.
+2. THE test SHALL check that the five titles equal "Landing - Trick or Test", "Verdict - Trick or Test", "Autopsy - Trick or Test", "History - Trick or Test" and "Plain view - Trick or Test", and that the `data-screen` values of the five screens are `landing`, `verdict`, `specimen`, `hunt` and `plain`.
+3. THE test SHALL also open `#/history` and check that its title equals the title of `#/hunt`.
+4. THE test SHALL check that the `<h1>` of each screen does not hold the Tab name "Autopsy" or "History" as a result of this group, by reading the `<h1>` text of `#/mutant/<id>` and `#/hunt` and comparing it with the text of the Autopsy_Screen and the History_Screen headlines of Requirements 22 and 30.
+5. THE test SHALL keep a self-check that proves it can fail: a title that differs by one character from the expected one SHALL be reported as a mismatch.
+6. THE test SHALL stay in the Browser_Suite and out of `npm run check`, SHALL touch no committed test file, SHALL name each test after the criterion it guards, and SHALL pass with `npm run test:browser -w trick-or-test-viewer`.
