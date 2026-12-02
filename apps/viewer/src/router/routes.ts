@@ -29,6 +29,7 @@ export function parseHashRoute(hash: string): Route {
     case "#/demo/after":
       return { kind: "demo", which: "after" };
     case "#/hunt":
+    case "#/history":
       return { kind: "hunt" };
     case "#/plain":
       return { kind: "plain" };
