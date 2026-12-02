@@ -861,6 +861,20 @@
         "chatSessionId": "sess_dcf55d6e-76e3-4100-882a-23e0588358db",
         "timestamp": 1796228344900
       }
+    ],
+    "50. Group 10 start: retire the three tests that forbid motion": [
+      {
+        "executionId": "67b74e5d-234c-4488-becf-9736b1e7b8a8",
+        "chatSessionId": "sess_c4d73e4f-a7e7-4107-bbfc-0ba5648cdb2e",
+        "timestamp": 1796230352373
+      }
+    ],
+    "51. The Motion tokens and the cross-fade between screens": [
+      {
+        "executionId": "d8cc1966-b0de-4c4a-aef8-21b59f0c570b",
+        "chatSessionId": "sess_3d313c7e-27d5-464c-b345-639049b09a3e",
+        "timestamp": 1796230765461
+      }
     ]
   }
 }

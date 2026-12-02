@@ -1203,6 +1203,8 @@ In this requirement the stroke widths, dashes and paints of each Role, Level and
 7. IF the call of `document.startViewTransition` throws, or the Screen transition is skipped or aborted, THEN the page update SHALL still have run exactly once and no error SHALL reach the console.
 8. THE Document title, the `<h1>`, the links, the DOM order, every text and the keyboard focus behaviour of every screen SHALL stay as before this group.
 9. FOR ALL sequences of routes, THE number of runs of the page update SHALL equal the number of route changes, and the page SHALL end in the state of the last route (property test over a stub of `document.startViewTransition` that runs, skips or throws).
+10. WHEN the route changes, THE Viewer SHALL set the Document title to the title of the new route's Screen at that moment, before any Screen transition starts, so that the Document title is already right during the cross-fade. THE `ScreenFrame` SHALL keep setting the Document title as before, so that the title is also right with no transition and with reduced motion.
+11. THE Screen transition SHALL run ONLY WHEN the visitor activates a link of the Viewer, that is a click or the Enter key on an `a` element whose `href` is a hash route of the Viewer. EVERY other route change SHALL be made at once, with no Screen transition: an address typed or pasted, back and forward, and a script that sets `location.hash`. THE Document title SHALL still be set at the moment of every route change, as in criterion 10.
 
 ### Requirement 51: The creature of the Landing appears when the page loads
 
