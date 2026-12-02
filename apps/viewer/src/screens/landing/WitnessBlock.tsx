@@ -5,6 +5,8 @@ import type { Star } from "../landing-select-star.js";
 import { buildRepoLink, fillHoles, type HoleValues } from "../landing-story.js";
 import { whyNobodyNoticed } from "../landing-text.js";
 import { witnessCall, witnessView } from "../landing-witness.js";
+import { WitnessInput } from "./WitnessInput.js";
+import { WitnessTable } from "./WitnessTable.js";
 
 export type WitnessBlockProps = {
   star: Star;
@@ -61,36 +63,7 @@ function Answers({ witness }: { witness: VerdictWitness }) {
       </div>
     );
   }
-  return (
-    <table className="witness__table">
-      <thead>
-        <tr>
-          <th scope="col">Field</th>
-          <th scope="col">Spec says</th>
-          <th scope="col">Bug gives</th>
-          <th scope="col" className="witness__differs">
-            <span className="visually-hidden">Differs</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {view.rows.map((row) => (
-          <tr key={row.field}>
-            <th scope="row">
-              <code>{row.field}</code>
-            </th>
-            <td>
-              <code>{row.spec}</code>
-            </td>
-            <td data-differs={row.differs}>
-              <code>{row.bug}</code>
-            </td>
-            <td className="witness__differs">{row.differs ? "≠" : ""}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+  return <WitnessTable rows={view.rows} />;
 }
 
 /** "One input, two answers." and "Why nobody noticed" (Requirement 5, criterion 7.6). */
@@ -120,12 +93,7 @@ export function WitnessBlock({ star, tests, promises, entry }: WitnessBlockProps
       )}
       <div className="witness__columns">
         {witness === undefined ? null : (
-          <div className="witness__input">
-            <p className="witness__label">The input</p>
-            <pre className="witness__code">
-              <code>{witnessCall(witness, witness.export)}</code>
-            </pre>
-          </div>
+          <WitnessInput call={witnessCall(witness, witness.export)} />
         )}
         <div className="witness__right">
           {witness === undefined ? null : (

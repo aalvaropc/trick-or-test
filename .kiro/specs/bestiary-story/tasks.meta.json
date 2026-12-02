@@ -506,6 +506,100 @@
         "chatSessionId": "sess_67cfa3e6-ac80-49b6-bf58-5588c286cbe4",
         "timestamp": 1796176402855
       }
+    ],
+    "21.1 Delete the two retired Specimen test files and nothing else": [
+      {
+        "executionId": "7ca5235a-003b-4ba9-bf21-f4eb22647641",
+        "chatSessionId": "sess_f362ff54-8ab5-4d62-80d1-7182c806631f",
+        "timestamp": 1796180480521
+      }
+    ],
+    "22.1 Implement the headline, the breadcrumb, the plate view and the promise view, with the headline property test": [
+      {
+        "executionId": "0c69c6b1-dc23-49e2-86ef-4c577da0eee5",
+        "chatSessionId": "sess_e31aa412-b20c-411f-a3e9-514cea3e6729",
+        "timestamp": 1796180689718
+      }
+    ],
+    "22.2 Implement the Change box and the Same-line strays, with their property tests": [
+      {
+        "executionId": "ef60fb5e-6027-4ef1-afcc-7f83f67bcf17",
+        "chatSessionId": "sess_4c18de8a-8cbc-4440-90e1-a528c6028634",
+        "timestamp": 1796181001501
+      }
+    ],
+    "22.3 Implement the proof, the claim tests, the caught-by list and the covered-by list, with their property tests": [
+      {
+        "executionId": "38e645f3-df5b-4157-9d80-1341e206f6d1",
+        "chatSessionId": "sess_857741ae-3981-4a68-9223-4cf438af7a5d",
+        "timestamp": 1796181368986
+      }
+    ],
+    "23.1 Rewrite the Specimen shell: the breadcrumb, the headline, the run line, the plate, the promise and the foot": [
+      {
+        "executionId": "46173768-672b-4e8b-8f69-106f53193927",
+        "chatSessionId": "sess_7b24162e-df74-40a4-a9fe-837751a51892",
+        "timestamp": 1796181761742
+      },
+      {
+        "executionId": "3b3b72a8-df50-48a1-afdd-899277caa723",
+        "chatSessionId": "sess_7b24162e-df74-40a4-a9fe-837751a51892",
+        "timestamp": 1796182508349
+      }
+    ],
+    "24.1 Draw \"The bug\": the description, the Change box and the Same-line strays": [
+      {
+        "executionId": "3b3b72a8-df50-48a1-afdd-899277caa723",
+        "chatSessionId": "sess_7b24162e-df74-40a4-a9fe-837751a51892",
+        "timestamp": 1796182510243
+      }
+    ],
+    "24.2 Draw \"The proof\" with the input and the table shared with the Landing": [
+      {
+        "executionId": "86e90de7-1f19-4b00-8aac-2d7c9970a865",
+        "chatSessionId": "sess_497b1de2-2581-4ab0-916e-4e021b252ce4",
+        "timestamp": 1796183417651
+      },
+      {
+        "executionId": "62c86e20-3c17-409d-aa4e-74102dd3523a",
+        "chatSessionId": "sess_497b1de2-2581-4ab0-916e-4e021b252ce4",
+        "timestamp": 1796183598982
+      }
+    ],
+    "24.3 Draw the tests of the bug: the claims, what caught it and what ran the code": [
+      {
+        "executionId": "7e7eab92-e622-45b7-a6e3-af7f83887e0d",
+        "chatSessionId": "sess_2e56a76b-b8ef-48d2-9c0f-59ea40651398",
+        "timestamp": 1796183984205
+      }
+    ],
+    "25.1 Compose the Autopsy, set its prose in IBM Plex Sans and remove the unused rules of the old Specimen": [
+      {
+        "executionId": "8de8746c-278c-4a5c-b02c-6f8d78f82ded",
+        "chatSessionId": "sess_366c1577-38a5-4b28-9b81-b49dd2e0a5b2",
+        "timestamp": 1796184674967
+      }
+    ],
+    "26.1 Check the words, the numbers and the sentences of the Autopsy": [
+      {
+        "executionId": "c35a395c-4d50-48dd-bfe2-e2a6dc2cf833",
+        "chatSessionId": "sess_49193143-ec32-4550-9b4f-e73031f870d9",
+        "timestamp": 1796186233556
+      }
+    ],
+    "26.2 Measure the pages and the states of the Autopsy": [
+      {
+        "executionId": "a0377d00-8c03-4637-baaf-79dd6e6e5282",
+        "chatSessionId": "sess_c46cbead-aa15-4446-8f57-5606258bb554",
+        "timestamp": 1796186896715
+      }
+    ],
+    "26.3 Compose the Autopsy as the approved mockup": [
+      {
+        "executionId": "0439be28-3826-44f8-b128-428e78de530c",
+        "chatSessionId": "sess_365f4490-fdd5-4729-bdc0-7363b9d6e2ce",
+        "timestamp": 1796189933505
+      }
     ]
   }
 }

@@ -1567,3 +1567,539 @@ The owner's message and the requirements left these open. The design chose:
 ## Pull-request grouping: Group 3
 
 Group 3 is one pull request that the owner merges. Order of the work, which the tasks will follow: the deletion of the 14 files; the pure functions, one task per block; the frame (`bar-links.ts`, `ScreenFrame.tsx`, header styles, `bar-layout.e2e.ts`); the components, block by block, each with its composition when small; the browser tests of numbers and of the two demo runs; the run switch last (`run-state.ts`, `run-context.tsx`, `App.tsx`, `RunSwitch.tsx`, the foot links); then the polish group, in this order: the deletion-only task for `test/styles/prose-font.test.ts` (alone, with its own commit); `prose-font-scope.test.ts` with the prose rules and the ligature rule of the Verdict (`styles/verdict.css` and, for the classes of the table, the components that need a class); the claims legend and name, the strays note, the under-row and the `mutantHash` hrefs with `ClaimsStrays.polish.test.tsx`; the Figures and check-band rules; `verdict-prose-font.e2e.ts` and `verdict-polish-layout.e2e.ts`; and a checkpoint with no commit. `.seal__text` is not moved to the prose font (conflict 25). A task that needs more than six source files is split. Files outside `apps/viewer` and `.kiro/specs/bestiary-story` are not changed.
+
+# Group 4: the Autopsy (Requirements 22 to 29)
+
+This part of the design covers the third message of the spec. Groups 1 to 3 above do not change. Behaviour, exact texts and limits are in `requirements.md` (Requirements 22 to 29). This part records decisions, interfaces, the retirement map and the audit against committed tests.
+
+## Group 4 overview
+
+Decisions:
+
+1. **Functional core, imperative shell** (ADR 0005). Every text, grouping, choice and limit the Autopsy shows is a pure function in a new `.ts` file with no `react` import. `Specimen.tsx` and its new `.tsx` helpers call them and draw.
+2. **No field is added** to `RunModel`, `Mutant`, `SealEntry` or `VerdictWitness`. The Autopsy reads them as they are, the same way `card.ts` and `landing-witness.ts` already do for the Verdict and the Landing.
+3. **The breadcrumb is passed to `ScreenFrame` as its existing `eyebrow` prop.** `ScreenFrame`, `bar.css` and `bar-links.ts` do not change: criterion 22.2 is met because the Specimen screen draws no `aria-current` link in the bar, which is already true today (Requirement 13, criterion 4).
+4. **The witness input and table are shared with the Landing**, through the same two presentational components the Landing already has (`witnessCall`, `witnessView` from `landing-witness.ts`; the table markup is extracted into one component both screens import, so neither screen's DOM changes). The Verdict's Card keeps its own smaller markup (`verdict/card.ts`, `CardProof`) unchanged, because no sealed test ties the three screens to one shared component and the Card's proof only ever shows differing rows (Requirement 15, criterion 4), while the Autopsy and the Landing show the whole table.
+5. **The Change box replaces `.specimen__change` and `.specimen__line`.** This is the one place where the new screen cannot keep the old DOM: Requirement 24 asks for numbered context lines, which `.specimen__change` never had. The two sealed tests that read the old shape (`Specimen.test.tsx` 7.2, 7.11; `Specimen.design.test.tsx` 13.15 "change") are retired (Requirement 29).
+6. **The screen id, the route kind, `SCREEN_NAMES` and the document title stay `specimen`.** Only the `<h1>` text, the breadcrumb content and the body change.
+7. **Every new rule is scoped under `.page[data-screen="specimen"]`, in a new style sheet `specimen.css`.** The unscoped rules that `creature-sizes-table.test.ts`, `specimen-section-shrink.test.ts` and `criterion-text.test.tsx` read stay where they are (`screens.css`, `layout.css`): `.specimen__plate`, `.specimen__section`, `.specimen__promise`. `screens.css` loses the rules that no class uses once the old body is replaced; `specimen.css` is a new, separate file so that a reviewer can see the whole new screen in one place, matching `verdict.css`'s role for group 3.
+8. **The Autopsy sets its prose in IBM Plex Sans**, the same token and weights as the Landing and the Verdict (Requirement 8, criterion 2; `verdict-prose-font.e2e.ts`'s pattern). Each prose element has its own class, listed once in "Prose classes of the Autopsy". No new font file and no new weight.
+9. **No `svg` outside the four existing places plus the Autopsy plate's `specimenPlate`.** The marks of a Test box, the cross of a failed claim and any other small shape are CSS, following `creature-sizes-table.test.ts` and the Verdict's claim marks (`claims.ts`, `ClaimsBlock.tsx`).
+10. No dependency, no token, no inline style, no animation or transition is added.
+
+```mermaid
+flowchart TB
+    subgraph Shell["Shell (.tsx)"]
+        Specimen --> ScreenFrame
+        Specimen --> AutopsyPlate & ThePromise & TheBug & TheProof & ClaimTests & WhatCaughtIt & RanWithoutFailing & AutopsyFoot
+        ThePromise --> CriterionText
+        TheProof --> WitnessInput & WitnessTable
+        AutopsyPlate --> Creature
+        ScreenFrame --> Breadcrumb
+    end
+    subgraph Core["Core (.ts, no react)"]
+        autopsyHeadline
+        buildChangeBox
+        sameLineStrays
+        buildClaimTests
+        buildCaughtBy
+        buildCoveredBy
+        autopsyRequirementLine
+    end
+    buildSpecimenView --> autopsyHeadline & buildChangeBox & sameLineStrays
+    buildSpecimenView --> buildClaimTests & buildCaughtBy & buildCoveredBy
+    computeCoverageView --> buildSpecimenView
+```
+
+## The headline (Requirement 22)
+
+```ts
+// src/screens/specimen/autopsy-headline.ts (pure, no react import)
+export type AutopsyBugState = "survivor" | "killed" | "in-the-dark" | "ghost" | "not-counted";
+
+export type AutopsySubject =
+  | { kind: "planted"; criterionId: string }
+  | { kind: "other"; file: string; line: number };
+
+/** The `<h1>` text of the Autopsy_Screen (22.1, 22.5, 22.6, 22.10). One string, no child element. */
+export function autopsyHeadline(
+  subject: AutopsySubject,
+  state: AutopsyBugState,
+  killingCount: number,
+  timedOut: boolean,
+): string;
+
+/** 22.7, for an unknown id or no Run. */
+export const BUG_NOT_FOUND = "Bug not found.";
+```
+
+The App sends an unknown id to the Landing_Screen with its notice (sealed `App.test.tsx`, 11.5), so `Bug not found.` is drawn only when `Specimen` is rendered with an id the Run does not hold, which the component tests check.
+
+- The first sentence: `Promise <id> was broken.` for `{ kind: "planted" }`, `Line <n> of <file> was changed.` for `{ kind: "other" }`.
+- The State sentence, chosen by `state` (then by `killingCount` and `timedOut` for `"killed"`): `survivor` → `"No test failed."`; `killed` with `killingCount === 1` → `"1 test failed."`; `killed` with `killingCount >= 2` → `` `${killingCount} tests failed.` ``; `killed` with `killingCount === 0` and `timedOut` → `"The suite timed out."`; `killed` with `killingCount === 0` and not `timedOut` → `"Tests failed, but no name was recorded."`; `in-the-dark` → `"No test runs this code."`; `ghost` or `not-counted` → `"It is not counted."`.
+- `autopsyHeadline` returns `` `${first} ${state}` `` with exactly one space, as one string; `Specimen.tsx` renders it as the single text child of the `<h1>`, never split into two elements (so `getByRole("heading", { level: 1 }).textContent` reads the whole sentence, matching the pattern of `verdictHeadline`).
+- `screenTitle`, its `specimen` case and `Specimen.title.test.ts` are unchanged and unused by the rewritten Autopsy_Screen, exactly as `Verdict.title.test.ts` stayed unused by the rewritten Verdict (group 3, "Headline"). `Specimen.tsx` passes a literal string to `ScreenFrame`'s `title` prop, built by `autopsyHeadline` or by `BUG_NOT_FOUND`/the no-run text, never by calling `screenTitle("specimen", …)`.
+
+### Breadcrumb (Requirement 22, criteria 2 to 4)
+
+```ts
+// src/screens/specimen/autopsy-breadcrumb.ts (pure)
+export type BreadcrumbItem =
+  | { kind: "link"; label: string; href: string }
+  | { kind: "text"; label: string }
+  | { kind: "id"; id: string };
+
+/** 22.3, 22.4: the last item alone carries the Bug's id as its whole text. */
+export function autopsyBreadcrumb(
+  subject: AutopsySubject | undefined,
+  requirementTitle: string | undefined,
+): BreadcrumbItem[];
+```
+
+- `[{ kind: "link", label: "Verdict", href: "#/verdict" }]`, then, only for `{ kind: "planted" }` with a `requirementTitle`, `{ kind: "text", label: "Requirement <n>, <title>" }` (`<n>` is the part of the criterion id before the first dot), then `{ kind: "id", id }`.
+- `Breadcrumb.tsx` (new, replaces the Specimen's current inline `Breadcrumb` function) renders this as `<nav aria-label="Breadcrumb"><ol>…</ol></nav>`, the last `<li>` carrying `aria-current="page"` and holding one `<span>{id}</span>` that is the only element on the page whose whole text is the Bug's id (criterion 22.4). It is passed to `ScreenFrame` as `eyebrow`, so `ScreenFrame`, `bar.css` and `bar-links.ts` need no change: the frame already places `eyebrow` under the rule and above the `<h1>` for every one of the four screens (group 3, "Frame layout").
+
+## The Autopsy plate and the promise (Requirement 23)
+
+```ts
+// src/screens/specimen/autopsy-plate.ts (pure)
+export type PlateView = {
+  species: string;
+  state: AutopsyBugState;
+  /** "<Species> · <state label>", the state label never "in the dark" (23.2). */
+  caption: string;
+  seal: { kind: "closed" | "cracked" | "empty" | "skipped" | "unrecognised"; text: string } | undefined;
+  failedCount: { text: string; k: number; n: number } | undefined;
+};
+export function buildPlateView(
+  species: string,
+  state: AutopsyBugState,
+  coverage: SealEntry | undefined,
+  killingCount: number | undefined,
+  baselineCount: number | undefined,
+): PlateView;
+
+// src/screens/specimen/autopsy-promise.ts (pure)
+export type PromiseView = { id: string; line: string; criterionText: string };
+/** 23.6; undefined when the Bug is not planted or the coverage entry has no text. */
+export function buildPromiseView(
+  subject: AutopsySubject,
+  coverage: SealEntry | undefined,
+  requirementTitle: string | undefined,
+): PromiseView | undefined;
+```
+
+- `buildPlateView` reads `STATE_WORDS` (reused from `verdict/state-words.ts`, which already writes "no test runs this code" for `in-the-dark`) and the coverage status through `computeCoverageView`'s `SealEntry` (reused, not redefined): `seal` is `{ kind: "closed", text: "<id> guarded" }` or `{ kind: "cracked", text: "<id> unguarded" }` for those two statuses, and `{ kind, text: STATUS_WORD[status] }` (the words of `promise-groups.ts`'s `statusWord`, reused) for `skipped`, `unattacked` and `unrecognised`. `failedCount` is drawn only when `baselineCount` is defined and the state is `survivor`, `killed` or `in-the-dark` (23.4); its `text` is `` `${k} of ${n} tests failed` ``.
+- `PlateView.seal` is `undefined` when the Bug is not a planted bug, so `<Figure>`/`AutopsyPlate.tsx` draws no Seal and no status text for a stray or an unrecognised mutant (matching the Card's own per-bug Seal in group 3, which is likewise absent without a coverage entry).
+- `buildPromiseView` returns `undefined` for an "other" bug or when the coverage entry has no `text`, so the section "The promise" (criterion 23.6) is omitted, matching `Specimen.test.tsx` 7.12's two omission cases (listCriterion false, criterionText undefined) carried into the new behaviour.
+- `line` is `` `${id} · Requirement ${n}, ${title}` `` or `` `${id} · Requirement ${n}` `` without a title, reusing the same "no title" fallback the Card already uses in `requirementOf` (`card.ts`).
+
+### Components
+
+```tsx
+// src/screens/specimen/AutopsyPlate.tsx
+export function AutopsyPlate({
+  species, seed, state, mutant, view,
+}: { species: Species; seed: string; state: CreatureState | undefined; mutant: CreatureMutant; view: PlateView }): JSX.Element;
+```
+
+- Markup: `<figure className="specimen__plate"><div className="specimen__creature" ref={...}>{state === undefined ? null : <div className="specimen__creature-inner"><Creature … place="specimenPlate" /></div>}</div><figcaption className="specimen__caption" data-state={…}>{view.caption}</figcaption>{view.seal === undefined ? null : <p className="specimen__seal-line"><SealDrawing kind={…}/> <span className="specimen__seal-text" data-status={…}>{view.seal.text}</span></p>}{view.failedCount === undefined ? null : <p className="specimen__failed-count">{view.failedCount.text}</p>}</figure>`. This keeps `.specimen__plate` (the unscoped rule stays, "Static and DOM checks") and keeps the creature inside it at `specimenPlate`, so `creature-sizes-table.test.ts` reads it exactly as it reads today's Specimen plate; only the figcaption's two spans (`.specimen__species`, `.specimen__state`) are replaced by one `.specimen__caption` element holding the whole "<Species> · <state label>" text, because the request's part 5 gives the caption as one joined string and no sealed test outside the two retired files reads `.specimen__species` or `.specimen__state` separately (see the retirement table).
+- The double frame (23.1, 23.8). `.specimen__creature` is the OUTER frame: 1 px `--rule` border, 4 px padding, `--ink` background, `box-sizing: border-box`, 380 by 380 px from 768 px. The new element `div.specimen__creature-inner` is the INNER frame: 1 px `--rule` border, 24 px padding. It wraps `<Creature>` and is rendered only when the creature is drawn, so `.specimen__creature:empty` still hides the frame of a Bug that is not counted, and `.specimen__plate .specimen__creature svg[role="img"]` still finds the creature. The arithmetic: 1 + 4 + 1 + 24 = 30 per side, and 320 + 2 × 30 = 380 (the Landing's 8 px inner padding would give 348). The eye-tracking `ref` stays on `.specimen__creature`.
+- The caption (23.9). `data-state` on the one `figcaption.specimen__caption` carries the state of the Bug, and the whole caption is ember and bold (700) for `survivor` and bone at 400 otherwise. The caption holds no child element. The mockup's split caption (Species in bone, state word in ember) cannot be met without editing the committed `Specimen.plate.test.tsx` 23.2 (one element whose own text is the whole caption) and 23.7 (`childElementCount` 0), so the design draws the whole caption in ember and names those two assertions for the owner. It does not edit them, split the caption or draw it twice.
+- The Seal text and the count (23.9). `data-status` already exists on `.specimen__seal-text`. A rule by that attribute sets bold, with `closed` in verdigris, `cracked` in ember and every other status in bone, with no new attribute. `.specimen__failed-count` is in bone-dim.
+- `AutopsyPlate` reuses `SealDrawing` from `verdict/SealGrid.js` unchanged, so no new Seal-drawing code exists; its class stays `seal__drawing`, 64 by 64, as `creature-sizes-table.test.ts` requires for every Seal on every screen.
+
+## The bug and the changes StrykerJS made (Requirement 24)
+
+```ts
+// src/screens/specimen/change-box.ts (pure)
+export type ChangeLine = { lineNumber: number; sign: "-" | "+" | ""; text: string; suffix?: "the original" | "with the bug" };
+export type ChangeBox =
+  | { kind: "rows"; file: string; startLine: number; lines: ChangeLine[] }
+  | { kind: "no-source"; file: string; startLine: number; replacement: string | undefined }
+  | { kind: "no-replacement"; file: string; startLine: number; lines: ChangeLine[] };
+
+/** Context: up to 6 lines before, up to 1 after (24.4, 24.11). */
+export const CONTEXT_BEFORE = 6;
+export const CONTEXT_AFTER = 1;
+
+export function buildChangeBox(
+  file: string,
+  location: ReportLocation,
+  original: string | undefined,
+  mutated: string | undefined,
+  replacement: string | undefined,
+  source: string | undefined,
+): ChangeBox;
+```
+
+- `kind: "no-source"` when `source` is `undefined` or empty (24.8, mirrors `Specimen.test.tsx` 7.11's "original line unavailable").
+- `kind: "no-replacement"` when `source` exists but `replacement`/`mutated` is `undefined` (24.8, second half: "mutated line unavailable" becomes the removed rows with no added rows, per 24.8's second sentence).
+- `kind: "rows"` otherwise. Builds context rows from `source.split(/\r?\n/)` sliced `[start.line - 1 - CONTEXT_BEFORE, start.line - 1)` and `(end.line, end.line + CONTEXT_AFTER]` (clamped to the file's bounds, giving fewer rows for a short file, 24.4's last sentence), each with `sign: ""`. For a one-line change (24.5) it reuses `promiseLineParts` (from `landing-diff.ts`, unchanged) on the original line to build the removed row's struck parts, and appends the suffix `"the original"` to the last removed row and `"with the bug"` to the last added row (24.7), each as literal trailing text in that row's `text` field so `ChangeBox.tsx` renders it as a plain `<span>`, never relying on colour. For a multi-line change (24.6) every source line from `start.line` to `end.line` becomes a removed row numbered as in the source, and the replacement text (prefixed by the kept start-of-line text before `start.column` and suffixed by the kept end-of-line text after `end.column`, split on `\n`) becomes added rows numbered from `start.line`, with no character struck (24.6's last sentence).
+- `ChangeBox.tsx` renders one `<div role="group" aria-label="The change">`, a `<p className="specimen__where"><code>{file}</code> · line <span>{startLine}</span></p>` (keeping the `.specimen__where` class and its two-child shape that the e2e tests already read: `.specimen__where code` for the file, `.specimen__where span` for the line), then a CSS grid of rows (three columns: line number, sign, text), each row `<div className="specimen__change-row" data-sign={sign}>`. The `no-source` and `no-replacement` kinds render the two notice paragraphs of 24.8 instead of rows, keeping the literal texts `"original line unavailable"` and `` `replacement: ${replacement}` `` / `"mutated line unavailable"`.
+
+```ts
+// src/screens/specimen/same-line-strays.ts (pure)
+export type SameLineStray = { line: ChangeLine; species: string; stateLabel: string; href: string };
+/** 24.9 to 24.11. Empty array when the Run holds no counted stray, or for an other bug. */
+export function sameLineStrays(
+  subject: AutopsySubject,
+  file: string,
+  startLine: number,
+  endLine: number,
+  mutants: readonly Mutant[],
+): SameLineStray[];
+```
+
+- A counted stray of the open Run (`m.requirement === undefined` and `m.state` is `"survivor" | "killed" | "in-the-dark"`) in the same `file`, whose own location starts and ends on `startLine` (Glossary "Same-line stray"; `startLine === endLine` is required of the Bug's own location for this to be meaningful, matching the Glossary's wording "starts and ends on the line where the planted bug starts"). Returns `[]` for an `{ kind: "other" }` subject, matching 24.9's "and for an other bug". `line` is built by applying `promiseLineParts`/`diffReplacement` logic to the source line and the stray's own replacement, reusing `buildChangeBox`'s single-line branch through a small shared helper `changedLine(source, location, replacement)` that both call (no code duplication), with no `"the original"`/`"with the bug"` suffix, because 24.10 says a row shows only the changed line, the Species state and a link, not the before/after pair.
+- `SameLineStraysList.tsx` renders the sentence of 24.9 (`buildStrayCountSentence(n)`: "no change" for 0, "1 change" for 1, "N changes" otherwise), then `<ul>` of `<li>` holding `<code>{row.line.text with its own strikethrough rendered the same way as the Change box row}</code>`, `<span>{row.species} · {row.stateLabel}</span>`, `<a href={row.href}>Open the autopsy</a>` — no creature drawn (24.10's last sentence, and `creature-sizes-table.test.ts`'s rule that an `svg` must sit in a known place or not be drawn at all: a bare row has no creature container, so none is drawn).
+
+## The proof (Requirement 25)
+
+```ts
+// src/screens/specimen/autopsy-proof.ts (pure)
+export type ProofInput = { call: string };
+export type ProofView =
+  | { kind: "table"; input: ProofInput; rows: WitnessRow[] }
+  | { kind: "text"; input: ProofInput; spec: string; bug: string | undefined };
+/** undefined when the Bug has no witness (25.1 says the section is drawn only then). */
+export function buildProofView(witness: VerdictWitness | undefined): ProofView | undefined;
+```
+
+- Reuses `witnessCall` and `witnessView` from `landing-witness.ts` unchanged (decision 4). `kind: "table"` shows every row (not only differing ones, unlike the Card's `proofOf`, because 25.1/25.2 ask for "a table... with one row for each key", matching the Landing's table, not the Card's filtered one). `kind: "text"` carries `bug: undefined` when `witness.mutatedOutcome` is absent (25.5: "Spec says" and the confirmation sentence draw, "Bug gives" and the table do not).
+- `WitnessTable.tsx` and `WitnessInput.tsx` (new, under `src/screens/landing/` since they are shared, not under `specimen/`) are extracted from the body of `WitnessBlock.tsx`'s `Answers` function and its `<pre className="witness__code">` input block, with the exact same JSX and classes (`witness__table`, `witness__answer`, `witness__label`, `witness__code`), so `WitnessBlock.tsx`'s own output is byte-identical and its sealed consumers (none directly; `landing-witness-layout.e2e.ts` reads the rendered DOM, not the component boundary) keep passing. `Autopsy` composes them inside its own section, under its own classes for the surrounding layout (`specimen__proof-columns`), reusing only the table/input internals.
+- The confirmation sentence and the "Spec says"/"Bug gives" two-line form are written directly in `TheProof.tsx` (new), reading `ProofView`.
+
+## The claims and the tests that caught it (Requirement 26)
+
+```ts
+// src/screens/specimen/claim-tests.ts (pure)
+export type ClaimSentenceKind = "held" | "not-held" | "unchecked";
+export type ClaimTestView = {
+  file: string | undefined;
+  name: string;
+  claimedIds: string[];
+  /** The index of `criterionId` inside claimedIds, for the bold span (26.2). */
+  highlightIndex: number;
+  claimSentence: { kind: ClaimSentenceKind; text: string };
+  bugSentence: string | undefined;
+  othersSentence: string | undefined;
+};
+/** 26.1 to 26.4. `[]` for an other bug, or when no baseline test holds a claim on criterionId. */
+export function buildClaimTests(
+  criterionId: string,
+  tests: readonly BaselineTest[],
+  killingTests: readonly string[],
+  bugState: AutopsyBugState,
+): ClaimTestView[];
+
+export function claimTestsHeading(n: number, criterionId: string): string; // 26.1
+```
+
+- `buildClaimTests` filters to tests with a claim whose `criterion === criterionId` (the same predicate `claimingTests`/`buildClaimRows` already use, reused via a small shared helper `claimsOn(test, criterionId)` placed in `claims.ts` and imported by both the Verdict and the Autopsy, so the rule "which claims count" lives in one place). `claimSentence` is chosen by the outcome of the *first* such claim (26.3): `held` → `{ kind: "held", text: `Its claim on ${id} held.` }`; `not-held` → `{ kind: "not-held", text: `Its claim on ${id} did not hold.` }`; anything else → `{ kind: "unchecked", text: `Its claim on ${id} was not checked.` }`.
+- `bugSentence` (26.4, first bullet): `undefined` when `bugState` is `"in-the-dark"`, `"ghost"` or `"not-counted"` (no Bug sentence is drawn, and for a ghost/not-counted bug `buildClaimTests` itself is never called because the whole section is absent under criterion 26.1's "planted bug" requirement — `autopsyHeadline`'s caller already knows whether the subject `kind` is `"planted"`, and only a planted bug reaches this function). For `"survivor"`/`"killed"`: `"It failed with this bug in place."` when the test's id is in `killingTests`, else `"It passed with this bug in place."`.
+- `othersSentence` (26.4, second bullet): `undefined` unless the claim's outcome is `not-held` or unless it is drawn with "no sentence" per the "and no Bug sentence is drawn" carve-out (26.4's exact wording: "SHALL be absent for O equal to 0 WHEN this test is among the Killing tests"). Let `o = killingTests.length - (testId in killingTests ? 1 : 0)`. Omit when claim outcome ≠ `not-held`, or when `o === 0` and the test is a killing test; otherwise `"No test caught the bug."` (`o === 0`, test not killing), `"1 other test caught the bug."` (`o === 1`), `` `${o} other tests caught the bug.` `` (`o >= 2`).
+- `TestBox.tsx` renders the claim sentence's bold-ember styling via `data-outcome` on its own `<p className="specimen__claim-sentence" data-outcome={kind}>` with a CSS-drawn cross pseudo-element exactly like the Verdict's claim marks (reuses the same pattern as `.claim__item[data-outcome]`), never an `svg` (criterion 26.4's "hidden from assistive technology" is met the same way the Verdict's cross is: `aria-hidden` via `content: ""` on the pseudo-element).
+
+```ts
+// src/screens/specimen/caught-by.ts (pure)
+export type CaughtByGroup = { file: string; m: number; tests: { name: string; kind: "property" | "example" }[] };
+export type CaughtByView = {
+  sentence: string;                 // "K of the N tests failed with the bug in place."
+  groups: CaughtByGroup[];
+  shownCount: number;
+  hidden: number;                   // R; "R more tests are not shown."
+  killClassSentence: string | undefined;
+};
+/** 26.5 to 26.8, 26.12. undefined for a non-killed Bug. */
+export function buildCaughtBy(
+  killingTests: readonly string[],
+  baselineTests: readonly BaselineTest[] | undefined,
+  killClass: KillClass | undefined,
+  timedOut: boolean,
+): CaughtByView | { kind: "no-names"; timedOut: boolean } | undefined;
+
+// src/screens/specimen/covered-by.ts (pure)
+/** 26.9. undefined for a non-survivor or an empty coveredBy. */
+export function buildCoveredBy(coveredBy: readonly string[] | undefined): TestList | undefined;
+```
+
+- `buildCaughtBy` groups `killingTests` (capped to `MAX_TEST_NAMES = 50`, reused from `specimen-view.ts`, unchanged export) by the file part before `::` (an id without `::` groups under its own whole id, with `M` equal to that file's baseline count read the same way, 26.12's exact carve-out), in order of first appearance, each test's `kind` read from the matching `baselineTests` entry when `baselineTests` exists. When `baselineTests` is absent, 26.12 applies: the group text drops to the bare file name with no test kind and the "K of the N…" sentence is omitted — modelled by `buildCaughtBy` returning `sentence: ""` and `CaughtByGroup.m: undefined`-less groups whose `kind` fields are all `undefined`, which `CaughtBySection.tsx` reads to skip the per-test kind label and the top sentence. Returns `{ kind: "no-names", timedOut }` when `killingTests.length === 0` (26.8), letting the component draw "The suite timed out with the bug in place." or "No test names were recorded." in place of the sentence and groups. `killClassSentence` follows 26.7's four-way `killClass` switch, reusing the existing `KillClass` union, drawn as `undefined` for `"unattributed"` or absent.
+- `buildCoveredBy` is a thin wrapper over the existing `limit()` helper of `specimen-view.ts` (unchanged), kept as its own exported name because the request's part "11" names the section by its own behaviour, independent of `killedBy`'s shape.
+
+## The screen assembly
+
+```ts
+// src/screens/specimen/specimen-view.ts (rewritten; MAX_TEST_NAMES and TestList exports kept)
+export type AutopsyView = {
+  subject: AutopsySubject;
+  mutant: Mutant;
+  headline: string;
+  breadcrumb: BreadcrumbItem[];
+  plate: PlateView;
+  creatureState: CreatureState | undefined;
+  promise: PromiseView | undefined;
+  changeBox: ChangeBox;
+  sameLineStrays: SameLineStray[];
+  proof: ProofView | undefined;
+  claimTests: { heading: string; rows: ClaimTestView[] } | undefined;
+  caughtBy: CaughtByView | { kind: "no-names"; timedOut: boolean } | undefined;
+  coveredBy: TestList | undefined;
+};
+export function buildAutopsyView(run: RunModel, mutantId: string): AutopsyView | undefined;
+```
+
+`buildAutopsyView` is the single assembly point, composing every function above exactly as `buildSpecimenView` already composes `codeChange`/`witnessView`/`limit` today; it is not a rewrite of the Run-reading logic, only of the shapes it returns. `formatValue`, `WitnessOutcome`-derived types specific to the Autopsy's own outcome labels (`throws: <class>`, `timed out: <message>`, `no outcome: <message>`, reused verbatim from `OUTCOME_LABEL`/`outcomeView` in the current file, unchanged) stay in `specimen-view.ts` because `TheProof.tsx`'s `kind: "text"` branch needs the same three distinct forms criterion 25.4 asks for.
+
+`Specimen.tsx` is rewritten to call `buildAutopsyView`, keep its `useEffect`/`trackEyes` wiring (`use-eye-tracking.ts` is unchanged, decision/retirement table), and render the sections of Requirements 23 to 26 each as `<section className="specimen__section" aria-labelledby="...">`, keeping the class `.specimen__section` so its unscoped `min-width: 0` rule (`specimen-section-shrink.test.ts`) still applies. The headline-not-found and no-run branches keep their existing literal paragraphs and the link "Back to the verdict" (22.7, 22.8; `Specimen.test.tsx` 7.10's assertions carry over unedited in behaviour, retested in a new file per the retirement table).
+
+## Prose classes of the Autopsy
+
+Every class below gets `font-family: var(--font-prose)` in a rule scoped under `.page[data-screen="specimen"]`, at weight 400. No class in this table is at weight 600: unlike the Verdict's `verdict__card-cta`, the Autopsy has no filled button of its own prose (the link "Open the autopsy" inside a Same-line stray row and the foot's "Back to the verdict" are plain links in the data font, matching the Verdict's `.seal__survivors a` and the bar links, not buttons). Titles, ids, labels, file names, status words and the Change box keep the display or data font and are listed under "Verdict data classes" style classification, named here for completeness.
+
+| Class | Element | Weight |
+| --- | --- | --- |
+| `specimen__description` | the `description` paragraph in "The bug" | 400 |
+| `specimen__same-line-sentence` | "StrykerJS made N changes on this line in this run." | 400 |
+| `specimen__same-line-state` | "<Species> · <state label>" of a Same-line stray row | 400 |
+| `specimen__proof-opening` | "One input, two answers." | 400 |
+| `witness__note` | the confirmation sentence (shared class, already Plex under the Landing scope; this table adds the Autopsy scope for the same class name) | 400 |
+| `specimen__claim-intro` | the opening sentence of "Tests that say they check it" | 400 |
+| `specimen__test-name` | the name of a Test box | 400 |
+| `specimen__claim-note` | the Bug sentence and the Others sentence of a Test box | 400 |
+| `specimen__caught-sentence` | "K of the N tests failed with the bug in place." | 400 |
+| `specimen__kill-class-note` | "Caught by both kinds of test." and its two siblings | 400 |
+| `specimen__no-names` | "The suite timed out with the bug in place." / "No test names were recorded." | 400 |
+| `specimen__hidden-note` | "R more tests are not shown." / "R more test is not shown." (both sections that show it) | 400 |
+
+Classes kept in the display font (titles): `.specimen__section h2` (unchanged selector and rule), `specimen__promise` (unchanged, display font, 26px, kept by `criterion-text.test.tsx`). Classes kept in the data font (ids, labels, code, status words): `specimen__where`, `specimen__caption`, `specimen__seal-text`, `specimen__change-row`, `specimen__test-file`, `specimen__claim-sentence`, `specimen__claim-ids`, `specimen__failed-count`, the breadcrumb (`.specimen__breadcrumb`, unchanged). This split follows the same rule group 3 used for "Prose classes of the Verdict": an element is prose when the mockup gives it no `font-family` of its own (the mockup's root is IBM Plex Sans), and it is not prose when the mockup sets the data or display font on it directly — read against `Autopsy.dc.html`, whose paragraphs of running prose (the bug description, "One input, two answers.", the confirmation line, the opening sentences of "Tests that say they check it" and "What caught it", the Bug/Others sentences, the "Caught by..." sentence, the "R more..." notices) carry no explicit `font-family` in the mockup's inline styles, while the ids, file names, test kinds and code all declare `'JetBrains Mono'` explicitly.
+
+`test/styles/prose-font-scope.test.ts` is extended in-place by a new, separate test file (not an edit to the sealed one — see "Retirement map") that adds the same two checks group 3 added for the Verdict: every class of this table has a rule under `.page[data-screen="specimen"]` with `font-family: var(--font-prose)` at weight 400, and `font-variant-ligatures: none` is declared exactly once on `.page[data-screen="specimen"]` (criterion 27.13).
+
+## The new style sheet `specimen.css`
+
+A new file `src/styles/specimen.css`, imported from `main.tsx` after `verdict.css` and before `motion.css` (mirroring the import order `verdict.css` already established for group 3). Every rule is scoped under `.page[data-screen="specimen"]`. It holds:
+
+- The head: no new rule (the bar and the breadcrumb already come from `bar.css` and the shared `.specimen__breadcrumb`/`.page__header` rules; `ScreenFrame`'s existing `intro` vs `eyebrow` placement needs no Autopsy-specific override because the breadcrumb is passed as `eyebrow`, which `bar.css` already positions under the rule and above the `<h1>` for every one of the four screens).
+- The two-column layout (27.2, 27.9): `.specimen__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px }` narrower than 1024px; `@media (min-width: 1024px) { .specimen__layout { grid-template-columns: 380px minmax(0, 1fr); gap: 40px } .specimen__plate-column { position: sticky; top: 24px } }`. From 768px to 1023px the plate is drawn as at the narrow width (not sticky), per 27.9.
+- The plate frame (23.8, 27.2): a double frame of two elements. `.page[data-screen="specimen"] .specimen__creature { box-sizing: border-box; border: 1px solid var(--rule); padding: 4px; background: var(--ink) }` is the outer frame, and from 768px `width: 380px; height: 380px`. `.page[data-screen="specimen"] .specimen__creature-inner { border: 1px solid var(--rule); padding: 24px }` is the inner frame. 1 + 4 + 1 + 24 = 30 per side, and 320 + 60 = 380. The creature is 320 by 320 and centred in the inner frame. Narrower than 768px the outer frame fits its column and the creature is at most 280px (27.8). `.specimen__creature:empty` keeps `display: none`, and the inner frame is absent with the creature. The `.specimen__plate` rules stay as they are (the old text made `.specimen__creature` a single 8px frame; it no longer does). The caption rule sets `[data-state="survivor"]` to ember and 700 and the other states to bone at 400. The Seal text is bold, chosen by the existing `data-status` (`closed` verdigris, `cracked` ember, other statuses bone), and `.specimen__failed-count` is bone-dim.
+- The breadcrumb (22.11): `.page[data-screen="specimen"] .specimen__breadcrumb ol { display: flex; align-items: center }`. The separator is `li + li::before { content: "/"; color: var(--mist); margin: 0 10px 0 0 }`, and the 10px on the other side is the `gap: 10px` of the list, so each side has 10px. The `[aria-current]` item keeps the bone colour, and the separator stays mist. The link keeps `min-height: 44px` with `display: inline-flex; align-items: center`, so the 44px target does not push it off the centre line of the other items. The separator is drawn by the rule alone, with no element and no `svg`, and does not change the whole text of the item that holds the id (22.4).
+- The run line (22.12): `.page[data-screen="specimen"] .verdict__run-line` and `.page[data-screen="specimen"] .verdict__spec-name` are restated here: the data font at 14px in mist for the line, and the spec name in bone at 700. The Autopsy then does not depend on the style sheet of the Verdict. Both are data-font rules, as in the Verdict.
+- The promise (23.10): `.page[data-screen="specimen"] .specimen__promise { border: 0; padding-left: 0; }` over the unscoped rule of `screens.css` (left border in verdigris, left padding). The unscoped rule stays, because the committed `specimen-retired-classes.test.ts` 28.4 requires a rule for `.specimen__promise`. The font stays the display font at 26px.
+- The plate sizes (27.2) otherwise stay: `.page[data-screen="specimen"] .specimen__plate { width: 380px; max-width: 100% }`.
+- The sections (27.3): `.specimen__section + .specimen__section { margin-top: 44px; padding-top: 25px; border-top: 1px solid var(--rule) }`, heading `clamp(26px, 2.5vw, 32px)`, description `18px`.
+- The Change box (24.12, 27.4): `ChangeBox.tsx` renders `div.specimen__change-box` holding `p.specimen__where` first, then a `table` with the new class `specimen__change-rows`, and the notices after it. The box carries what the committed `autopsy-layout.e2e.ts` 27.4 reads on `.specimen__change-box`: `background: var(--plate); border: 1px solid var(--rule); border-radius: 4px; font-family: var(--font-data); font-size: 14px; overflow-x: auto`. The label is in the data font at 14px in mist, its `code` inheriting that colour, and sits above the first row. `.specimen__change-row { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) }` keeps its three columns. The line-number column is right-aligned in `var(--mist)`, `[data-sign="+"] { background: var(--ink) }`, and the `+` sign and the struck text are in `var(--ember)`. Each `.specimen__change-line` scrolls in its own cell (`overflow-x: auto`), so a long line does not move the label.
+- The Same-line rows (24.13): each row has `border-top: 1px solid var(--rule)`, the last row also `border-bottom`, `padding: 12px 0` and no gap. The state text "<Species> · <State label>" has `margin-left: auto`, in mist, directly before the link "Open the autopsy", which stays last with `min-height: 44px`. The markup order stays line of the stray, state, link, so the line is at the left.
+- The proof columns (25.7, 25.8, 27.5): `TheProof.tsx` moves `p.witness__note` inside `div.specimen__proof-columns` as its third child. The first child stays the input and the second child stays the table (or the two labelled lines). Narrower than 1024px the container is one column (`display: flex; flex-direction: column; gap: 24px`). From 1024px it is a grid: `@media (min-width: 1024px) { .specimen__proof-columns { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start } .specimen__proof-columns > :nth-child(3) { grid-column: 2 } }`, so the note has the left edge of the table and sits under it. Every child keeps `min-width: 0`. The table itself reuses `.witness__table` unchanged.
+- The table row names (25.8): `.page[data-screen="specimen"] .witness__table tr:has(td[data-differs="true"]) th { font-weight: 700 }` and the other row names at 400. `WitnessTable.tsx` and the Landing do not change.
+- The Test box (27.6): `.specimen__test-box { border: 1px solid var(--rule); padding: 18px; border-radius: 4px }`, `.specimen__claim-sentence[data-outcome="not-held"] { color: var(--ember); font-weight: 700 }` and its `::before` cross, `aria-hidden` via empty content with no text, matching the Verdict's `.claim__item[data-outcome]` pattern byte-for-byte in technique.
+- `font-variant-ligatures: none` on `.page[data-screen="specimen"]` exactly once (27.13).
+- No `gradient`, `box-shadow`, `text-shadow`, `filter` or `url(` anywhere in the file (27.14; `frame-rules.test.ts`'s general check already covers every sheet, so this is a constraint on authoring, not a new test).
+
+Rules of the old Specimen body removed from `screens.css` and `layout.css` because no class uses them once `.specimen` / `.specimen__details` / `.specimen__change` / `.specimen__line` / `.specimen__mark` / `.specimen__witness` / `.specimen__card*` / `.specimen__species` / `.specimen__state` / `.specimen__outcome` / `.specimen__criterion-id` / `.specimen__kill-class` go: all of the above, plus the `@media (min-width: 768px) { .specimen__witness {…} }` and `@media (min-width: 1024px) { .specimen__plate {…} }` blocks in `screens.css`, and the `.specimen__creature svg` rule in `layout.css` (superseded by the `specimen.css` rule above, which sets the same property under the scoped selector). Rules that stay, unscoped, because a sealed test reads them outside the Autopsy's own scope or because this document's decision 7 keeps them: `.specimen__plate` (base box model, `creature-sizes-table.test.ts` and `verdict.css`'s override both key off it), `.specimen__plate figcaption` (now holds `.specimen__caption` instead of two spans; the rule itself, which sets `display: grid; gap: 0.25rem; margin-top: 1rem`, needs no change because it does not name the children), `.specimen__section` and `.specimen__section h2` (`specimen-section-shrink.test.ts`, `criterion-text.test.tsx`), `.specimen__promise` (`criterion-text.test.tsx`), `.specimen__breadcrumb` and its three descendant rules (unchanged shape: `li + li::before`, `li[aria-current="page"]`), `.specimen__where` and `.page pre` in `layout.css` (reused unchanged by the new Change box's label and by `.witness__code` wherever shared).
+
+## The plate, the Same-line stray rows and the Seal: `creature-sizes-table.test.ts`
+
+- The plate's creature is drawn as today, now inside the double frame: `.specimen__plate` holds `.specimen__creature` (outer frame), which holds `.specimen__creature-inner` (inner frame), which holds the `svg` at the place `specimenPlate` (320 by 320). The new wrapper is a `div` and adds no `svg`, so the sealed test's `PLACE_CONTAINERS` entry `[".specimen__plate", "specimenPlate"]` and its "every `svg` has width and height equal to its place" check both pass unchanged.
+- The Seal of criterion 23.3 is drawn by the existing `SealDrawing`, class `seal__drawing`, attributes 64 by 64, exactly like the Verdict's Card and promise rows; `creature-sizes-table.test.ts`'s "a Seal has `seal__drawing`" branch (`expectedSize` returning `CREATURE_SIZES.sealDrawing` for that class) is met without a new branch in the test or in `expectedSize`, because the class and size are unconditional on which screen draws it.
+- A Same-line stray row (24.10) draws no creature: its `<li>` has no container from `PLACE_CONTAINERS`, so if it held an `<svg>` the sealed test would fail with "no place for an svg". The design therefore draws no `<svg>` there at all, matching the request's explicit "A row of a Same-line stray SHALL draw no creature."
+- No other `<svg>` is added anywhere in the Autopsy: the marks and crosses of a Test box are CSS (decision 9), and the Change box's line numbers, signs and `+`/struck text are plain text and `<span>`/`<del>`/`<ins>` (reusing `promiseLineParts`'s `DiffPart` kinds, the same approach `PromiseBlock.tsx` already uses on the Landing).
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+These properties continue the numbering of the Landing and Verdict properties (1 to 24).
+
+### Property 25: The headline names its state sentence consistently
+
+For any subject, state, killing count and timed-out flag, `autopsyHeadline` returns one string that starts with "Promise " if and only if the subject is `{ kind: "planted" }` and with "Line " if and only if it is `{ kind: "other" }`, holds the digits of `killingCount` in the State sentence if and only if the state is `"killed"` and `killingCount` is at least 1, and gives the same string for the same arguments.
+
+**Validates: Requirements 22.5, 22.6, 22.10**
+
+### Property 26: The Change box context is bounded and the parts round-trip
+
+For any source text, location and replacement, `buildChangeBox` of kind `"rows"` returns at most `CONTEXT_BEFORE` rows with `sign: ""` before the first changed row and at most `CONTEXT_AFTER` after the last, and, for a one-line change, the removed row's parts that are not `added` join to the original line and the parts that are not `removed` join to the replacement-applied line (the round trip of `promiseLineParts`, Property 6, carried into the Change box).
+
+**Validates: Requirements 24.4, 24.5, 24.11**
+
+### Property 27: Same-line strays never include the Bug itself or an uncounted mutant
+
+For any Run_Model and planted-bug subject, `sameLineStrays` returns no entry whose mutant is a ghost, is not counted, or is itself a planted bug (has a `requirement`), and the number of entries it returns equals the number the sentence of criterion 24.9 states.
+
+**Validates: Requirements 24.9, 24.11**
+
+### Property 28: The claim and Bug sentences follow the Verdict's own outcome rule
+
+For any baseline tests, killing tests and criterion id, each row of `buildClaimTests` has a Claim sentence chosen by the first matching claim's outcome (held, not-held, or any other), a Bug sentence that reads "It failed with this bug in place." if and only if the test's id is among `killingTests`, and an Others sentence that is present if and only if the claim did not hold and the row does not already report, via the Bug sentence, that this same test caught the bug with no other killer.
+
+**Validates: Requirements 26.3, 26.4, 26.11**
+
+### Property 29: The shown test names never exceed the limit and the remainder is exact
+
+For any list of killing tests or covered tests, the number of names `buildCaughtBy` or `buildCoveredBy` shows is the smaller of the list's length and `MAX_TEST_NAMES` (50), and the shown count plus the hidden count equals the list's length.
+
+**Validates: Requirements 26.6, 26.9, 26.11**
+
+Reflection: Property 25 is the Autopsy's counterpart to Property 15 (the Verdict headline), stated once because both functions are pure string builders keyed by a small state enum; no second property is needed for the "not found" and "no run" branches, which are literal constants covered by example tests only. Property 26 subsumes a inner round-trip check that would otherwise duplicate Property 6/14; it is kept separate from them because it asserts a different function's contract (row count bounds) in addition to the inherited round trip. Property 27 and Property 29 each state one counting law from the request's own vocabulary ("never includes the Bug itself", "the limit of 50"), matching the two properties the Verdict group already wrote for its own counting rules (Properties 17 and 19).
+
+## Composition of the Autopsy (Requirement 27)
+
+Wide is 1024px and up; narrow is under 768px. Every rule is scoped under `.page[data-screen="specimen"]`, in `specimen.css` (see above); numbers restated here are the ones a browser test measures.
+
+| Criterion | Rule |
+| --- | --- |
+| 27.1 | Head = bar (Requirement 17, unedited) + rule + breadcrumb (14px, data font, 44px link targets) + `<h1>` (`clamp(36px, 4.2vw, 54px)`) + run line (Requirement 18, criterion 3's component, reused: `RunLine` already takes `RunLineParts \| undefined` and is screen-agnostic) |
+| 27.2 | Two columns from 1024px, gap 40px; left column 380px, `position: sticky; top: 24px`; plate frame 380px square (outer frame 380 by 380 with the inner frame, 30px per side), creature 320px, caption/Seal(24px)/count centred |
+| 27.3 | Sections stacked, 44px above each rule, 25px from the rule to content, first section no rule; heading `clamp(26px, 2.5vw, 32px)`; Criterion_Text 26px (kept from the unscoped `.specimen__promise` rule); description 18px |
+| 27.4 | Change box: plate background, 1px rule border, 4px radius, 14px data font; grid rows of 3 columns; struck text and `+` in ember; added rows ink background; horizontal scroll inside the box |
+| 27.5 | Proof: input 300px beside the table from 1024px, stacked under 1024px; table scrolls in its own box |
+| 27.6 | Test box: 1px rule border, 18px padding; Claim sentence bold ember with a cross when not held |
+| 27.7 | At 1280x800, scrolled to top: bottom of `<h1>`, of the whole plate with caption, and of "The promise" above 800px, for a planted bug of the demo, both runs |
+| 27.8 | Narrow: `<h1>`, run line, plate, sections, one column, 16px side padding; creature at most 280px; at 375x812 the `<h1>` and the whole creature frame above 812px |
+| 27.9 | 768 to 1023px: one column, plate not sticky, drawn as at 27.2's box model; page frame side padding and bottom space from Requirement 18, criterion 1 (reused, unscoped to the Verdict only in name — the Autopsy repeats the same numbers in its own `specimen.css` rule, because `verdict.css`'s page-padding rule is scoped to `[data-screen="verdict"]` and does not apply here) |
+| 27.10 | The Star's page at most 2600px tall at 1280x800 and 5200px at 375x812, both demo runs |
+| 27.11 | No horizontal overflow at 375, 768, 1280 for: a planted-bug survivor, a planted-bug killed, a stray survivor, a stray killed, and the page with the longest test name |
+| 27.12 | Prose in IBM Plex Sans under the table above, weight 400, scoped to `.page[data-screen="specimen"]` |
+| 27.13 | `font-variant-ligatures: none` once, on `.page[data-screen="specimen"]` exactly |
+| 27.14 | Every font size at least 14px; no raw colour outside `tokens.css`; no gradient/shadow/filter/`url(` |
+
+The page-padding numbers of criterion 27.9 are restated (not inherited by selector) because `verdict.css`'s `.page[data-screen="verdict"] { padding-left/right/bottom: … }` rule is selector-scoped to the Verdict alone; `specimen.css` declares the same pixel values (16/24/48 side padding at the three breakpoints, 56/96 bottom padding) under its own `.page[data-screen="specimen"]` selector, matching `bar.css`'s existing precedent of giving each of the four screens its own copy of shared numbers rather than a shared class.
+
+## Error handling (Group 4)
+
+| Condition | Handling |
+| --- | --- |
+| No Run | `<h1>` "Bug not found.", the paragraph "no run is loaded.", the foot link only (22.8) |
+| Unknown id | `<h1>` "Bug not found.", the paragraph `No bug with the id "<id>" is in this run.`, the foot link only, no breadcrumb, no plate, no section (22.7). The App sends an unknown id to the Landing_Screen with its notice (sealed `App.test.tsx`, 11.5), so `Bug not found.` is drawn only when `Specimen` is rendered with an id the Run does not hold, which the component tests check. |
+| Bug not counted (ghost or not-counted) | `AutopsyPlate` draws no creature and no frame (23.1); "Tests that say they check it", "What caught it" and "Tests that ran this code and passed" are all absent (they require a planted bug or a specific state) |
+| Mutation_Report has no source for the file | `ChangeBox` kind `"no-source"`: label, "original line unavailable", and the replacement notice when one exists (24.8) |
+| Mutation_Report has source but no replacement | `ChangeBox` kind `"no-replacement"`: removed rows, then "mutated line unavailable" (24.8) |
+| No coverage entry, or entry has no text | "The promise" section absent (23.6) |
+| No witness for the Bug | "The proof" section absent (25.1) |
+| Witness never ran against the Bug (`mutatedOutcome` absent) | "Spec says" line and the confirmation sentence draw; "Bug gives" and the table do not (25.5) |
+| No baseline test claims the criterion | "Tests that say they check it" absent (26.1) |
+| `killingTests` empty for a killed Bug | "What caught it" shows the Timeout/no-names notice instead of the sentence and groups (26.8) |
+| No `coveredBy` for a survivor | "Tests that ran this code and passed" absent (26.9) |
+| `baselineTests` absent from the Verdict_File | the caught-by group text drops the test-count suffix and the kind label; the top sentence is omitted (26.12) |
+
+## Testing strategy (Group 4)
+
+Example tests are `*.test.ts(x)` and property tests `*.property.test.ts`, with the fixed seed of `test/setup.ts`. A property test is never in the same file as an example test (`no-fake-tests.md`). Every test name starts with the criterion id. Each property test carries `// Property <n>: <title>. Validates: Requirements <ids>`.
+
+| File (all new) | Guards |
+| --- | --- |
+| `specimen/autopsy-headline.test.ts`, `autopsy-headline.property.test.ts` (P25) | 22.1, 22.5, 22.6, 22.10 |
+| `specimen/autopsy-breadcrumb.test.ts` | 22.2 to 22.4 |
+| `specimen/autopsy-plate.test.ts` | 23.1 to 23.4, 23.7 |
+| `specimen/autopsy-promise.test.ts` | 23.6 |
+| `specimen/change-box.test.ts`, `change-box.property.test.ts` (P26) | 24.1 to 24.8, 24.11 |
+| `specimen/same-line-strays.test.ts`, `same-line-strays.property.test.ts` (P27) | 24.9 to 24.11 |
+| `specimen/autopsy-proof.test.ts` | 25.1 to 25.6 |
+| `specimen/claim-tests.test.ts`, `claim-tests.property.test.ts` (P28) | 26.1 to 26.4, 26.11 |
+| `specimen/caught-by.test.ts`, `caught-by.property.test.ts` (P29) | 26.5 to 26.8, 26.11, 26.12 |
+| `specimen/covered-by.test.ts` | 26.9 |
+| `screens/Specimen.not-found.test.tsx` (new) | 22.7, 22.8: unknown id, no run; the old 7.10 assertions, same expectations, new file |
+| `screens/Specimen.sections.test.tsx` (new) | each section absent when its data is absent: no witness (25.1), no criterion text (23.6), no claims (26.1), no `coveredBy` (26.9), not-counted bug (23.1) |
+| `screens/Specimen.outcomes.test.tsx` (new) | the distinct outcome texts of 25.4: error, timeout, missing outcome (old 7.4's second test, same three cases, new file) |
+| `screens/Specimen.limits.test.tsx` (new) | the limit of 50 names for killing tests and for covered tests (old 7.5/7.6's "at most 50" tests, new file) |
+| `screens/Specimen.no-source.test.tsx` (new) | the Change box notices without source and without replacement (old 7.11, new file) |
+| `screens/Specimen.breadcrumb.test.tsx` (new) | the two breadcrumb shapes of old 13.15 ("requirement part" / no requirement part), new file |
+| `screens/Specimen.plate.test.tsx` (new) | the plate's creature, caption, Seal and count (old 13.15's plate and old 7.1), new file |
+| `screens/Specimen.change-box.test.tsx` (new) | the Change box's rows, signs and suffixes for a one-line and a multi-line change, new file |
+| `screens/Specimen.claims.test.tsx` (new) | the Test box content: claim/Bug/Others sentences (old 7.5's killed-by list becomes "What caught it"; this file is the new claim-note coverage) |
+| `screens/Specimen.caught-by.test.tsx` (new) | grouped killing tests, kill-class sentence, 51-test truncation (old 7.5's two tests) |
+| `screens/Specimen.covered-by.test.tsx` (new) | the covered-tests list and its truncation (old 7.6's two tests) |
+| `screens/Specimen.title.test.ts` | **stays unchanged** |
+| `test/screens/specimen/eye-tracking.test.tsx` | **stays sealed**; `trackEyes`/`use-eye-tracking.ts` is not touched |
+| `styles/prose-font-scope-specimen.test.ts` (new) | the Autopsy's own "Prose classes" table and its single `font-variant-ligatures` rule, following the pattern `prose-font-scope.test.ts` already set for the Verdict |
+| `test/screens/Verdict.forbidden-words.test.tsx` | **stays sealed**; unaffected, no Verdict text changes |
+| `apps/viewer/e2e/autopsy-polish-layout.e2e.ts` (new) | 22.11, 22.12, 23.8 to 23.10, 24.12, 24.13, 25.7, 25.8, 27.15: both demo runs at 1280px, one test per point 1 to 8 (breadcrumb line, run line, double frame, caption and Seal colours, promise, code box, Same-line rows, proof note and row names) |
+| `apps/viewer/test/screens/Specimen.polish.test.tsx` (new) | the points that change markup: the inner frame wraps the creature and is absent without it (23.8); `data-state` on the caption (23.9); `p.specimen__where` is the first child of `.specimen__change-box` (24.12); the note is the third child of `.specimen__proof-columns` (25.7) |
+
+### Test map of `test/screens/Specimen.test.tsx` (15 tests)
+
+| Test | Replaced by, or "behaviour gone" |
+| --- | --- |
+| 7.1 "shows the creature, species, state label and mutant id" | `Specimen.plate.test.tsx`: `23.1 … the plate holds the creature at specimenPlate, the caption reads "<Species> · <state label>", and the mutant id is the whole text of the breadcrumb's last item` (the id moves from a bare `screen.getByText("m1")` match anywhere on the page to the one element Requirement 22, criterion 4 names) |
+| 7.2 "shows the original and mutated lines with the file path and 1-based line" | `Specimen.change-box.test.tsx`: `24.5 … a one-line change shows the removed and added lines with the file and the 1-based start line in .specimen__where` |
+| 7.3 "shows the criterion id and its full text for a Spec_Mutant" | `specimen/autopsy-promise.test.ts`: `23.6 … the promise line carries the id and the Criterion_Text is the blockquote's whole text` |
+| 7.4 "shows the witness input, the expected value and the value of the mutant" | `specimen/autopsy-proof.test.ts`: `25.2 … the table shows one row per key, and the confirmation sentence is shown` |
+| 7.4 "renders an error class, a timeout and a missing outcome distinctly" | `Specimen.outcomes.test.tsx`: `25.4 … the three outcome kinds render their own distinct text` |
+| 7.5 "lists the killing tests and the kill class of a killed mutant" | `Specimen.caught-by.test.tsx`: `26.5, 26.7 … the killing tests are grouped by file and the kill-class sentence is shown` |
+| 7.5 "lists at most 50 of 51 killing tests" | `Specimen.caught-by.test.tsx`: `26.6 … at most 50 names are shown and the remainder is reported` |
+| 7.6 "lists the tests that ran the code without failing for a survivor" | `Specimen.covered-by.test.tsx`: `26.9 … the covered tests are listed for a survivor` |
+| 7.6 "lists at most 50 covering tests" | `Specimen.covered-by.test.tsx`: `26.9, 26.11 … at most 50 covering tests are shown` |
+| 7.7 "says that no test runs the code of an in-the-dark mutant" | `Specimen.plate.test.tsx`: `22.6 … the State sentence for an in-the-dark bug reads "No test runs this code."` (the old free-floating paragraph is replaced by the headline's own State sentence; the exact phrase was already this one, so no wording changes) |
+| 7.10 "shows the id and a link to the Verdict screen for an unknown id, with no creature" | `Specimen.not-found.test.tsx`: `22.7 … an unknown id shows "Bug not found.", the named paragraph, the link, and no creature, no breadcrumb, no plate, no section` |
+| 7.11 "shows the replacement, path, line and a notice when the report has no source" | `Specimen.no-source.test.tsx`: `24.8 … no source gives the label, the notice, and the replacement when the report holds one` |
+| 7.12 "omits the criterion section when the verdict lacks the criterion" | `Specimen.sections.test.tsx`: `23.6 … the promise section is absent without a coverage entry, and the bug section stays` |
+| 7.12 "omits the criterion section when the criterion has no text" | `Specimen.sections.test.tsx`: `23.6 … the promise section is absent without criterion text` |
+| 7.12 "shows the witness without the mutant's value when mutatedOutcome is absent" | `specimen/autopsy-proof.test.ts`: `25.5 … a witness that never ran against the bug omits "Bug gives" and the table` |
+
+### Test map of `test/screens/Specimen.design.test.tsx` (11 tests)
+
+| Test | Replaced by, or "behaviour gone" |
+| --- | --- |
+| 13.15 "the breadcrumb of a Spec_Mutant has the requirement part" | `Specimen.breadcrumb.test.tsx`: `22.3 … a planted bug's breadcrumb carries "Requirement <n>, <title>"` (text changes from `"requirement 2.1"` to the new `"Requirement <n>, <title>"` form the request's part 2 asks for; **behaviour changed**, not merely moved — see conflict 1 below) |
+| 13.15 "the breadcrumb of a mechanical mutant has no requirement part" | `Specimen.breadcrumb.test.tsx`: `22.3 … an other bug's breadcrumb has no requirement item` |
+| 13.15 "the plate holds the creature and a caption with the Species and the state" | `Specimen.plate.test.tsx`: `23.2 … the caption reads "<Species> · <state label>"` |
+| 13.15 "the promise is a blockquote with the Criterion text" | `specimen/autopsy-promise.test.ts` / `criterion-text.test.tsx` (sealed, unedited: it already opens the Specimen with `.specimen__promise` and reads its whole text; still passes because the class and its whole-text contract do not change) — new behaviour test in `specimen/autopsy-promise.test.ts`: `23.6 …` |
+| 13.15 "the change is one block with a - line and a + line" | `Specimen.change-box.test.tsx`: `24.5 … the removed row carries the "-" sign and the added row the "+" sign` (the `.specimen__mark` element is gone; the sign now lives in `data-sign` and a text column, matching 24.1-24.4's own column layout — **behaviour changed**, see conflict 2) |
+| 13.15 "the witness is three cards: input, the spec demands, the mutant gives" | `specimen/autopsy-proof.test.ts`: `25.1, 25.2 …` (three cards become the shared input block plus a table/two-line form, matching the Landing's own witness presentation — **behaviour changed**, see conflict 3) |
+| 13.15 "a missing witness omits only the witness section" | `Specimen.sections.test.tsx`: `25.1 … the proof section is absent without a witness, the other sections stay` |
+| 13.15 "a missing Criterion text omits only the promise section" | `Specimen.sections.test.tsx`: `23.6 … the promise section is absent without criterion text, the other sections stay` |
+| 13.6 "the h1 is 'The Oathbreaker' for the Spec_Mutant fixture" | behaviour gone: the `<h1>` is no longer the Species name. It is now the State sentence of Requirement 22 ("Promise 2.1 was broken. No test failed." for the fixture's `m6`). Replaced by `specimen/autopsy-headline.test.ts`: `22.1, 22.5 …` |
+| 13.6 "the h1 is 'Specimen not found' for an unknown id" | behaviour gone (text changes to "Bug not found."): replaced by `Specimen.not-found.test.tsx`: `22.7 …` |
+| 13.18 "the creature is drawn at the plate size" | `test/ui/creature-sizes-table.test.ts` (sealed, unedited: its own `m6` render and width/height check already cover this unconditionally) — no new test needed; the behaviour is unchanged |
+
+## Audit against committed tests
+
+Each edit was run against the committed tests of every file it touches, following the pattern of the Verdict group's own audit.
+
+1. **`Specimen.test.tsx` 7.1's `screen.getByText("m1")`.** This sealed test is retired (see the test map), so it imposes no constraint on the new screen; its replacement (`Specimen.plate.test.tsx`) reads the id from the one element the new Requirement 22, criterion 4 names, not from an unscoped text match. No conflict with a surviving sealed test: no other sealed file calls `screen.getByText` on a bare mutant id string outside the two retired files.
+2. **`criterion-text.test.tsx` (sealed, two describe blocks, four tests).** The `SealGrid` block is untouched by this group. The "Specimen promise" block opens the screen with `openSpecimen(text)` and reads `.specimen__promise`'s whole text and its `code` children. `buildPromiseView`/`ThePromise.tsx` keep rendering the Criterion_Text through the same `<CriterionText text={criterionText} />` inside a `<blockquote className="specimen__promise">`, so both tests ("15.6 … backticks", "15.8 … `<b>`") pass unchanged. No conflict.
+3. **`test/ui/creature-sizes-table.test.ts` (sealed).** Its `screens` list renders `<Specimen mutantId="m6" />` directly (not through routing) and checks every `svg` against `PLACE_CONTAINERS`. The new `AutopsyPlate` keeps the creature inside `.specimen__plate` at `specimenPlate`; no other `<svg>` is added anywhere in the Autopsy (decision 9, "The plate, the Same-line stray rows and the Seal" section above). No conflict.
+4. **`test/bestiary/creature.glyph-size-floor.test.ts` line 43 (sealed).** It calls `creature(…, CREATURE_SIZES.specimenPlate)` directly, never through the screen. Unaffected.
+5. **`test/screens/specimen/eye-tracking.test.tsx` (sealed).** It renders `<Specimen mutantId="m1" />` and reads `[data-kind="eye"]` elements and `window.addEventListener`/`removeEventListener` calls. The rewritten `Specimen.tsx` keeps the same `creatureBox` ref, the same `useEffect`/`trackEyes(box, reduced)` call and the same conditional `hasCreature` re-attach logic (decision/"screen assembly" section); `use-eye-tracking.ts` is not edited. No conflict.
+6. **`test/styles/specimen-section-shrink.test.ts` (sealed).** Reads the unscoped `.specimen__section` rule for `min-width: 0`. That rule is not touched (decision 7). No conflict.
+7. **`App.test.tsx` 11.4 "a mutant route with a Run shows the Specimen" (sealed).** Reads `heading() === "specimen"` (the `data-screen` attribute, unchanged) and `screen.getByText("m1")`. The fixture's `m1` is a mechanical mutant (`EqualityOperator`, no `requirement`), so its breadcrumb's last item holds the text `"m1"` — the one element named by criterion 22.4 — and `screen.getByText("m1")` still matches it (the text is still present, now scoped to one element rather than appearing loosely; `getByText` matches an element's own text node regardless of which element it is, as long as exactly one element has that text, which holds here because the breadcrumb id and the headline's "Line n of file was changed." sentence do not repeat the bare string `"m1"` elsewhere). No conflict.
+8. **`test/app/run-context.test.tsx` line 62 (sealed).** Reads a parsed route object `{ kind: "specimen", mutantId: "m1" }` from `parseHashRoute`, never from the screen's own output. Unaffected.
+9. **`test/router/routes.test.ts` (sealed).** Tests `parseHashRoute` only. Unaffected.
+10. **`e2e/bar-layout.e2e.ts`, `e2e/overflow.e2e.ts`, `e2e/reduced-motion.e2e.ts`, `e2e/console-and-network.e2e.ts`, `e2e/screenshots.e2e.ts` (all committed).** Each visits `#/mutant/${NAMED_MUTANT_ID}` (or every route in `buildRouteList`) and asserts only `h1.page__title` is visible and, for a `#/mutant/` route, that `.specimen__section` exists (`screenshots.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts`, `overflow.e2e.ts`) or that the bar's mark/links/rule sit as `bar-layout.e2e.ts` expects (unaffected, since the Autopsy draws the same bar through `ScreenFrame`, unedited). The rewritten screen keeps `.specimen__section` as the class of every section (decision/"screen assembly"), and at least one section is always drawn for the named mutant (`oath-7.4-negative-discount-allowed`, a planted bug with a witness, a promise, killing tests in `after` and strays on its line, so every section renders in at least one of the two demo runs these e2e files exercise through `#/demo/before`). No conflict.
+11. **`e2e/verdict-pages.e2e.ts` line 68, 87 (sealed, Verdict-only).** Reads `.specimen__plate` inside the Verdict's Card (`${PAGE} .specimen__plate` where `PAGE` is the Verdict's scope), not inside the Autopsy screen. The unscoped `.specimen__plate` box model this document keeps (decision 7) is exactly what the Verdict's own scoped override (`verdict.css`'s `.page[data-screen="verdict"] .specimen__plate`) still overrides; this group changes neither rule. No conflict.
+12. **`e2e/verdict-card-layout.e2e.ts` line 156 (sealed, Verdict-only).** Same reasoning: reads `${CARD} .specimen__plate`, the Verdict's own card, unaffected by this group.
+13. **`e2e/verdict-polish-layout.e2e.ts` lines 262 to 285 (sealed).** This test follows a stray link from the Verdict's Strays block and then reads `.specimen__where`, `.specimen__where code` and `.specimen__where span` on the resulting Autopsy page, expecting the file text in the `code` child and the line number in a `span` child. The rewritten `ChangeBox`'s label keeps this exact two-child shape: `<p className="specimen__where"><code>{file}</code> · line <span>{startLine}</span></p>`, matching `.specimen__where code` and `.specimen__where span` precisely (the request's part 7 gives this same label format: `<file> · line <n>`). No conflict; this was the one sealed test that most tightly constrains the Change box's label markup, and the design was written to satisfy it directly rather than adjust it.
+14. **`test/screens/criterion-text.test.tsx` and `test/ui/creature-sizes-table.test.ts` together pin `.specimen__plate`'s and `.specimen__promise`'s class names and inner shapes** exactly as decision 7 and the "screen assembly" section describe; no rule or component touches either class's existing contract.
+15. **`cross-cutting.test.tsx` 10.6 (Tab reachability), 10.5 (creature-link shape and label), 10.10 (20-word sentences), 10.4 (no font-size under 14px), 10.11 (one `h1` per screen), 10.9 (no `<img>`/emoji), 11.9 (no storage).** All run `eachScreen` over the five screens including `#/mutant/m1`. The rewritten screen: keeps exactly one `<h1>`; adds no `.creature-link` (the Autopsy plate uses `Creature` directly, as today, not `CreatureLink`; the Same-line stray row's "Open the autopsy" is a plain `<a>`, not a `.creature-link`, so 10.5's "every creature link... carries a shape and a text label" rule, which only scans `.creature-link` elements, is not newly exercised there — matching the Verdict's own stray links in group 3, which are likewise plain `<a>` elements per that group's conflict 7); every new sentence (the headline, the State sentence, the Claim/Bug/Others sentences, the caught-by sentence, the kill-class sentence, the hidden-count notice) is one short clause of well under 20 words with no exclamation mark; every new class declares no inline font-size under 14px (all sizes in `specimen.css` are 14px, 18px, or `clamp(26px, 2.5vw, 32px)`/`clamp(36px, 4.2vw, 54px)`, whose smallest bound is 26px and 36px); no `<img>` or emoji is introduced; every link and the breadcrumb's `<a>` remain Tab-reachable through the native `tabIndex` of `<a>`/`<li>` text (no new non-interactive element claims a `tabindex`); no storage or cookie write is added. No conflict.
+16. **`class-rules.test.ts` (sealed).** Every new class used in a `className` (`specimen__caption`, `specimen__seal-line`, `specimen__seal-text`, `specimen__failed-count`, `specimen__change-box`, `specimen__change-row`, `specimen__where` (existing), `specimen__same-line-sentence`, `specimen__same-line-state`, `specimen__proof-columns`, `specimen__proof-opening`, `specimen__claim-intro`, `specimen__test-box`, `specimen__test-file`, `specimen__test-name`, `specimen__claim-sentence`, `specimen__claim-ids`, `specimen__claim-note`, `specimen__caught-sentence`, `specimen__kill-class-note`, `specimen__no-names`, `specimen__hidden-note`, `specimen__layout`, `specimen__plate-column`) gets a rule in `specimen.css` in the same commit that introduces the class, following this test's "every class name in a className has a selector" rule. No conflict, by construction.
+17. **`no-inline-style.test.ts` (sealed).** No new `.tsx` under `src` writes a `style` attribute; every size and colour in the design comes from a class rule in `specimen.css`. No conflict.
+18. **`frame-rules.test.ts`, `shrink-and-scroll.test.ts` (sealed, general, not scoped to one screen's classes).** New rules that declare `flex`/`flex-basis`/`grid-column` under `.page[data-screen="specimen"]` (the two-column layout, the proof columns) also declare `min-width: 0` or a non-`visible` overflow in the same selector, following the same discipline group 3's rules used (`.specimen__layout`, `.specimen__proof-columns > *` all get `min-width: 0`). The new `white-space: pre`/`pre-wrap` rule on the Change box's text column declares `overflow-wrap: anywhere`, satisfying `shrink-and-scroll.test.ts`'s pre/pre-wrap check. No font size under 14px is introduced (`frame-rules.test.ts` 10.4). No creature container exceeds 320px (`frame-rules.test.ts` 13.18; the plate stays 320px, the Same-line stray row has no creature at all). No conflict.
+19. **`verdict-retired-classes.test.ts` (sealed, Verdict-only).** Scans for the retired Verdict panel/strip/legend/run-bar classes. This group adds no class matching that pattern. No conflict.
+20. **`tokens.test.ts`, `tokens.design.test.ts`, `no-raw-colour.test.ts`, `amber-only-lock-log.test.ts`, `hunt-blocked-colour.test.ts`, `plain-nowrap.test.ts` (all sealed, general).** No new raw colour, no new `--amber` use, no change to the Hunt or the Plain_View. No conflict.
+21. **`prose-font-scope.test.ts` (sealed).** Its own assertions (`PLEX`, `MONO`, `DISPLAY`, the Verdict-only `VERDICT_PROSE`/`VERDICT_DISPLAY`/`VERDICT_DATA` lists, and the generic "every rule scoped under `.page[data-screen="..."]`" check) read the full set of style sheets. Every new rule this group adds matches that generic check (`^\.page\[data-screen="[a-z-]+"\] \S`, which `specimen` satisfies as well as `verdict` and `landing`), weights 400/600 only, no `font` shorthand, no raw colour, and font sizes at or above 14px (`specimen.css`'s smallest prose size is 14px for the Change box's own data-font text, and 16/18px for the prose table's classes). The sealed file's own `VERDICT_PROSE`/`VERDICT_DISPLAY`/`VERDICT_DATA` constants name only Verdict classes, so no Autopsy class is checked against them and none is newly excluded; its one assertion that scans *all* `prose` rules for the generic scope pattern is satisfied because every new rule's selector starts with `.page[data-screen="specimen"] `. No conflict: the Autopsy needs no edit to this file and no replacement of it, unlike the Verdict group, which had to retire and rewrite it because the Verdict was its *second* screen to use the prose token and the sealed file's first assertion enumerated the Landing's selector literally. Here, the generic assertion already covers a third screen without modification. The Autopsy's own table is checked by the new `prose-font-scope-specimen.test.ts` instead of by editing the sealed file, so nothing sealed is touched.
+22. **`screenshots.e2e.ts`, `reduced-motion.e2e.ts`, `console-and-network.e2e.ts`, `overflow.e2e.ts` second pass.** Re-examined for the *reduced-motion* assertion specifically: these files toggle `prefers-reduced-motion` and expect the same elements visible. `specimen.css` declares no `transition` or `animation` anywhere (decision 10), so the global reduced-motion rule in `motion.css` (unedited) continues to zero out only what little exists (the creature's own erase animation, unaffected by this group). No conflict.
+
+The points of the polish (Requirements 22.7, 22.11, 22.12, 23.7 to 23.10, 24.12, 24.13, 25.7, 25.8 and 27.15) continue the numbering:
+
+23. **`autopsy-layout.e2e.ts` 27.2 and 27.9 read `.specimen__creature` as 380 by 380 with the creature 320.** A design that made `.specimen__creature` the inner frame (370 wide) would fail them. *Correction:* `.specimen__creature` is the outer frame, and the inner frame is a new child, `.specimen__creature-inner`.
+24. **`Specimen.plate.test.tsx` 23.2 and 23.7.** 23.2 finds one element whose own text is the whole caption, and 23.7 requires `childElementCount` 0 on `.specimen__caption`, `.specimen__seal-text` and `.specimen__failed-count`. The mockup's split caption (Species in bone, state word in ember) is blocked by both. *Correction:* the whole caption is ember and bold for a survivor, chosen by `data-state`, and the two assertions are named for the owner. They are not edited.
+25. **`Specimen.change-box.test.tsx` 24.3 and `verdict-polish-layout.e2e.ts` (the reads of `.specimen__where`, `.specimen__where code`, `.specimen__where span`); `autopsy-layout.e2e.ts` 27.4.** The label keeps its tag, class and children and moves inside the box as its first child. 27.4 reads the border, background and `overflow-x` of `.specimen__change-box`, so that class becomes the container of the label and the rows.
+26. **`Specimen.proof.test.tsx` 25.1 and `autopsy-layout.e2e.ts` 27.5.** 25.1 reads the order (input, table, note) by `querySelector`, and moving the note into `.specimen__proof-columns` keeps it. 27.5 reads `> :first-child` and `> :nth-child(2)`, and the note is the third child. The Landing tests `witness-dom.test.tsx` and `landing-witness-layout.e2e.ts` are not touched, because `WitnessTable.tsx` and `WitnessBlock` do not change.
+27. **`specimen-retired-classes.test.ts` 28.4** requires rules for `.specimen__plate`, `.specimen__plate figcaption`, `.specimen__promise` and `.specimen__where`. The unscoped rules stay, and the Autopsy overrides are scoped under `.page[data-screen="specimen"]`.
+28. **`prose-font-scope.test.ts`, `prose-font-scope-specimen.test.ts` and `autopsy-prose-font.e2e.ts`.** The new classes `specimen__creature-inner` and `specimen__change-rows` carry no prose text, so they are not added to the table "Prose classes of the Autopsy". The rules added for `.verdict__run-line` and `.verdict__spec-name` are in the data font, as in the Verdict.
+29. **`autopsy-pages.e2e.ts` (the not-counted bug has no frame box).** The inner frame is absent with the creature, and `.specimen__creature:empty` stays `display: none`.
+30. **`autopsy-pages.e2e.ts` holds no browser test of an unknown id.** The line of task 26.2 that lists one is addressed in the task notes, not here.
+31. **The heights of Requirement 27 (criteria 7, 8 and 10) stay met.** The plate stays 380 high, the code box adds one label row of 14px text, and the Same-line rows add 24px of padding each. The task measures them with the committed `autopsy-pages.e2e.ts` and `autopsy-layout.e2e.ts`.
+
+## Points completed where the request was silent
+
+- **The breadcrumb's requirement-title item changes its text from `"requirement 2.1"` (today's lower-case, bare criterion id) to `"Requirement <n>, <title>"`.** The request's part 2 gives this new form directly ("`Requirement <n>, <title>` for a planted bug when the Run holds the title"), and Requirement 22, criterion 3 confirms it. This is a deliberate behaviour change the two retired Specimen tests fixed under the old wording; it is named in the retirement table (conflict-equivalent 1) rather than silently reconciled, because `no-fake-tests.md` forbids weakening a sealed assertion to make an old test pass — the correct action, taken here, is to retire the test and write its replacement against the new, required text.
+- **The old three-card witness layout (`"input"`, `"The spec demands"`, `"The mutant gives"`) is replaced by the shared Landing-style input-block-plus-table.** The request's part 8 asks for "the input and the table of the Landing (the same components...)", so this is not left open; the design reuses `witnessCall`/`witnessView` and extracts `WitnessTable`/`WitnessInput` rather than inventing new markup, which is the most direct reading of "the same components."
+- **The exact class names of every new element** (`specimen__caption`, `specimen__change-row`, `specimen__test-box`, and the rest) are the design's own choice, following the existing `specimen__<noun>` convention; the request does not name them, and no sealed test constrains any name this document introduces (the audit above checks this explicitly for each sealed file).
+- **Where `buildCaughtBy` groups a killing-test id with no `::`** (criterion 26.6's "A killing test whose id holds no `::` SHALL be in a group whose text is `<file> · K of its M tests`" is ambiguous about what "file" means for such an id): this design reads the *whole id* as both the group key and the group's "file" text, so the group's heading becomes `` `${id} · K of its M tests` `` with `M` equal to the count of baseline tests whose id also has no `::` and equals that same id (effectively a group of one, matching the criterion's literal wording that such an id "SHALL be in a group" without further splitting). This affects no committed test and no demo-run data (every baseline test id in both demo runs' fixtures contains `::`), so it is recorded here as a completed ambiguity rather than raised as an open question.
+- **`specimen.css`'s import position** (after `verdict.css`, before `motion.css`) is the design's own choice, following the precedent `verdict.css` set relative to `bar.css` and `screens.css`; no criterion fixes an import order, and no test reads `main.tsx`'s import list.
+
+## Pull-request grouping: Group 4
+
+One pull request. Order of the work: the two-file deletion (Requirement 29, criterion 1, its own commit, deletions only); the pure functions, one task per section (headline and breadcrumb; plate and promise; Change box and Same-line strays; proof; claim tests; caught-by and covered-by); the screen assembly (`specimen-view.ts` rewrite, `Specimen.tsx` rewrite, `Breadcrumb.tsx`, `AutopsyPlate.tsx`); the shared `WitnessTable`/`WitnessInput` extraction (its own task, touching `WitnessBlock.tsx` only to call the extracted components, with a diff that proves the Landing's own DOM is unchanged); the new style sheet `specimen.css` and the removal of the superseded rules from `screens.css`/`layout.css`, in the same commit as the components that need them, split by section as the Verdict group split its own composition commits; the prose rules and `prose-font-scope-specimen.test.ts`; the browser tests of Requirement 27's numbers; a checkpoint with no commit. A task that needs more than six source files is split, following the convention of groups 1 to 3. Files outside `apps/viewer`, `.kiro/specs/bestiary-story` and `.kiro/steering/bestiary.md` are not changed, and no task in this group touches `bestiary.md`.
