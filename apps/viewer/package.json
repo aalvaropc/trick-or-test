@@ -17,7 +17,7 @@
     "@fontsource/jetbrains-mono": "5.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "trick-or-test": "0.0.0"
+    "trick-or-test": "0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

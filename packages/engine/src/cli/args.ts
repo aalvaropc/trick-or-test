@@ -22,6 +22,7 @@ export const USAGE_TEXT = `Usage: trick-or-test <command> [options]
 Commands:
   run                 Attack one spec and write the report, verdict and history
   measure             Same as run, writing the results into --output
+  init                Write the agents, steering, lock hooks and MCP registration into a project
 
 Options:
   --since <ref>       Restrict mechanical mutants to ranges changed since a git ref
