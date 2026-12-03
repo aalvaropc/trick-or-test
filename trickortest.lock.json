@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {
+      "path": "examples/pricing",
+      "testFolders": ["test"],
+      "files": ["packages/engine/launcher/lock-launch.mjs"]
+    }
+  ]
+}

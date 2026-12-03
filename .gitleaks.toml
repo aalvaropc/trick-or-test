@@ -1,0 +1,13 @@
+# Gitleaks keeps its default rules. One narrow exception: trickortest.manifest.json records the
+# SHA-256 of each locked file, keyed by its path, so a path such as examples/pricing/test/api.test.ts
+# followed by a 64-character hex hash looks like an API key to the generic-api-key rule. A finding is
+# ignored only when it is in that file AND its value is a lowercase SHA-256; anything else is reported.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SHA-256 hashes in the lock manifest"
+condition = "AND"
+paths = ['''^trickortest\.manifest\.json$''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{64}$''']
