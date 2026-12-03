@@ -110,3 +110,32 @@ export const runCut = (
   rejected: { shown: number; total: number },
 ): string =>
   `Cut: ${unguarded.shown} of ${unguarded.total} unguarded criteria and ${rejected.shown} of ${rejected.total} rejected shown; call show_mutant of one id for more.`;
+
+// --- list_survivors and show_mutant: the last run ---
+
+export const noRun = (verdictFile: string): string =>
+  `There is no run yet: ${verdictFile} does not exist.`;
+export const NEXT_NO_RUN = 'Call run_mutants({ scope: "promises" }).';
+export const NEXT_RUN_FILES_INVALID =
+  'Call run_mutants({ scope: "promises" }) to write the run files again, or tell the user.';
+export const NEXT_STALE =
+  'The results are older than the files: call run_mutants({ scope: "promises" }) first.';
+export const nextShowShort = (id: string): string => `Call show_mutant({ id: "${id}" }).`;
+export const noSurvivor = (kind: string): string =>
+  `No survivor of the kind ${kind} in the last run. Tell the user.`;
+export const listCut = (shown: number, total: number): string =>
+  `Showing ${shown} of ${total}; call show_mutant of one id for its details, or list_survivors with a smaller limit for a shorter answer.`;
+
+export const unknownMutant = (id: string): string => `Unknown mutant '${id}' in the last run.`;
+export const NEXT_UNKNOWN_MUTANT = 'Call list_survivors({ kind: "promise" }) to see the ids.';
+export const nextWriteSuggested = (path: string): string =>
+  `Write suggestedTest.code as the new file ${path}, run it, then call run_mutants({ scope: "promises" }).`;
+export const nextWriteFromWitness = (mutantFile: string, path: string): string =>
+  `The suggested test did not fit: write a test for the witness in ${mutantFile} as the new file ${path}, run it, then call run_mutants({ scope: "promises" }).`;
+export const nextNoSuggestion = (field: string): string =>
+  `There is no suggested test: buildWitnessTest refused the field ${field} of the witness. Tell the user.`;
+export const NEXT_MECHANICAL_SURVIVOR =
+  'Write a new test file that fails with this change, run it, then call run_mutants({ scope: "all" }).';
+export const nextKilled = (n: number): string =>
+  `This mutant is killed by ${n} test(s). Call list_survivors({ kind: "promise" }) to find a survivor.`;
+export const NEXT_REJECTED = "This spec mutant was rejected and counts nowhere: tell the user.";
