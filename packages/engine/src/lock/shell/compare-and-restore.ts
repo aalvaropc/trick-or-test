@@ -416,8 +416,11 @@ const readFound = (path: string, kind: "file" | "symlink"): Result<Buffer | stri
   }
 };
 
-/** The fact of a `scripts.test` key: the hash of the value and of the whole package.json. */
-const testScriptFact = (path: string): { fact: FileFact; value?: string } => {
+/**
+ * The fact of a `scripts.test` key: the hash of the value and of the whole package.json. Exported
+ * for the read-only Lock_View of the MCP server (mcp-server Requirement 10.1).
+ */
+export const testScriptFact = (path: string): { fact: FileFact; value?: string } => {
   let bytes: Buffer;
   try {
     bytes = readFileSync(path);

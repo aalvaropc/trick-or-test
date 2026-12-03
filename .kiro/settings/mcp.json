@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "trickortest": {
+      "command": "node",
+      "args": [
+        "packages/engine/dist/mcp/server.js",
+        "--project",
+        "examples/pricing",
+        "--spec",
+        "cart-pricing"
+      ],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

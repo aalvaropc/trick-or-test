@@ -31,6 +31,12 @@ export type SuiteResult = {
    * `files[k].tests[i]`; empty for a file-level failure. Always set by the real runner.
    */
   readonly testTitles?: readonly (readonly (readonly string[])[])[];
+  /**
+   * Parallel to `files`: `failureMessages[k][i]` is the first failure message of
+   * `files[k].tests[i]`, or null when Vitest gave none (mcp-server Requirement 8.4). For a
+   * file-level failure it is the message of the file. Always set by the real runner.
+   */
+  readonly failureMessages?: readonly (readonly (string | null)[])[];
 };
 
 export type SuiteRunOptions = {
@@ -49,6 +55,7 @@ const reportSchema = z.object({
     z.object({
       name: z.string(),
       status: z.string(),
+      message: z.string().optional(),
       assertionResults: z.array(
         z.object({
           fullName: z.string(),
@@ -56,6 +63,7 @@ const reportSchema = z.object({
           title: z.string(),
           status: z.string(),
           location: z.object({ line: z.number().int().positive() }).optional(),
+          failureMessages: z.array(z.string()).nullish(),
         }),
       ),
     }),
@@ -189,7 +197,12 @@ export const SuiteRunner = {
           ? [[]]
           : file.assertionResults.map((test) => [...test.ancestorTitles, test.title]),
       );
-      return ok({ durationMs, files, testTitles });
+      const failureMessages = parsed.data.testResults.map((file) =>
+        file.assertionResults.length === 0 && fileLevelFailures.has(file.name)
+          ? [file.message ?? null]
+          : file.assertionResults.map((test) => test.failureMessages?.[0] ?? null),
+      );
+      return ok({ durationMs, files, testTitles, failureMessages });
     } finally {
       await rm(outDir, { recursive: true, force: true });
     }

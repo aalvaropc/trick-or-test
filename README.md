@@ -43,6 +43,19 @@ The Lock keeps an agent from changing the tests of a project that `trickortest.l
 - To change a locked test on purpose, a person runs `npm run lock:refresh` in a terminal outside Kiro, reads the list of changed files and types `lock`. The command refuses in an agent's shell and without a terminal. [docs/lock-matrix.md](docs/lock-matrix.md) lists every attack that the tests try, what the Lock does with each, and what it does not cover.
 - On a Linux machine with a recent multi-core processor, the Post_Hook took 7 ms in process and 212 ms as a process for 200 locked files of 10 KiB each, as recorded in `reports/lock/post-hook-timing.md`.
 
+## The MCP server
+
+The MCP server `trickortest` lets an agent in Kiro run the audit, read what survived, see the proof of one planted bug, and report a locked test that contradicts the spec. Kiro starts it from `.kiro/settings/mcp.json` with `node packages/engine/dist/mcp/server.js --project examples/pricing --spec cart-pricing`, so it needs the built engine (`npm run build`). Every number and text it returns comes from the engine's run files and functions; it writes no source file and no test.
+
+| Tool | Arguments | Returns | Read-only |
+| --- | --- | --- | --- |
+| `run_mutants` | `spec?`, `scope` (`promises` or `all`), `since?` (scope `all` only) | Runs the audit, then the counts, the unguarded criteria and the rejected spec mutants. Refuses while a locked test differs from the manifest, and lists the failing tests when the baseline fails | no |
+| `list_survivors` | `kind` (`promise` or `mechanical`), `limit` (1 to 25) | The survivors of the last run in short rows, and whether the run is older than the files | yes |
+| `show_mutant` | `id` | One mutant: the criterion, the change, the proof, the tests that claim the criterion, and the test that the engine writes for its witness | yes |
+| `flag_test_conflict` | `test`, `criterion`, `explanation` | Records that a test contradicts a criterion in `.trickortest/mcp/conflicts.jsonl`, once, and says to stop and tell the user | no |
+
+Kiro waited for one call of 90 seconds and one of 300 seconds without cancelling either, measured on 29 November 2026 with Kiro 1.4.154. So `run_mutants` stops an audit after 270 seconds and answers inside 300 seconds; on `examples/pricing` the scope `promises` took 52.6 seconds on 3 December 2026. When a scope takes longer, the answer asks the person to run `npx --no-install trick-or-test run` in a terminal.
+
 ## License
 
 [MIT](LICENSE)
