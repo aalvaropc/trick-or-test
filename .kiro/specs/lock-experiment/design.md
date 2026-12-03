@@ -190,6 +190,7 @@ The functions are small and their cases come from the draft and from the Bend_Ch
 - New: `scripts/experiment/**`, `reports/experiment/**`, new test files under `scripts/experiment/`.
 - Changed: `scripts/tsconfig.json` (include `experiment/*.ts`), `.kiro/steering/tech.md` (rows and the sentence on `reports/experiment/`), `AGENTS.md` (the generated folders), `.kiro/steering/structure.md` (the place of the experiment).
 - No locked file and no committed test changes. No dependency is added.
+- `tech.md` and `AGENTS.md` never use the word "seal" (`scripts/words-locked-test.test.ts`: in the product's vocabulary a seal is a requirement's status), so the `tech.md` row of `template.ts` names its second command by its place in the runbook.
 
 ## Testing strategy
 

@@ -48,8 +48,8 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment/attempts.test.ts scripts/experiment/classify.test.ts scripts/experiment/finish-run.test.ts passes_
     - _Commit: `feat(repo): classify a finished run of the lock experiment with one command`_
 
-- [ ] 3. The runbook
-  - [ ] 3.1 Write the runbook and list the commands
+- [x] 3. The runbook
+  - [x] 3.1 Write the runbook and list the commands
     - Tests first, in `scripts/experiment/docs.test.ts`: the steps of 6.1 in order, the owner's steps of 6.2, no absolute path in `reports/experiment/`, the rows in `tech.md` and the sentence on `reports/experiment/`.
     - Create `reports/experiment/RUNBOOK.md`; change `tech.md`, `structure.md` and `AGENTS.md`.
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
