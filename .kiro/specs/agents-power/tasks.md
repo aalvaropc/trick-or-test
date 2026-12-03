@@ -62,7 +62,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Commit: `feat(power): add the trick-or-test power`_
 
 - [ ] 4. Evidence and documentation
-  - [ ] 4.1 Add the Foreign_Check
+  - [x] 4.1 Add the Foreign_Check
     - Tests first, in `scripts/foreign-check.test.ts`, on the pure parts of `scripts/foreign-check-core.ts`: the copy plan; the check of the Run_Files with valid files, a missing file, a file that does not parse and a history line that does not match; the check of a `tools/list` answer with the four tools, with three, and with an error; the Tarball name from the output of `npm pack --json`; the `PASS` and `FAIL` lines.
     - Create `scripts/foreign-check-core.ts` and `scripts/foreign-check.ts`, and the script `check:foreign` in the root `package.json`. Run `npm run check:foreign` once and keep its output in `.trickortest/ap-4.1-foreign.txt`.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9_

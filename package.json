@@ -27,7 +27,8 @@
     "demo": "node scripts/demo.ts",
     "lock:refresh": "npm run build -w trick-or-test && node packages/engine/dist/hooks/lock-refresh.js",
     "lock:matrix": "node scripts/lock-matrix.ts",
-    "lock:timing": "node scripts/lock-timing.ts"
+    "lock:timing": "node scripts/lock-timing.ts",
+    "check:foreign": "node scripts/foreign-check.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",

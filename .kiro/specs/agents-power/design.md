@@ -192,6 +192,8 @@ The version is read at run time by the MCP server and written into each run's me
 7. `node node_modules/trick-or-test/dist/cli/main.js init`, then check the Target_Paths and parse `trickortest.lock.json` with `lockConfigSchema` of the installed Package.
 8. Start `node node_modules/trick-or-test/dist/mcp/server.js --project .`, write `initialize`, `notifications/initialized` and `tools/list` as JSON-RPC lines, read the answer to `tools/list`, close stdin.
 
+Every child runs with the Node of the script: npm through `process.execPath` and `npm_execpath` (set by `npm run`; plain `npm` otherwise), and the folder of that Node first on `PATH`, so that `node_modules/.bin/trick-or-test` starts it too. A version manager that pins the Node version per folder would otherwise pick another Node for a folder outside the repository: on 3 December 2026 the global npm 11.20.0 of Node 23.10.0 failed there with `Cannot read properties of null (reading 'edgesOut')`, and the npm of the repository's Node 26.13.1 installed the same Tarball.
+
 `scripts/foreign-check-core.ts` holds the pure parts: `copyPlan()`, `checkRunFiles(texts, schemas)`, `checkToolList(message)`, `parsePackOutput(stdout)` and `formatStep(step)`. Their tests are `scripts/foreign-check.test.ts`.
 
 The Foreign_Folder is under the operating system's temporary folder, not `.trickortest/`, because a project inside this repository would resolve packages from the repository's `node_modules` and prove nothing.
