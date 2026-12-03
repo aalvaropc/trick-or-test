@@ -568,9 +568,16 @@
   color: var(--bone-dim);
 }
 
-/* All twenty-eight, at list size (61.10) */
+/* All twenty-eight, at list size (61.10). A table element laid out by its rows, which are grids. */
 .page[data-screen="bestiary"] .bestiary__grid {
+  display: block;
+  width: 100%;
   margin-top: 24px;
+  border-collapse: collapse;
+}
+
+.page[data-screen="bestiary"] .bestiary__grid-group {
+  display: block;
 }
 
 .page[data-screen="bestiary"] .bestiary__grid-row {
@@ -582,27 +589,40 @@
   border-top: 1px solid var(--rule);
 }
 
-.page[data-screen="bestiary"] .bestiary__grid-row:last-child {
-  border-bottom: 1px solid var(--rule);
-}
-
 .page[data-screen="bestiary"] .bestiary__grid-row--head {
   align-items: end;
   padding-top: 0;
   border-top: 0;
 }
 
+.page[data-screen="bestiary"] tbody > .bestiary__grid-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
 .page[data-screen="bestiary"] .bestiary__grid-name {
   grid-column: 1 / -1;
+  padding: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 22px;
   line-height: 1.2;
+  text-align: left;
   color: var(--bone);
 }
 
 .page[data-screen="bestiary"] .bestiary__grid-corner {
   display: none;
+  padding: 0;
+}
+
+.page[data-screen="bestiary"] .bestiary__grid-head {
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.page[data-screen="bestiary"] .bestiary__grid-cell {
+  padding: 0;
 }
 
 .page[data-screen="bestiary"] .bestiary__grid-head .bestiary__state {

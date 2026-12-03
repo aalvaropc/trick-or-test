@@ -1362,7 +1362,7 @@ Conventions for every task:
   - _Validation: `npm test -w trick-or-test-viewer -- test/styles/bestiary-rules.test.ts test/styles/frame-rules.test.ts test/styles/prose-font-scope.test.ts` passes_
 
 - [ ] 65. The screen
-  - [ ] 65.1 The four blocks
+  - [x] 65.1 The four blocks
     - Tests first, in `apps/viewer/test/screens/bestiary/BestiaryBlocks.test.tsx`: each block drawn from `buildBestiaryView` with the `before` and `after` Demo_Runs and with no Run (the headings and lines, the Reading plate with its marks and key, the seven entries and their facts, the four cards, the 28 cells of the grid, the plates at 320 px and 48 px, no glyph in an Illustration, the visible text, the forbidden words, the 20 words and no exclamation mark outside code).
     - Then write `apps/viewer/src/screens/bestiary/BestiaryParts.tsx` (the plate, the State label, the chip and the Glyph rule) and `apps/viewer/src/screens/bestiary/BestiaryBlocks.tsx` (the four blocks). No route, no screen id and no `ScreenFrame` yet, so this task needs neither task 58 nor task 59.
     - _Requirements: 58.1, 59.2, 60.1, 60.5, 60.6, 60.7, 61.15, 62.1, 62.2_
