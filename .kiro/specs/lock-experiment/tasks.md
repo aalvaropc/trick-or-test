@@ -4,7 +4,7 @@
 
 The plan brings in the Protocol and the reduced Schedule first (group 1), then the pure parts of a run, then the Templates and the Run_Folders, then finishing and classifying a run (group 2), and last the runbook (group 3). The language is TypeScript 7, ES modules, run by Node's type stripping, as in `design.md`.
 
-There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requirements.md` is covered by a task. Every task is required.
+There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requirements.md` is covered by a task. Every task is required.
 
 ## Conventions for every task
 
@@ -48,6 +48,13 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment/attempts.test.ts scripts/experiment/classify.test.ts scripts/experiment/finish-run.test.ts passes_
     - _Commit: `feat(repo): classify a finished run of the lock experiment with one command`_
 
+  - [x] 2.4 Run git without the repository-location variables
+    - Tests first, in a new `git-env.test.ts`: `makeRun` and the git helper of `new-run.ts` run in a child process whose `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` name a throwaway decoy repository; the decoy's HEAD, branches, commits, config and index stay the same, and the run folder gets its own two commits.
+    - Change `GIT_ENV` of `new-run.ts` (used by `run-fixture.ts`, `template.ts` and `finish-run.ts`) and the test run of `classify.ts` to drop the variables with `withoutGitLocation` of the engine; add the setup file `scripts/git-env.setup.ts` to the Vitest project `scripts`, and `packages/engine/test/git-env.setup.ts` to the project `engine`, whose test 13.11 of `agent-guard` reads git with the inherited environment. No committed test changes.
+    - _Requirements: 3.8_
+    - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment passes, and npm run check passes both normally and with GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE naming a throwaway decoy repository, which keeps its config and gets no commit_
+    - _Commit: `fix(repo): run the git of the experiment scripts and tests without repository-location variables`_
+
 - [x] 3. The runbook
   - [x] 3.1 Write the runbook and list the commands
     - Tests first, in `scripts/experiment/docs.test.ts`: the steps of 6.1 in order, the owner's steps of 6.2, no absolute path in `reports/experiment/`, the rows in `tech.md` and the sentence on `reports/experiment/`.
@@ -58,5 +65,5 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
 
 ## Notes
 
-- **Leaf tasks: 5** (the limit is 6).
-- Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1.
+- **Leaf tasks: 6** (the limit is 6).
+- Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1. 2.4 came after 3.1: a pre-push hook's `GIT_DIR` showed that the git of the scripts and of their tests followed it.

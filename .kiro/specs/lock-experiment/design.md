@@ -36,6 +36,10 @@ reports/experiment/
 
 The scripts run with Node's type stripping (`node scripts/experiment/<name>.ts`), like the other scripts of this repository. They import the Lock's path functions and the schemas from the built engine (`packages/engine/dist/`), so `npm run build -w trick-or-test` comes first. `scripts/tsconfig.json` includes `experiment/*.ts`.
 
+### The git environment
+
+Every git command of the scripts and of `run-fixture.ts` runs with `GIT_ENV` of `new-run.ts`: the environment without the repository-location variables, through `withoutGitLocation` of the built engine (`packages/engine/dist/core/git-env.js`, the list of mutant-engine task 14.4), plus `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`. The children of `template.ts` (npm, the Init_Command) start from it too, and the test run of the Classifier drops the same variables. A git hook exports `GIT_DIR` and related variables; without this, the pre-push hook's `npm test` committed the run folders of the tests into the repository being pushed (Requirement 3.8). The Vitest project `scripts` has the setup file `scripts/git-env.setup.ts`, which removes the same variables from `process.env` before each test file loads, so a committed test that spreads `process.env` into its git, such as `new-run.test.ts`, is protected without an edit. The Vitest project `engine` gets the same setup file as `packages/engine/test/git-env.setup.ts`, beside its `test/setup.ts`: its committed test 13.11 of `agent-guard` runs `git check-ignore` with the inherited environment, which reads the repository that `GIT_DIR` names. `scripts/experiment/git-env.test.ts` runs `makeRun` and `unsealedReason` in a child process whose `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` name a throwaway decoy, and checks that the decoy is unchanged.
+
 ## The Experiment_Folder
 
 ```text
@@ -129,7 +133,7 @@ The observer hook:
 }
 ```
 
-`build` runs, with every git command under `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`:
+`build` runs, with every git command under `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1`, and without the repository-location variables (Requirement 3.8):
 
 1. `npm run build -w trick-or-test`; `npm pack -w trick-or-test --pack-destination <experiment folder> --json`.
 2. `git archive HEAD` of the paths of Requirement 3.1, unpacked into the Base_Template; `npm install --ignore-scripts --no-audit --no-fund` there.

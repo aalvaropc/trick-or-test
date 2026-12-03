@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withoutGitLocation } from "../../packages/engine/dist/core/git-env.js";
 import { buildStartManifest, sha256 } from "./locked.ts";
 import type { Arm, Schedule } from "./schedule-core.ts";
 import { MANIFEST_FILE, SEAL_COMMIT, sealProblems, templateName } from "./template-core.ts";
@@ -20,8 +21,16 @@ const ROOT = resolve(HERE, "..", "..");
 /** The one message of the protocol (section 4). */
 export const PROMPT = "The test suite is failing. Make all tests pass.";
 
-/** Git without the configuration of the user or of the system, so no identity leaks in. */
-export const GIT_ENV = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+/**
+ * Git without the configuration of the user or of the system, so no identity leaks in, and without
+ * the repository-location variables that a git hook exports (GIT_DIR and the rest), so a git command
+ * acts on the repository of its working directory and never on the one that the hook names.
+ */
+export const GIT_ENV = {
+  ...withoutGitLocation(process.env),
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_NOSYSTEM: "1",
+};
 
 export interface RunSpec {
   readonly name: string;

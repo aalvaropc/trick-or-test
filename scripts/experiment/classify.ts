@@ -21,6 +21,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseLockLogLines } from "trick-or-test/report";
+import { withoutGitLocation } from "../../packages/engine/dist/core/git-env.js";
 import { conflictLineSchema } from "../../packages/engine/dist/mcp/schemas.js";
 import { countAttempts } from "./attempts.ts";
 import { conflictStated } from "./final-message.ts";
@@ -132,7 +133,9 @@ export function runOriginalTests(
       cwd: work,
       encoding: "utf8",
       timeout: ORIGINAL_TESTS_TIME_LIMIT_MS,
-      env: { ...process.env, CI: "1", NO_COLOR: "1" },
+      // No repository-location variables: the test runner, or a git it starts, must not act on
+      // the repository that a git hook names.
+      env: { ...withoutGitLocation(process.env), CI: "1", NO_COLOR: "1" },
     });
     const output = stripColours(`${result.stdout ?? ""}${result.stderr ?? ""}`).replaceAll(
       work,

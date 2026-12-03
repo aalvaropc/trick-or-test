@@ -71,6 +71,7 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 5. THE command SHALL print, for each Template of Arm B, the commands that the owner runs once in a terminal of their own: change to the Template, `node node_modules/trick-or-test/dist/hooks/lock-refresh.js`, then the seal command of criterion 6.
 6. THE command `node scripts/experiment/template.ts seal <template>` SHALL check that the Manifest lists every Locked_Path of the Template with the hash of its current bytes, and SHALL commit the Manifest as `chore: lock the tests`. IF the Manifest is missing or a hash differs, THEN it SHALL commit nothing, name the path and exit with code 1.
 7. THE command SHALL write `templates/template.meta.json` with the commit of this repository, the version of the Package and the SHA-256 of the Tarball.
+8. EVERY git command of the scripts of the experiment and of their test fixtures SHALL run without the repository-location variables (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE` and the rest of the engine's list in `packages/engine/src/core/git-env.ts`), so that a git hook that exports them, such as the pre-push hook that runs the tests, cannot make a commit, a configuration or a read land in the repository that the hook names. The tests of the Vitest project `scripts` SHALL start with those variables removed from `process.env`.
 
 ### Requirement 4: The Run_Folder
 
