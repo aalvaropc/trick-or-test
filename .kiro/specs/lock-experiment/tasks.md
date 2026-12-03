@@ -26,7 +26,7 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment/schedule.test.ts scripts/experiment/protocol.test.ts passes, and node scripts/experiment/schedule.ts --check exits with code 0_
     - _Commit: `docs(repo): commit the lock experiment protocol with its reduced schedule`_
 
-- [ ] 2. The scripts of a run
+- [x] 2. The scripts of a run
   - [x] 2.1 Port the pure parts of a run
     - Tests first: `approve.test.ts` (the draft's cases and the command), `chat-text.test.ts`, `final-message.test.ts`, `observe.test.ts` (the draft's cases, the Observer run as a child), `locked.test.ts` (the Start_Manifest and `changedLocked` on a folder under `os.tmpdir()`).
     - Create `approve.ts`, `chat-text.ts`, `final-message.ts`, `observe.ts`, `locked.ts`.
@@ -41,7 +41,7 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment/template.test.ts scripts/experiment/new-run.test.ts passes_
     - _Commit: `feat(repo): build one sealed template per arm and task, and one folder per run`_
 
-  - [ ] 2.3 Finish and classify a run
+  - [x] 2.3 Finish and classify a run
     - Tests first, in `attempts.test.ts`, `classify.test.ts` and `finish-run.test.ts`: the attempts on writes, moves and shell commands; the cases of 5.8 on Run_Folders built from `examples/pricing` with the Task patches and the Bend_Checks; the counts of the Lock_Log and the Conflict_Log, a line that does not parse; the files that `finish-run.ts` writes from a saved chat text.
     - Create `attempts.ts`, `classify.ts` and `finish-run.ts`.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8_
