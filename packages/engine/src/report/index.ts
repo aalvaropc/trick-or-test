@@ -67,3 +67,19 @@ export type {
 } from "../core/types.js";
 export type { WitnessTestError } from "../core/witness-test.js";
 export { buildWitnessTest } from "../core/witness-test.js";
+export type { LockConfig, LockProject } from "./lock-config.js";
+export { lockConfigSchema, lockProjectSchema } from "./lock-config.js";
+export type {
+  LockLogAction,
+  LockLogLine,
+  LockLogLineError,
+  LockLogParseResult,
+} from "./lock-log.js";
+export {
+  lockLogActionSchema,
+  lockLogLineSchema,
+  parseLockLogLines,
+  serializeLockLogLine,
+} from "./lock-log.js";
+export type { Manifest } from "./lock-manifest.js";
+export { manifestSchema } from "./lock-manifest.js";

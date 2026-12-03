@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lock: restore changed locked files",
+      "description": "Restores a changed locked file from the lock store after any tool call.",
+      "trigger": "PostToolUse",
+      "matcher": "*",
+      "action": {
+        "type": "command",
+        "command": "node packages/engine/launcher/lock-launch.mjs lock-post"
+      },
+      "timeout": 10
+    }
+  ]
+}

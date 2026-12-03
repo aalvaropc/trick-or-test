@@ -43,9 +43,9 @@ Rules for every task in this repository, for AI agents and people alike. Kiro lo
 
 ## Never
 
-- Edit a sealed test (a test file already committed) to make it pass. See `.kiro/steering/no-fake-tests.md`.
+- Edit a committed test file in any package, to make it pass or for any other reason. A new test goes in a new file. Where a project is listed in `trickortest.lock.json` the Lock enforces this and the file is called a locked test. See `.kiro/steering/no-fake-tests.md`.
 - Edit generated files by hand: `reports/`, `apps/viewer/public/demo/`, `package-lock.json`.
 - Read or write secrets. `.env*`, `*.pem` and `*.key` are listed in `.kiroignore`.
 - Write absolute paths from your machine into code, tests or docs. Use relative paths, or `/tmp/...` in tests.
 - Add a dependency without pinning it and explaining why in the commit body.
-- Write or edit files through shell commands (`sed -i`, `cat > file`, `python -c`, heredocs). Use the file editing tools, so every change is a reviewable diff and passes through the hooks that guard sealed tests.
+- Write or edit files through shell commands (`sed -i`, `cat > file`, `python -c`, heredocs). Use the file editing tools, so every change is a reviewable diff and passes through the hooks that guard locked tests.

@@ -1,0 +1,1 @@
+{"session_id":"sess_00000000-0000-4000-8000-000000000000","hook_event_name":"PreToolUse","cwd":"/proj","tool_name":"smart_relocate","tool_input":{"sourcePath":".trickortest/measure/a.txt","destinationPath":".trickortest/measure/b.txt"}}
