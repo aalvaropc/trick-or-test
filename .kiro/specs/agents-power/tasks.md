@@ -22,8 +22,8 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
 
 ## Tasks
 
-- [ ] 1. The agents
-  - [ ] 1.1 Write the agents `smith` and `hunter`
+- [x] 1. The agents
+  - [x] 1.1 Write the agents `smith` and `hunter`
     - Tests first, in `scripts/kiro-agents.test.ts`: it reads `.kiro/agents/smith.md` and `.kiro/agents/hunter.md`, splits the front matter (one `key: value` per line, JSON values for `tools` and `permissions`) from the body, and checks the keys, the tools, the rules, the prompt length, the names of the tools and files in the prompt, the forbidden and required sentences, and the `Done when` paragraph at the end. It also checks that `.kiro/agents/` holds no other file.
     - Create the two Agent_Files as `design.md` shows.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
