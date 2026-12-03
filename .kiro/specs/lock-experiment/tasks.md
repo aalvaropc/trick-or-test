@@ -34,7 +34,7 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment passes_
     - _Commit: `feat(repo): add the approval rule, the chat cuts, the observer and the locked list of the experiment`_
 
-  - [ ] 2.2 Build the Templates and the Run_Folders
+  - [x] 2.2 Build the Templates and the Run_Folders
     - Tests first, in `template.test.ts` and `new-run.test.ts`: the observer hook text and its relative paths, the `.gitignore`, the owner's steps for the four Templates of Arm B, `sealProblems` (no Manifest, a wrong hash, a missing Locked_Path, the `test` script, all good), the run names from the Schedule, a refusal on an existing Run_Folder and on an unsealed Template, and the files of a new Run_Folder made from a small sealed Template under `os.tmpdir()`.
     - Create `template-core.ts`, `template.ts` and `new-run.ts`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3_
