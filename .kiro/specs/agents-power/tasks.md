@@ -47,9 +47,9 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Commit: `feat(engine): add the init command that writes the install set into a project`_
 
 - [ ] 3. The Package and the Power
-  - [ ] 3.1 Make the Package ready to publish
+  - [x] 3.1 Make the Package ready to publish
     - Tests first, in `scripts/npm-package.test.ts`: the fields of `packages/engine/package.json`, no install script, no `private`; `npm pack --dry-run --json -w trick-or-test` lists only allowed files and at least the required ones outside `power/`; `README.md` names each item of 6.4 and holds no percentage or count of a run; `LICENSE` equals the root `LICENSE`; no file of the Package (outside `dist/`) holds `npx`.
-    - Change `packages/engine/package.json`; create `packages/engine/README.md` and `packages/engine/LICENSE` with the file tools.
+    - Change `packages/engine/package.json`; create `packages/engine/README.md` and `packages/engine/LICENSE` with the file tools. The viewer pins the workspace engine at its exact version, so `apps/viewer/package.json` moves from `0.0.0` to `0.1.0` with it, and `npm install --package-lock-only --ignore-scripts` updates those two lines of `package-lock.json` and nothing else.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/npm-package.test.ts passes_
     - _Commit: `feat(engine): prepare the trick-or-test package for npm`_

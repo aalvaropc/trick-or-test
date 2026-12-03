@@ -1,8 +1,25 @@
 {
   "name": "trick-or-test",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Mutation-testing engine that audits the tests behind every promise in a Kiro spec.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aalvaropc/trick-or-test.git",
+    "directory": "packages/engine"
+  },
+  "homepage": "https://aalvaropc.github.io/trick-or-test/",
+  "bugs": "https://github.com/aalvaropc/trick-or-test/issues",
+  "keywords": [
+    "mutation-testing",
+    "kiro",
+    "spec",
+    "vitest",
+    "stryker",
+    "mcp",
+    "ai-agents",
+    "testing"
+  ],
   "type": "module",
   "bin": {
     "trick-or-test": "./dist/cli/main.js"
@@ -18,7 +35,10 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "launcher/lock-launch.mjs",
+    "power",
+    "templates"
   ],
   "engines": {
     "node": ">=22.12"
