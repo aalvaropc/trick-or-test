@@ -1337,7 +1337,7 @@ Conventions for every task:
   - _Requirements: 62.5, 62.8_
   - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/species.test.ts test/bestiary/species.property.test.ts` still passes unedited_
 
-- [ ] 61. The body texts of `LEGEND_TEXT`
+- [x] 61. The body texts of `LEGEND_TEXT`
   - Test first, in the new file `apps/viewer/test/bestiary/legend-body.test.ts`: `62.5` the four bodies, and `LEGEND_TEXT[species].body` equal to the column "Body" of `bestiary.md` for the seven Species. Seen to fail on the four stale bodies.
   - Then change the bodies of Borderling, Miscount, Impostor and Unclassified in `apps/viewer/src/bestiary/counts.ts`, and nothing else.
   - _Requirements: 62.4, 62.5_
