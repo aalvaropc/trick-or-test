@@ -24,7 +24,10 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "measure": "npm run build -w trick-or-test && trick-or-test measure --project examples/pricing --spec cart-pricing --output reports",
     "guard": "node scripts/guard.ts",
-    "demo": "node scripts/demo.ts"
+    "demo": "node scripts/demo.ts",
+    "lock:refresh": "npm run build -w trick-or-test && node packages/engine/dist/hooks/lock-refresh.js",
+    "lock:matrix": "node scripts/lock-matrix.ts",
+    "lock:timing": "node scripts/lock-timing.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
@@ -34,7 +37,8 @@
     "@vitest/coverage-v8": "5.1.0",
     "lefthook": "2.2.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "zod": "4.6.7"
   },
   "overrides": {
     "@stryker-mutator/core": {

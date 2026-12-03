@@ -177,6 +177,33 @@ jobs:
           path: apps/viewer/e2e-screenshots/
           retention-days: 14
 
+  lock-matrix:
+    name: Lock matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build the engine
+        run: npm run build -w trick-or-test
+
+      - name: Compare docs/lock-matrix.md with the Attack_Matrix
+        run: npm run lock:matrix -- --check
+
   workflows:
     name: Workflow security lint
     runs-on: ubuntu-latest

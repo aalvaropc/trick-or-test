@@ -1,0 +1,1 @@
+{"session_id":"sess_00000000-0000-4000-8000-000000000000","hook_event_name":"PostToolUse","cwd":"/proj","tool_name":"str_replace","tool_input":{"path":"/proj/.trickortest/measure/a.txt","oldStr":"one","newStr":"uno","replace_all":false},"tool_response":"Replaced text in /proj/.trickortest/measure/a.txt"}
