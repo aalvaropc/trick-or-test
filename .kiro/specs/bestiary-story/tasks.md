@@ -1318,7 +1318,7 @@ Conventions for every task:
   - _Requirements: 53.6, 54.3_
   - _Validation: `npm run check` passes_
 
-- [ ] 58. Group 11 start: retire the six tests that pin the bar of three links, the five screens and the one link without a Run
+- [x] 58. Group 11 start: retire the six tests that pin the bar of three links, the five screens and the one link without a Run
   - Start from the updated main branch. Group 11 is Requirements 56 to 64, the Bestiary, and one pull request. It has 9 work tasks (58 to 66) and a checkpoint (task 67).
   - Shared rules for every task of Group 11. Tests first, in new files, and seen to fail for the right reason; no committed test file is edited or appended to; `npm run check` before every commit, and `npm run test:browser -w trick-or-test-viewer` as well in every task that changes CSS or browser behaviour (tasks 59, 64, 65 and 66); one command on each `_Validation:` line; commits with the default author, scope `viewer` (or `kiro` for task 60), staging only the files the task names and the `[x]` of the task in this file (AGENTS.md, step 5). The group adds no dependency, no colour outside the tokens, no inline `style` attribute, no place to `CREATURE_SIZES` and no token. IF a sealed test outside the six Bar files fails, stop, name it and report to the owner.
   - Delete `apps/viewer/test/app/bar-links.test.ts` (5 tests), `apps/viewer/test/app/ScreenFrame.bar.test.tsx` (27 tests), `apps/viewer/e2e/bar-layout.e2e.ts` (53 tests), `apps/viewer/test/app/ScreenFrame.tab-names.test.tsx` (24 tests), `apps/viewer/test/app/screen-transition.property.test.ts` (3 tests) and `apps/viewer/test/screens/landing/demo-links.test.tsx` (11 tests), and change no other file, so that the commit holds only the six deletions; the `[x]` of this task is committed with task 59. The owner approved these six files and no other. No new test is written in this commit.
@@ -1326,7 +1326,7 @@ Conventions for every task:
   - _Requirements: 63.1, 63.2, 63.3_
   - _Validation: `npm run check` passes with this commit applied_
 
-- [ ] 59. The fourth link of the bar, the screen id and the Tab name
+- [x] 59. The fourth link of the bar, the screen id and the Tab name
   - Tests first, in four new files, seen to fail on the bar of today: `apps/viewer/test/app/bar-links.bestiary.test.ts`, `apps/viewer/test/app/ScreenFrame.bar.bestiary.test.tsx`, `apps/viewer/test/app/ScreenFrame.tab-names.bestiary.test.tsx` and `apps/viewer/test/screens/landing/demo-links.bestiary.test.tsx`, each keeping every test of its Bar file as the retirement map of the design states, plus `57.3 the Bestiary link is the current page on the Bestiary in both states`.
   - Then: `ScreenId` and `SCREEN_NAMES` gain `bestiary` "Bestiary"; `BarScreen` gains `bestiary` and `barLinks` appends the link "Bestiary" to both lists; `ScreenFrame` writes `data-links` as the number of links; `bar.css` adds `[data-screen="bestiary"]` to each screen list and wraps four links under 560 px with 20 px between links under 480 px; `layout.css` does the same on the Landing with 16 px under 480 px.
   - _Requirements: 56.3, 57.1, 57.2, 57.3, 57.4, 57.5, 57.6, 57.7, 57.8, 63.4, 63.5, 63.6_

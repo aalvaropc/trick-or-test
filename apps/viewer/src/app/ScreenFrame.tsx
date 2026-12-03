@@ -2,7 +2,7 @@ import { type ReactNode, useEffect } from "react";
 import { barLinks } from "./bar-links.js";
 import { useRun } from "./run-context.js";
 
-export type ScreenId = "landing" | "verdict" | "specimen" | "hunt" | "plain";
+export type ScreenId = "landing" | "verdict" | "specimen" | "hunt" | "plain" | "bestiary";
 
 /** The Tab names, the words the visitor sees. They feed the document title only, never the `<h1>` (13.6). */
 export const SCREEN_NAMES: Record<ScreenId, string> = {
@@ -11,6 +11,7 @@ export const SCREEN_NAMES: Record<ScreenId, string> = {
   specimen: "Autopsy",
   hunt: "History",
   plain: "Plain view",
+  bestiary: "Bestiary",
 };
 
 const APP_NAME = "Trick or Test";
@@ -49,7 +50,7 @@ export function ScreenFrame({
     <div className="page" data-screen={screen}>
       <header
         className="page__header"
-        data-links={links.length === 1 ? "1" : "3"}
+        data-links={String(links.length)}
         data-eyebrow={eyebrow === undefined || eyebrow === null ? undefined : "true"}
       >
         <p className="page__mark">
