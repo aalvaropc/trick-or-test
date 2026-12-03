@@ -190,7 +190,7 @@ There are 30 leaf tasks (the limit is 30), and no requirement id is deferred. Th
     - _Validation: npm run build -w trick-or-test && npx vitest run --project engine packages/engine/test/lock/attack-matrix.layer1.test.ts passes (with `LOCK_MATRIX=1` in front of `npx` in outcome (b))_
     - _Commit: `test(engine): add the decoy project and the layer 1 attack vectors`_
 
-  - [ ] 6.3 Add the Layer 2 Vectors 7 to 13 and 22
+  - [x] 6.3 Add the Layer 2 Vectors 7 to 13 and 22
     - Tests first in `packages/engine/test/lock/attack-matrix.layer2.test.ts`, one `it` per Vector, named `14.4 vector <n> <name> is denied` (or `asked` for 8): `sed -i` naming the file (7), `sed -i` with a glob over the Test_Folder (8: the `ask` JSON with the glob as target, exit 0, nothing on STDERR, 14.8), `mv` (9), `rm` (10), `echo x | tee` (11), redirect `>` (12), `git checkout -- <file>` (13), and `npm run lock:refresh` by `execute_bash` (22: the 9.5 text with `lock:refresh` as the path). Denied Vectors assert exit 2, STDERR text, nothing on STDOUT and a byte-identical Decoy (14.7). Use the helpers of task 6.2 without editing them, add this file's constants as `packages/engine/test/helpers/vector-table-layer2.ts`, and call `recordVector` for each Vector. Apply the "behaviour already exists" rule of the conventions to see each test fail once.
     - _Requirements: 14.1, 14.4, 14.7, 14.8, 14.12, 14.15_
     - _Validation: npm run build -w trick-or-test && npx vitest run --project engine packages/engine/test/lock/attack-matrix.layer2.test.ts passes (with `LOCK_MATRIX=1` in front of `npx` in outcome (b) of task 6.2)_
