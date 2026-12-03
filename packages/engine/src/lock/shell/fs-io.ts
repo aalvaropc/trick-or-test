@@ -2,6 +2,7 @@
 // zod schema, and writes by temporary file and rename (agent-guard design, "Modules").
 import { createHash, randomBytes } from "node:crypto";
 import {
+  type Dirent,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -17,6 +18,7 @@ import type { z } from "zod";
 import { type LockConfig, lockConfigSchema } from "../../report/lock-config.js";
 import { LOCK_CONFIG_PATH } from "../core/lock-paths.js";
 import type { FileFact } from "../core/manifest.js";
+import { joinPath, normalizePath } from "../core/posix-path.js";
 import { err, ok, type Result } from "../core/result.js";
 
 /** The SHA-256 of bytes, or of the UTF-8 bytes of a text, as lowercase hex. */
@@ -161,6 +163,37 @@ export const writeFileAtomic = (path: string, data: string | Uint8Array): Result
     }
     return err(`${path}: ${describeError(error)}`);
   }
+};
+
+/**
+ * The regular files below a folder of the Lock_Root, as sorted paths relative to it, at any
+ * depth. Links are not followed, folders whose name is in `skip` are not entered, and a folder
+ * that does not exist has no files (Requirement 1.2, 1.12).
+ */
+export const listRegularFiles = (
+  lockRoot: string,
+  folder: string,
+  skip: ReadonlySet<string> = new Set(),
+): string[] => {
+  const found: string[] = [];
+  const visit = (relative: string): void => {
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(joinPath(lockRoot, relative), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const path = relative === "." ? entry.name : `${relative}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (!skip.has(entry.name)) visit(path);
+      } else if (entry.isFile()) {
+        found.push(path);
+      }
+    }
+  };
+  visit(normalizePath(folder));
+  return found.sort();
 };
 
 /** Removes a file; a file that is not there is not a failure. */

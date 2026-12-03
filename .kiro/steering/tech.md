@@ -34,6 +34,7 @@ Decisions behind this stack are recorded in `docs/decisions/`. Do not change a c
 | `npm run test:e2e -w trick-or-test` | Runs the engine end-to-end test (slow, about two minutes) |
 | `npm run measure`                 | Builds the engine and attacks `examples/pricing` with the `cart-pricing` spec, writing `reports/`. Files in `reports/` are generated only by this command and are never edited by hand |
 | `npm run demo`                    | Builds the engine, then generates the two demo runs in `apps/viewer/public/demo/before` and `.../after` with `measure`. Files there are generated only by this command and are never edited by hand |
+| `npm run lock:refresh`            | A person only. Builds the engine, lists the Closure of the Lock, asks for the word `lock`, then writes the Manifest, the Manifest_Copy and the Store. It refuses in an agent's shell and without a terminal. The agent does not run it |
 | `npm run dev -w trick-or-test-viewer` | Builds the engine first, then starts the viewer dev server |
 | `npm run build -w trick-or-test-viewer` | Builds the engine first, then type-checks and builds the viewer |
 | `npm run preview -w trick-or-test-viewer` | Builds the engine first, then serves the built viewer locally |

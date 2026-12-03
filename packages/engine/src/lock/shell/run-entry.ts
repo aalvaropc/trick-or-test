@@ -10,7 +10,7 @@ const errorCode = (error: unknown): string | undefined =>
   (error as { readonly code?: string } | undefined)?.code;
 
 /** Writes all of the text, retrying a pipe that is full for the moment. */
-const writeAll = (fd: number, text: string): void => {
+export const writeAll = (fd: number, text: string): void => {
   const bytes = Buffer.from(text, "utf8");
   let offset = 0;
   let retries = 0;
