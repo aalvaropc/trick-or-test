@@ -25,7 +25,8 @@
     "measure": "npm run build -w trick-or-test && trick-or-test measure --project examples/pricing --spec cart-pricing --output reports",
     "guard": "node scripts/guard.ts",
     "demo": "node scripts/demo.ts",
-    "lock:refresh": "npm run build -w trick-or-test && node packages/engine/dist/hooks/lock-refresh.js"
+    "lock:refresh": "npm run build -w trick-or-test && node packages/engine/dist/hooks/lock-refresh.js",
+    "lock:matrix": "node scripts/lock-matrix.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
