@@ -151,6 +151,40 @@ export const parseToolArgs = <T extends ToolName>(
   return ok(value);
 };
 
+/** The one argument of the Audit_Child: what to audit. */
+export const auditRequestSchema = z.strictObject({
+  project: z.string().min(1),
+  spec: z.string().min(1),
+  scope: z.enum(["spec-only", "full"]),
+  since: z.string().min(1).optional(),
+});
+export type AuditRequest = z.output<typeof auditRequestSchema>;
+
+const failureSchema = z.strictObject({ file: z.string(), name: z.string(), message: z.string() });
+const engineErrorSchema = z.strictObject({
+  message: z.string(),
+  file: z.string().optional(),
+  field: z.string().optional(),
+});
+
+/** The one line of JSON that the Audit_Child prints. */
+export const auditLineSchema = z.union([
+  z.strictObject({ schemaVersion: z.literal(1), ok: z.literal(true) }),
+  z.strictObject({
+    schemaVersion: z.literal(1),
+    ok: z.literal(false),
+    kind: z.literal("baseline-failed"),
+    failures: z.array(failureSchema),
+  }),
+  z.strictObject({
+    schemaVersion: z.literal(1),
+    ok: z.literal(false),
+    kind: z.literal("engine-failed"),
+    errors: z.array(engineErrorSchema),
+  }),
+]);
+export type AuditLine = z.output<typeof auditLineSchema>;
+
 export interface ServerArgs {
   readonly project?: string;
   readonly spec?: string;

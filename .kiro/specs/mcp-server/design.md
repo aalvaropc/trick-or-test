@@ -59,7 +59,7 @@ flowchart TB
 | `src/mcp/run-files.ts` | imperative (new) | `readRunFiles(outputDir)`: reads and parses the Verdict_File and the Mutation_Report with `verdictSchema` and `mutationReportSchema`, or returns an error that names the file and the field. `inputMtimes(projectRoot, outputDir, requirementsPath)`: the modification times of the Input_Files. |
 | `src/mcp/lock-view.ts` | imperative, read only (new) | `readLockView(lockRoot, projectRoot)`: the Lock_Config through `readLockConfig`, the Manifest through `readJsonFile` and `manifestSchema`, the facts through `fileFact` and `testScriptFact`, and `diffAgainstManifest`. |
 | `src/mcp/state.ts` | imperative (new) | The Baseline_Failure_Record and the Conflict_Log in `.trickortest/mcp/`, the append under `withLockFile` (the mutex of the Lock, on the path `.trickortest/mcp/mcp.lock`). |
-| `src/mcp/audit-runner.ts` | imperative (new) | `runAuditChild(request, { deadlineMs, childPath, runner })`: starts the Audit_Child through `createProcessRunner({ graceMs: 10000 })` with `timeoutMs`, parses its one line with zod. |
+| `src/mcp/audit-runner.ts` | imperative (new) | `runAuditChild(request, { deadlineMs, childPath, graceMs })`: starts the Audit_Child through `createProcessRunner({ graceMs: 10000 })`, sends SIGTERM through its `killAll` when the deadline passes, parses its one line with zod. |
 | `src/mcp/audit-child.ts` | entry point (new) | Built to `dist/mcp/audit-child.js`. Reads its request from `argv[2]`, installs the shutdown handler of `cli/shutdown.ts`, calls `runAudit` with `createDefaultDeps()`, prints one line of JSON and exits with 0. Imports no SDK. |
 | `src/mcp/context.ts` | imperative (new) | The server context: the Server_Root, the Target_Project, the Lock_Root, the Default_Spec, the `busy` flag, and the dependencies that tests replace (the Audit_Runner above all). |
 | `src/mcp/tools/run-mutants.ts`, `list-survivors.ts`, `show-mutant.ts`, `flag-test-conflict.ts` | handlers (new) | `(args: unknown, ctx) => Promise<ToolResult>`, where `ToolResult` is `{ structured, text, isError }`. They import no SDK, so tests call them in process. |
@@ -89,7 +89,7 @@ The engine package `exports` and `bin` do not change. The power of a later spec 
 | `failingTests[].message` | `SuiteResult.failureMessages` (Vitest's `failureMessages`) through `baselineFailures` | new (1.1) |
 | `failingTests[].locked` | membership in the Manifest, through the Lock_View | exists (Lock) |
 | `error.message` of `engine-failed` | the texts the CLI prints: `formatLoadError`, `formatMechanicalError`, `formatSpecError`, `formatReportError` (private in `cli/main.ts` today), moved into `formatAuditFailure` | moved (1.1) |
-| `timed-out` | `ProcessRunner.run` with `timeoutMs` (`adapters/process-runner.ts`), `installShutdown` (`cli/shutdown.ts`), `removeLeftoverSandboxes` (`adapters/sandbox.ts`) | exists; the Audit_Child is new (2.2) |
+| `timed-out` | `createProcessRunner` and its `killAll("SIGTERM")` (`adapters/process-runner.ts`), `installShutdown` (`cli/shutdown.ts`), `removeLeftoverSandboxes` (`adapters/sandbox.ts`) | exists; the Audit_Child is new (2.2) |
 
 ### `list_survivors`
 
@@ -230,7 +230,7 @@ The request of the child is one argument, JSON: `{ "project": <absolute path>, "
 {"schemaVersion":1,"ok":false,"kind":"engine-failed","messages":["…"]}
 ```
 
-`runAuditChild` starts `process.execPath` with the child path through `createProcessRunner({ graceMs: 10_000 })`, `cwd` the Target_Project, and `timeoutMs` the time that is left of the Run_Deadline. It parses the last line of standard output with zod. A child that ended without a valid line, or with a code other than 0, becomes `engine-failed` with the last line of its standard error. `timedOut` from the process runner becomes `timed-out`. The constant `RUN_DEADLINE_MS = 270_000` lives in `audit-runner.ts`. Tests pass a small deadline and a child path of their own.
+`runAuditChild` starts `process.execPath` with the child path through `createProcessRunner({ graceMs: 10_000 })`, with `cwd` the Target_Project. It does not use the `timeoutMs` of the process runner, which sends SIGKILL at once and would leave the child no time to stop its own children. Instead its own timer calls `killAll("SIGTERM")` when the time that is left of the Run_Deadline has passed, and `killAll` sends SIGKILL after the grace time. It parses the last line of standard output with zod. A child that ended without a valid line, or with a code other than 0, becomes `engine-failed` with the last line of its standard error. A child stopped by the timer becomes `timed-out`. The constant `RUN_DEADLINE_MS = 270_000` lives in `audit-runner.ts`. Tests pass a small deadline and a child path of their own.
 
 ### The server entry (`src/mcp/server.ts`) and its registration
 
