@@ -13,10 +13,17 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { historyRecordSchema, mutationReportSchema, verdictSchema } from "trick-or-test/report";
-import { checkHuntRunFiles, RUN_FILES, SURVIVOR, type Texts } from "./demo-after-core.ts";
+import {
+  checkHuntRunFiles,
+  checkViewerFacts,
+  RUN_FILES,
+  SURVIVOR,
+  type Texts,
+} from "./demo-after-core.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEMO_AFTER = join("apps", "viewer", "public", "demo", "after");
+const DEMO_BEFORE_HISTORY = join("apps", "viewer", "public", "demo", "before", "history.jsonl");
 const USAGE = "Usage: node scripts/demo-after.ts <folder> [--to <folder>] [--dry-run]";
 
 export function main(argv: readonly string[]): number {
@@ -52,6 +59,14 @@ export function main(argv: readonly string[]): number {
   });
   if (!check.ok) {
     console.error(`${check.file}: ${check.reason}`);
+    return 1;
+  }
+  const viewer = checkViewerFacts(texts, readFileSync(join(ROOT, DEMO_BEFORE_HISTORY), "utf8"));
+  if (!viewer.ok) {
+    console.error(`${viewer.file}: ${viewer.reason}`);
+    console.error(
+      "Those viewer tests are committed: keep the current demo after and ask the owner.",
+    );
     return 1;
   }
   console.log(`${SURVIVOR}: ${check.survivorStatus}`);

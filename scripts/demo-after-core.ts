@@ -86,3 +86,45 @@ export const checkHuntRunFiles = (texts: Texts, schemas: RunSchemas): Check => {
   }
   return { ok: true, survivorStatus: survivor.status };
 };
+
+const MACHINE_PATH = /\/home\/|\/Users\/|\/tmp\/|(?<![A-Za-z0-9])[A-Za-z]:[\\/]|\.trickortest/;
+const nonBlank = (text: string): string[] => text.split("\n").filter((line) => line.trim() !== "");
+
+/**
+ * What the committed tests of the viewer (`apps/viewer/test/demo/demo-files.test.ts`) hold for the
+ * demo "after": two history lines, the first equal to the "before" line (14.7); the survivor 7.4
+ * killed and newly killed in the second line (14.9); no machine path and no `.trickortest`
+ * (14.10). Run after `checkHuntRunFiles`, on texts that parse.
+ */
+export const checkViewerFacts = (texts: Texts, beforeHistory: string): Check => {
+  for (const name of RUN_FILES) {
+    if (MACHINE_PATH.test(texts[name] ?? "")) {
+      return fail(name, "it holds a machine path or .trickortest (viewer test 14.10)");
+    }
+  }
+  const lines = nonBlank(texts["history.jsonl"] ?? "");
+  const before = nonBlank(beforeHistory);
+  if (lines.length !== 2 || before.length !== 1 || lines[0] !== before[0]) {
+    return fail(
+      "history.jsonl",
+      "it must have exactly two lines, the first equal to the before line (viewer test 14.7)",
+    );
+  }
+  const report = JSON.parse(texts["mutation-report.json"] ?? "{}") as {
+    files?: Record<string, { mutants: { id: string; status: string }[] }>;
+  };
+  const status = Object.values(report.files ?? {})
+    .flatMap((file) => file.mutants)
+    .find((mutant) => mutant.id === SURVIVOR)?.status;
+  if (status !== "Killed") {
+    return fail("mutation-report.json", `${SURVIVOR} is ${status}, not Killed (viewer test 14.9)`);
+  }
+  const second = JSON.parse(lines[1] ?? "{}") as { newlyKilledIds?: string[] };
+  if (!(second.newlyKilledIds ?? []).includes(SURVIVOR)) {
+    return fail(
+      "history.jsonl",
+      `the second line does not list ${SURVIVOR} in newlyKilledIds (viewer test 14.9)`,
+    );
+  }
+  return { ok: true, survivorStatus: status };
+};

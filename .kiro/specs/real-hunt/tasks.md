@@ -16,6 +16,13 @@ There are 2 leaf tasks. Every criterion of `requirements.md` is covered by a tas
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/demo-after.test.ts scripts/demo.test.ts passes_
     - _Commit: `feat(repo): check and copy the run files of a real hunt into the demo after`_
 
+  - [x] 1.3 Check what the viewer's committed tests hold for the demo after
+    - Tests first, in a new file `scripts/demo-after-viewer.test.ts`: the committed demo passes; a history of one or three lines, a first line that differs from the "before" line, 7.4 not killed, 7.4 not in `newlyKilledIds` of the second line, and a machine path each fail with the file and the viewer test named; the command refuses such a set and writes nothing.
+    - Add `checkViewerFacts` to `scripts/demo-after-core.ts` and call it in `scripts/demo-after.ts`.
+    - _Requirements: 2.7_
+    - _Validation: npx vitest run --project scripts scripts/demo-after-viewer.test.ts scripts/demo-after.test.ts passes_
+    - _Commit: `feat(repo): refuse hunt run files that the viewer's demo tests would reject`_
+
   - [ ] 1.2 Write the Hunt_Runbook
     - Tests first, in `scripts/hunt-runbook.test.ts`.
     - Create `reports/hunt/RUNBOOK.md`.
