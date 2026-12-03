@@ -1332,7 +1332,7 @@ Conventions for every task:
   - _Requirements: 56.3, 57.1, 57.2, 57.3, 57.4, 57.5, 57.6, 57.7, 57.8, 63.4, 63.5, 63.6_
   - _Validation: `npm test -w trick-or-test-viewer -- test/app/bar-links.bestiary.test.ts test/app/ScreenFrame.bar.bestiary.test.tsx test/app/ScreenFrame.tab-names.bestiary.test.tsx test/screens/landing/demo-links.bestiary.test.tsx` passes_
 
-- [ ] 60. The column "Body" of the steering file
+- [x] 60. The column "Body" of the steering file
   - Edit `.kiro/steering/bestiary.md`: the Body cells of Borderling, Miscount and Impostor become "A crab, wide and low on a dashed line, one claw across it", "A rising chain of five beads, one eye larger" and "A disc on two legs with a dashed twin behind it". No other cell or line changes, so `species.test.ts` and `species.property.test.ts` pass unedited. Scope `kiro`.
   - _Requirements: 62.5, 62.8_
   - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/species.test.ts test/bestiary/species.property.test.ts` still passes unedited_

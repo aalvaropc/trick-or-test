@@ -22,11 +22,11 @@ The viewer looks like a naturalist's field book of monsters: ink engravings on a
 
 | Species      | Mutators (`mutatorName`)                                                      | Body                                                                 | Glyph shown                                  |
 | ------------ | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| Borderling   | EqualityOperator                                                              | Thin, stretched along a horizontal boundary line, one limb across it | The comparison operator                      |
-| Miscount     | ArithmeticOperator, UpdateOperator, UnaryOperator, AssignmentOperator         | Lopsided: a different number of limbs or eyes on each side           | The arithmetic operator                      |
+| Borderling   | EqualityOperator                                                              | A crab, wide and low on a dashed line, one claw across it            | The comparison operator                      |
+| Miscount     | ArithmeticOperator, UpdateOperator, UnaryOperator, AssignmentOperator         | A rising chain of five beads, one eye larger                         | The arithmetic operator                      |
 | Two-Face     | ConditionalExpression, LogicalOperator, BooleanLiteral                        | Two faces looking opposite ways                                      | `&&`, `\|\|`, `true` or `false`              |
 | Hollow       | BlockStatement, ArrayDeclaration, ObjectLiteral, StringLiteral, ArrowFunction | An outline with an empty ribcage                                     | `{}`, `[]` or `""`                           |
-| Impostor     | MethodExpression, Regex, OptionalChaining                                     | A body holding a mask slightly off its face                          | The swapped call, for example `min` to `max` |
+| Impostor     | MethodExpression, Regex, OptionalChaining                                     | A disc on two legs with a dashed twin behind it                      | The swapped call, for example `min` to `max` |
 | Oathbreaker  | Spec mutants                                                                  | Carries a torn scroll                                                | The criterion id, for example `4.3`          |
 | Unclassified | Any other name                                                                | An egg cracked open                                                  | `?`                                          |
 
