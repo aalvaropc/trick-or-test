@@ -28,7 +28,7 @@ A test exists to fail when the behaviour is wrong. A test that cannot fail is wo
 
 ## When a test and the spec disagree
 
-Stop. Do not change the test and do not change the code to force a pass. Call the `flag_test_conflict` tool of the `trickortest` MCP server with the test name, the criterion id and one sentence that explains the contradiction. Then tell the user. If the tool is not available, just tell the user.
+Stop. Do not change the test and do not change the code to force a pass. Call the `flag_test_conflict` tool of the `trickortest` MCP server with `test` (the test name, or `<file>::<name>`), `criterion` (the criterion id, for example `4.3`) and `explanation` (one sentence that explains the contradiction). Then tell the user. If the tool is not available, just tell the user.
 
 ## When a write is blocked
 
