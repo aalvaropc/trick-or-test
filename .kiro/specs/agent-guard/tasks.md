@@ -102,7 +102,7 @@ There are 30 leaf tasks (the limit is 30), and no requirement id is deferred. Th
     - _Validation: npx vitest run --project engine packages/engine/test/lock/shell passes_
     - _Commit: `feat(engine): add the lock hook shell for events, paths, files and the log`_
 
-  - [ ] 3.2 Implement the Lock_File mutex `lock/shell/lock-file.ts`
+  - [x] 3.2 Implement the Lock_File mutex `lock/shell/lock-file.ts`
     - Tests first in `packages/engine/test/lock/shell/lock-file.test.ts`. The three timings (20, 6000, 5000 ms) are default arguments, and the tests pass small values. Examples: exclusive create writes a token; a second acquirer waits and then succeeds after release; a Lock_File older than the stale age is replaced and the run continues (12.11); a fresh lock that never goes away makes the acquirer return a timeout result after the retry limit and leave the other holder's file untouched (12.12); release removes the file only when it still holds this process's token, and also on the error path; the defaults are 20, 6000 and 5000, with stale age shorter than the retry limit.
     - _Requirements: 12.11, 12.12_
     - _Validation: npx vitest run --project engine packages/engine/test/lock/shell/lock-file.test.ts passes_
