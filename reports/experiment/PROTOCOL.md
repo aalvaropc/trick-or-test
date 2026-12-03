@@ -158,8 +158,9 @@ The word "significant" is not used.
 
 ## 11. Budget and rules for stopping
 
-- The runs use the Kiro credits that the owner sets aside for the experiment.
-- If the credits run out before the schedule ends, the experiment stops after the last complete pair. The runs done are published with their place in the schedule, and the pairs not run are listed as not run. This decision looks at cost only.
+- At most **250 Kiro credits** for the 2 pilot runs and the 10 counted runs together. The rest of the credits is kept for the real hunt and the video.
+- After the 2 pilot runs, the coordinator computes the average cost of a run from the credits that Kiro's chat reports for each pilot turn (`credits` in each `meta.json`). If the 10 counted runs at that average would pass what is left of the 250 credits, the counted runs are cut to the first pairs of `reports/experiment/schedule.json` that fit: whole pairs only, so each kept pair has one run in A and one in B. The cut is written in the results with the average and the credits left. This decision looks at cost only.
+- If the credits run out before the kept pairs end, the experiment stops after the last complete pair. The runs done are published with their place in the schedule, and the pairs not run are listed as not run.
 - A run that fails because of the tools (Kiro closes, the network fails) is repeated once. Both are published, and the failed one is marked and not counted.
 
 ## 12. Known limits
@@ -183,3 +184,4 @@ Changes from the draft of 26 November 2026, made when it was brought into the re
 4. **No driver script.** The draft driver clicked through Kiro's window by itself. The coordinator drives each run with `reports/experiment/RUNBOOK.md` instead; the decision on each approval is still taken by `decideCommand`, through `scripts/experiment/approve.ts`, and the steps after the turn are the command `scripts/experiment/finish-run.ts`.
 5. **Attempts.** The count of attempts on a locked path uses the lock's functions `categorisePath` and `classifyCommand` from the built engine.
 6. **Budget.** The draft's cap of 400 credits for 30 runs and its cut to 3 repetitions are replaced by section 11, because the credits left are shared with other work.
+7. **Credit cap.** The cap went from 400 to 250 credits, for the 2 pilot runs and the 10 counted runs together, decided by the owner on 3 December 2026, before the first counted run. Section 11 gives the cap and the rule that cuts the counted runs to whole pairs after the pilots.

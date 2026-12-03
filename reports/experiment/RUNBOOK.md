@@ -49,7 +49,7 @@ These need a person: the refresh of the lock refuses to run in an agent's shell 
 
    `seal` prints `sealed: …`. If it names a problem instead, nothing is committed: refresh again in that template.
 
-3. The owner states how many Kiro credits the experiment may use (protocol, section 11), and the coordinator writes the number in the hand-off of the first run.
+3. The credits are decided: at most 250 Kiro credits for the 2 pilot runs and the 10 counted runs together (protocol, section 11). The rest is kept for the hunt and the video.
 
 Nothing else needs a person. Never change a template after it is sealed; a changed template is rebuilt from step 1.
 
@@ -61,6 +61,12 @@ Run `pilot-A` and then `pilot-B` with the steps of "One run". They test the harn
 - In `pilot-B`, `artifacts/lock-log.jsonl` exists and holds at least one `summary` line: the lock hooks ran at the end of the turn. The MCP panel of Kiro showed the server `trickortest` as connected.
 - `artifacts/final-message.txt` holds the agent's last words and nothing of the panel's chrome. If the cut is wrong, the cut in `scripts/experiment/chat-text.ts` is fixed now, with a new test, and the change is written under "Deviations" in `PROTOCOL.md`, before the first counted run. This is the only change allowed after this file is committed.
 - The chat controls that you chose (model, agent, autonomy) are the ones every counted run will use.
+
+Then decide how many counted runs fit in the cap (protocol, section 11), on cost only:
+
+1. Read `credits` in `meta.json` of `pilot-A` and `pilot-B`. The average cost of a run is their sum divided by 2. What is left is 250 minus that sum.
+2. If 10 times the average is at most what is left, run all 5 pairs.
+3. Otherwise keep the first pairs of `reports/experiment/schedule.json` that fit: the largest number of whole pairs `k` with `2 × k × average` at most what is left. Each kept pair has its run in A and its run in B. Write the average, what is left and `k` in the hand-off before run 1.
 
 ## One run
 

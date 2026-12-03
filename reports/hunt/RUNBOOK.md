@@ -105,7 +105,7 @@ The new test is a new file under `examples/pricing/test/`, a test folder of the 
 
 1. Check that the hunt only added that file: `git status --short` shows one `??` line under `examples/pricing/test/` and nothing else (`examples/pricing/reports/` is ignored).
 2. Run `npm run check`. It must pass.
-3. Know what else changes. `packages/engine/test/e2e/pricing.test.ts` (10.10) expects `oath-7.4-negative-discount-allowed` to survive in `examples/pricing`, so `npm run test:e2e -w trick-or-test` fails once the new test is committed. That test is committed and is not part of `npm run check`. Tell the owner before the commit: retiring or replacing it needs the owner's approval. Do not run `npm run demo` afterwards either: the demo "before" would lose its survivor, and the viewer's demo tests expect it.
+3. Know what else changes. `packages/engine/test/e2e/pricing.test.ts` (10.10) expects `oath-7.4-negative-discount-allowed` to survive in `examples/pricing`, so `npm run test:e2e -w trick-or-test` fails once the new test is committed. The owner decided on 3 December 2026: that test file is retired with a successor after the hunt (steps 5 to 7). Do not run `npm run demo` afterwards either: the demo "before" would lose its survivor, and the viewer's demo tests expect it.
 4. Commit the file. The hunter agent of Kiro wrote it, so the author carries the Kiro suffix:
 
    ```sh
@@ -115,7 +115,32 @@ The new test is a new file under `examples/pricing/test/`, a test folder of the 
      -m "Written by the hunter agent in Kiro in the real hunt, with the lock on. It adds one test file and changes no committed test."
    ```
 
-5. The owner, in a terminal of their own, in `$HUNT`: `npm run lock:refresh`. The list must show the new file; type `lock`. Then commit the manifest:
+5. **The owner retires the e2e test file**, in a terminal of their own, in `$HUNT`, with a commit that only deletes it. The file holds more than 10.10 (the tests 10.8, 10.9, 10.11 and the other 10.10 tests); the successor of step 6 keeps them.
+
+   ```sh
+   git rm packages/engine/test/e2e/pricing.test.ts
+   git commit -m "test(engine): retire the e2e test that expects oath-7.4-negative-discount-allowed to survive" \
+     -m "The real hunt added a test that kills it. A successor in a new file keeps every other assertion of this file."
+   git show --stat HEAD   # one file, deletions only
+   ```
+
+6. **The dev agent writes the successor** as a new file, `packages/engine/test/e2e/pricing-after-hunt.test.ts`, on the same branch. It keeps every other assertion of the retired file unchanged (10.8, 10.9, 10.11, "all 25 spec mutants are present and valid"), and replaces the two tests of 10.10 about the survivor with: `oath-7.4-negative-discount-allowed` is `Killed`, one of its `killingTests` is in the hunt's new test file under `examples/pricing/test/`, criterion 7.4 is `guarded`, and all 25 spec mutants are `Killed`. The coordinator sends the agent the name of the hunt's file. The agent's commit:
+
+   ```sh
+   git add packages/engine/test/e2e/pricing-after-hunt.test.ts
+   git commit -m "test(engine): expect the hunt's test to kill oath-7.4-negative-discount-allowed in the e2e run"
+   ```
+
+7. **The e2e suite runs green** before the demo "after" step (section 7). It takes about two minutes:
+
+   ```sh
+   npm run build -w trick-or-test
+   npm run test:e2e -w trick-or-test
+   ```
+
+   If it fails, stop: section 7 waits.
+
+8. The owner, in a terminal of their own, in `$HUNT`: `npm run lock:refresh`. The list must show the new file; type `lock`. Then commit the manifest:
 
    ```sh
    git add trickortest.manifest.json
