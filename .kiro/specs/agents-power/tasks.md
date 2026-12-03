@@ -30,7 +30,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/kiro-agents.test.ts passes_
     - _Commit: `feat(kiro): add the smith and hunter agents`_
 
-- [ ] 2. The Install_Set and the Init_Command
+- [x] 2. The Install_Set and the Init_Command
   - [x] 2.1 Write the Install_Set in `packages/engine/templates/`
     - Tests first, in `scripts/install-set.test.ts`: the exact list of files; the byte equality of the agents and the steering; each hook against the repository's hook with the one command path changed, and no `quality-gate`; the MCP registration; the Lock_Config template parsed with `lockConfigSchema` of `packages/engine/src/report/lock-config.ts`; no `npx`, no absolute path and no `packages/engine` in any template.
     - Create the 11 templates with the file tools.
@@ -38,7 +38,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/install-set.test.ts passes_
     - _Commit: `feat(power): add the install set of agents, steering, lock hooks and mcp registration`_
 
-  - [ ] 2.2 Add the Init_Command, with Property 1
+  - [x] 2.2 Add the Init_Command, with Property 1
     - Tests first, in `packages/engine/test/core/install-plan.test.ts`, `packages/engine/test/core/install-plan.property.test.ts` and `packages/engine/test/cli/init.test.ts`. Examples: `targetPathOf`; the plan of an empty project and of a project that has some files; the next steps with and without the skipped `.kiro/settings/mcp.json` (written out). `init.test.ts` runs `runInit` on a folder under `os.tmpdir()` with the real Template_Folder: the files and their bytes, a second run that skips all and changes nothing, an existing file left as it was, an unknown option, a missing value, a missing folder, a failing write, the printed text, and the usage line of `init`; and `main.js init` through the built CLI.
     - Create `src/core/install-plan.ts` and `src/cli/init.ts`; dispatch `init` in `src/cli/main.ts` before `parseArgs`; add the usage line in `src/cli/args.ts`.
     - **Property 1: The install plan partitions the Install_Set. Validates: Requirements 4.1, 4.2, 4.9**

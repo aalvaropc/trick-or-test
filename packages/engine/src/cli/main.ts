@@ -15,6 +15,7 @@ import { err, ok } from "../core/result.js";
 import type { CoverageStatus, RunMetadata } from "../core/types.js";
 import { parseArgs, USAGE_TEXT } from "./args.js";
 import { formatAuditFailure, runAudit } from "./audit.js";
+import { createInitDeps, runInit } from "./init.js";
 import type {
   LoadAdapters,
   MechanicalAdapters,
@@ -202,5 +203,10 @@ const isEntryPoint = async (): Promise<boolean> => {
 };
 
 if (await isEntryPoint()) {
-  process.exitCode = await runCli(process.argv.slice(2), createDefaultDeps());
+  const argv = process.argv.slice(2);
+  // `init` has its own parser, so that the audit's parser stays as it is (agents-power 4.8).
+  process.exitCode =
+    argv[0] === "init"
+      ? await runInit(argv.slice(1), createInitDeps())
+      : await runCli(argv, createDefaultDeps());
 }
