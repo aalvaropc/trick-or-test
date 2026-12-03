@@ -1361,13 +1361,13 @@ Conventions for every task:
   - _Requirements: 61.1 to 61.14_
   - _Validation: `npm test -w trick-or-test-viewer -- test/styles/bestiary-rules.test.ts test/styles/frame-rules.test.ts test/styles/prose-font-scope.test.ts` passes_
 
-- [ ] 65. The screen
+- [x] 65. The screen
   - [x] 65.1 The four blocks
     - Tests first, in `apps/viewer/test/screens/bestiary/BestiaryBlocks.test.tsx`: each block drawn from `buildBestiaryView` with the `before` and `after` Demo_Runs and with no Run (the headings and lines, the Reading plate with its marks and key, the seven entries and their facts, the four cards, the 28 cells of the grid, the plates at 320 px and 48 px, no glyph in an Illustration, the visible text, the forbidden words, the 20 words and no exclamation mark outside code).
     - Then write `apps/viewer/src/screens/bestiary/BestiaryParts.tsx` (the plate, the State label, the chip and the Glyph rule) and `apps/viewer/src/screens/bestiary/BestiaryBlocks.tsx` (the four blocks). No route, no screen id and no `ScreenFrame` yet, so this task needs neither task 58 nor task 59.
     - _Requirements: 58.1, 59.2, 60.1, 60.5, 60.6, 60.7, 61.15, 62.1, 62.2_
     - _Validation: `npm test -w trick-or-test-viewer -- test/screens/bestiary/BestiaryBlocks.test.tsx` passes_
-  - [ ] 65.2 The route and the screen
+  - [x] 65.2 The route and the screen
     - Tests first: the successor `apps/viewer/test/app/screen-transition.bestiary.property.test.ts` (Property 48 over the seven route kinds) and `apps/viewer/test/screens/Bestiary.test.tsx` (the head, the lede, the four blocks in order, with and without a Run, Tab reachability, the one `h1` and the Document title).
     - Then: the route `bestiary` in `routes.ts` and `screen-of-route.ts`; `apps/viewer/src/screens/Bestiary.tsx`, which draws the four blocks of task 65.1 in `ScreenFrame`; `App.tsx` draws `<Bestiary />` for the route with and without a Run.
     - _Requirements: 56.1, 56.2, 56.4, 56.5, 56.6, 63.4_

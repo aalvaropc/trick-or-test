@@ -4,7 +4,8 @@ export type Route =
   | { kind: "specimen"; mutantId: string }
   | { kind: "hunt" }
   | { kind: "plain" }
-  | { kind: "verdict" };
+  | { kind: "verdict" }
+  | { kind: "bestiary" };
 
 const LANDING: Route = { kind: "landing" };
 const MUTANT_PREFIX = "#/mutant/";
@@ -35,6 +36,8 @@ export function parseHashRoute(hash: string): Route {
       return { kind: "plain" };
     case "#/verdict":
       return { kind: "verdict" };
+    case "#/bestiary":
+      return { kind: "bestiary" };
     default:
       return LANDING;
   }

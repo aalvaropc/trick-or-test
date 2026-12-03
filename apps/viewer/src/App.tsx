@@ -3,6 +3,7 @@ import { RunProvider, useHashRoute, useRun } from "./app/run-context.js";
 import { fetchDemoRun } from "./loader/fetch-demo-run.js";
 import { buildRunModel } from "./loader/run-model.js";
 import type { LoadError } from "./loader/types.js";
+import { Bestiary } from "./screens/Bestiary.js";
 import { Hunt } from "./screens/Hunt.js";
 import { Landing } from "./screens/Landing.js";
 import { PlainView } from "./screens/PlainView.js";
@@ -85,6 +86,9 @@ function Shell() {
         return run === undefined ? <Landing notice="no run is open" /> : <Hunt />;
       case "plain":
         return run === undefined ? <Landing notice="no run is open" /> : <PlainView />;
+      case "bestiary":
+        // The Bestiary draws with and without a Run (56.2).
+        return <Bestiary />;
     }
   };
 

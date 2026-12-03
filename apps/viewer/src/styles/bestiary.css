@@ -32,6 +32,14 @@
   color: var(--bone);
 }
 
+/* The lede sits under the h1 (56.5): the bar rules give it the area of an eyebrow otherwise. */
+.page[data-screen="bestiary"]
+  .page__header
+  > .page__title
+  ~ :not(.page__nav):not(.page__mark):not(.page__title) {
+  grid-area: lede;
+}
+
 .page[data-screen="bestiary"] .bestiary__lede {
   max-width: 760px;
   margin: 12px 0 0;
@@ -429,7 +437,7 @@
   font-size: 14px;
 }
 
-.page[data-screen="bestiary"] .bestiary__fact-data {
+.page[data-screen="bestiary"] .bestiary__fact .bestiary__fact-data {
   font-family: var(--font-data);
   font-size: 14px;
 }
@@ -491,7 +499,7 @@
   color: var(--bone);
 }
 
-.page[data-screen="bestiary"] .bestiary__count {
+.page[data-screen="bestiary"] .bestiary__fact .bestiary__count {
   font-family: var(--font-data);
   font-size: 14px;
 }
