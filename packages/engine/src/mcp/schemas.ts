@@ -185,6 +185,14 @@ export const auditLineSchema = z.union([
 ]);
 export type AuditLine = z.output<typeof auditLineSchema>;
 
+/** `.trickortest/mcp/baseline-failure.json`: the failing tests of the last Baseline_Run (8.3). */
+export const baselineFailureRecordSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  spec: z.string(),
+  tests: z.array(z.string()),
+});
+export type BaselineFailureRecord = z.output<typeof baselineFailureRecordSchema>;
+
 export interface ServerArgs {
   readonly project?: string;
   readonly spec?: string;

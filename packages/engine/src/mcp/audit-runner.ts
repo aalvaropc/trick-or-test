@@ -34,7 +34,7 @@ export interface AuditRunOptions {
 }
 
 /** Runs the Audit_Child of a request; something that answers the same way replaces it in tests. */
-export type AuditRunner = (request: AuditRequest) => Promise<AuditOutcome>;
+export type AuditRunner = (request: AuditRequest, deadlineMs: number) => Promise<AuditOutcome>;
 
 const NO_ANSWER = "The audit child ended without an answer.";
 

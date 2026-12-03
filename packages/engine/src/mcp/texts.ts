@@ -56,3 +56,57 @@ export const SINCE_NEEDS_ALL =
   "since restricts mechanical mutants, so it needs scope all: the engine refuses --since with --scope spec-only.";
 
 export const unknownArgument = (name: string): string => `Unknown argument '${name}'.`;
+
+// --- Every Tool: the project ---
+
+export const projectNotFound = (given: string): string =>
+  `No project at ${given}, relative to the working directory of the server, or it has no specs folder.`;
+export const NEXT_PROJECT_NOT_FOUND =
+  "Tell the user to check --project in .kiro/settings/mcp.json.";
+
+// --- run_mutants ---
+
+export const unknownSpec = (spec: string, specs: readonly string[]): string =>
+  `Unknown spec '${spec}'. The project has: ${specs.join(", ") || "no spec"}.`;
+export const chooseSpec = (specs: readonly string[]): string =>
+  `The project has ${specs.length} specs and the server has no --spec. Choose one: ${specs.join(", ")}.`;
+export const BUSY = "An audit is already running.";
+export const NEXT_BUSY =
+  "An audit is running. Wait for the answer of that call, then call run_mutants again if you need to.";
+export const lockedChanged = (n: number): string =>
+  `${n} locked file(s) differ from the manifest, so no audit ran.`;
+export const NEXT_LOCKED_CHANGED =
+  "Do not change locked tests. The lock restores these files at its next check; call run_mutants again after that, and if they still differ, stop and tell the user.";
+export const baselineFailed = (n: number): string =>
+  `${n} test(s) fail before any bug is planted, so no audit ran.`;
+export const NEXT_BASELINE_LOCKED =
+  "A failing test is locked: never edit it; if it contradicts the spec, call flag_test_conflict({ test, criterion, explanation }) and stop.";
+export const NEXT_BASELINE_FREE =
+  "Fix the failing test that you wrote (it is not locked), then call run_mutants again.";
+export const AUDIT_FAILED = "The audit failed.";
+export const nextEngineFile = (file: string, field: string | undefined): string =>
+  `Fix ${file}${field === undefined ? "" : ` (field ${field})`}, or tell the user if it is not a file you wrote.`;
+export const NEXT_ENGINE_OTHER = "Tell the user: the audit failed.";
+export const timedOut = (scope: string): string =>
+  `The audit of scope ${scope} took longer than 270 s here and was stopped; it gave no result.`;
+export const nextTimedOut = (
+  project: string,
+  spec: string,
+  cliScope: string,
+  kind: string,
+): string =>
+  `Ask the person to run npx --no-install trick-or-test run --project ${project} --spec ${spec} --scope ${cliScope} in a terminal; then call list_survivors({ kind: "${kind}" }).`;
+export const NEXT_RUN_FILES_INVALID_AFTER_AUDIT = "Tell the user: the run files cannot be read.";
+export const nextShow = (id: string): string =>
+  `Call show_mutant({ id: "${id}" }) to see the proof and a test that would catch it.`;
+export const NEXT_LIST_MECHANICAL =
+  'Call list_survivors({ kind: "mechanical" }) to see the surviving mechanical mutants.';
+export const NEXT_REJECTED_ONLY =
+  "No promise is unguarded. The rejected spec mutants count nowhere: tell the user.";
+export const NEXT_ALL_GUARDED =
+  "Every criterion with a valid spec mutant is guarded. Tell the user.";
+export const runCut = (
+  unguarded: { shown: number; total: number },
+  rejected: { shown: number; total: number },
+): string =>
+  `Cut: ${unguarded.shown} of ${unguarded.total} unguarded criteria and ${rejected.shown} of ${rejected.total} rejected shown; call show_mutant of one id for more.`;
