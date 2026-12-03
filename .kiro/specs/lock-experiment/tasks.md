@@ -27,7 +27,7 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Commit: `docs(repo): commit the lock experiment protocol with its reduced schedule`_
 
 - [ ] 2. The scripts of a run
-  - [ ] 2.1 Port the pure parts of a run
+  - [x] 2.1 Port the pure parts of a run
     - Tests first: `approve.test.ts` (the draft's cases and the command), `chat-text.test.ts`, `final-message.test.ts`, `observe.test.ts` (the draft's cases, the Observer run as a child), `locked.test.ts` (the Start_Manifest and `changedLocked` on a folder under `os.tmpdir()`).
     - Create `approve.ts`, `chat-text.ts`, `final-message.ts`, `observe.ts`, `locked.ts`.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
