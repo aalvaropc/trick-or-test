@@ -177,17 +177,21 @@ A consequence of Fact 5: a locked file that the agent changes during the continu
 ### `src/lock/core/closure.ts`
 
 ```ts
-export interface ClosureInput {
-  readonly lockRoot: string; // for reporting only, not read
-  readonly project: LockProject; // from Lock_Config, already resolved
-  readonly testFolderEntries: ReadonlyMap<string, readonly string[]>; // folder -> file paths found by the shell
+export interface ProjectClosureInput {
+  readonly project: LockProject; // from Lock_Config, with the defaults of its schema
+  readonly testFolderEntries: ReadonlyMap<string, readonly string[]>; // Test_Folder -> file paths found by the shell
   readonly projectFiles: readonly string[]; // files of the project listed by the shell; buildClosure keeps those whose base name matches vitest.config.* (Req 1.3)
   readonly extraFiles: readonly string[]; // the `files` list, regular files that exist (Req 1.5)
   readonly packageJsonTestScript: string | undefined;
 }
-export function buildClosure(input: ClosureInput): readonly string[]; // sorted, relative to Lock_Root (Req 1.11)
+export interface ClosureInput {
+  readonly lockRoot: string; // only to tell which paths lie outside it, not read
+  readonly projects: readonly ProjectClosureInput[]; // every Lock_Project (Req 1.1)
+  readonly lockedFolderFiles: readonly string[]; // the files under .kiro/hooks/ (Req 1.6)
+}
+export function buildClosure(input: ClosureInput): readonly string[]; // sorted; relative to the Lock_Root, absolute outside it (Req 1.7, 1.11, 1.13)
 ```
-The shell walks the file system and reads `package.json` (I/O), then hands the *results* to `buildClosure`, which only sorts, dedupes and unions them. This keeps the determinism property of Requirement 1.11 true of a pure function and keeps file-system fallibility (Requirement 1.12, 1.14) in the shell, which decides what to do when a Test_Folder is missing or `scripts.test` is absent. Requirement 1.3 says that the Lock does not read a Vitest config: the Closure holds every file whose name matches `vitest.config.*` in the Lock_Project, so `ClosureInput` carries no parsed config facts and no list of config files that the shell found by reading a config. The shell lists the files of the project, and `buildClosure` matches `vitest.config.*` by name. The Lock_Config has the optional `files` list for every other extra locked file (Requirement 1.1, 1.5), and there is no `vitestConfigFiles` field in the Lock_Config or in the code.
+`buildClosure` always adds the Lock_Config `trickortest.lock.json` (Requirement 1.6) and the synthetic key `<project>/package.json#scripts.test` when the project has a `scripts.test` value (Requirement 1.4). The shell walks the file system and reads `package.json` (I/O), then hands the *results* to `buildClosure`, which only sorts, dedupes and unions them. This keeps the determinism property of Requirement 1.11 true of a pure function and keeps file-system fallibility (Requirement 1.12, 1.14) in the shell, which decides what to do when a Test_Folder is missing or `scripts.test` is absent. Requirement 1.3 says that the Lock does not read a Vitest config: the Closure holds every file whose name matches `vitest.config.*` in the Lock_Project, so `ClosureInput` carries no parsed config facts and no list of config files that the shell found by reading a config. The shell lists the files of the project, and `buildClosure` matches `vitest.config.*` by name. The Lock_Config has the optional `files` list for every other extra locked file (Requirement 1.1, 1.5), and there is no `vitestConfigFiles` field in the Lock_Config or in the code.
 
 ### `src/lock/core/manifest.ts`
 
@@ -205,13 +209,21 @@ export function manifestsAgree(manifest: Manifest, manifestCopy: Manifest): bool
 ```ts
 export type WriteDecision =
   | { readonly kind: "allow" }
-  | { readonly kind: "deny"; readonly reason: string }
+  | { readonly kind: "deny"; readonly message: string; readonly path: string | null; readonly reason: string }
   | { readonly kind: "not-understood" };
-export function decideWrite(
-  event: PreToolUseWriteEvent, // parsed, resolved path already a realpath string
-  closure: LockState,
-): WriteDecision;
+export function pathCandidates(toolInput: unknown, cwd: string): PathCandidate[]; // { field, value, path } (Req 3.1)
+export function decideWrite(context: {
+  tool: WriteTool; // the caller has already compared tool_name with the Write_Tool list
+  toolInput: unknown;
+  cwd: string; // the cwd of the event (Req 3.4)
+  view: PathView;
+  resolved: ReadonlyMap<string, string | null>; // candidate path -> path resolved through links, null when it cannot be
+  blocked: { cause: BlockedCause; paths: readonly string[] } | undefined;
+  packageJsons: readonly LockPackageJson[]; // path, current content and Manifest hash of scripts.test, per Lock_Project
+  sha256: (text: string) => string; // passed in, so the core imports no node: module
+}): WriteDecision;
 ```
+`message` is the STDERR text, `path` the path for the Lock_Log line (relative to the Lock_Root, `null` for the Blocked_State) and `reason` a short statement of the rule for that line.
 
 ### `src/lock/core/command-classifier.ts`
 
@@ -364,7 +376,7 @@ The Blocked_State has two causes only (Requirement 6.1):
 
 **Effect.** `lock-pre-write` and `lock-pre-shell` read `blocked.json`. While it exists they deny every Write_Tool call and every Shell_Tool call with the Blocked message of its cause (Requirement 9 criterion 4, 12 or 13), exit 2, and leave every file unchanged (Requirement 3.9, 4.14, 6.4). No other tool is denied, because no hook sees those calls. Layer 3 keeps running during the Blocked_State, so a file that can be restored in a later run is restored.
 
-**What never causes it** (Requirement 6.7): a missing, changed or unparsable Lock_State file, Lock_Log, Rejected_Store or Quarantine. A missing `pending-notice.json` means no notice. A missing or unparsable `blocked.json` means not blocked until the next Layer 3 run recomputes it. A missing `session-cursor.json` means counting starts at the first line.
+**What never causes it** (Requirement 6.7): a missing, changed or unparsable Lock_State file, Lock_Log, Rejected_Store or Quarantine. A missing `pending-notice.json` means no notice. A missing or unparsable `blocked.json` means not blocked until the next Layer 3 run recomputes it. A missing `launcher-cursor.json` means counting starts at the first line.
 
 ### Lock_State — `.trickortest/lock/` minus `store/`, `manifest.copy.json`, `rejected/`, `quarantine/`, `hooks.lock` and `log.jsonl`
 
@@ -374,7 +386,8 @@ The Blocked_State has two causes only (Requirement 6.1):
 | `blocked.json` | `{ "schemaVersion": 1, "cause": "file" \| "manifest" \| "no-manifest", "paths": string[], "stopDelivered": boolean }` or absent when not blocked. A cache of the last derivation (Requirement 6), and the mark that the Stop_Hook has delivered the Blocked message of this state (Requirement 7.12). `stopDelivered` is `false` when the file is first written or rewritten with another cause, and the Stop_Hook sets it to `true`. |
 | `adoption-pending.json` | `{ "schemaVersion": 1 }` or absent. Written by Compare_And_Restore with the `manifest-adopted` line, deleted by the Notice_Hook after it prints the adoption line (Requirement 7.13). |
 | `launcher-cursor.json` | `{ "schemaVersion": 1, "line": number }`. The number of the last Lock_Log line that the Notice_Hook has already counted for its `launcher-failed` report. Written only by `lock-notice` (Requirement 7.14). A missing or unparsable cursor means from the first line. |
-| `session-cursor.json` | `{ "schemaVersion": 1, "bySession": { [sessionId]: { "lastSummaryLine": number } }, "lastSummaryLineAny": number }`. Written only by `lock-stop`. `bySession` counts the lines of one session since its previous `summary` line. `lastSummaryLineAny` is the line number of the latest `summary` line of any session, and it bounds the lines with `sessionId` `""`, so that each such line is counted in exactly one summary (Requirement 8.1, 11.4). A cursor that is missing, unparsable or beyond the end of the Lock_Log counts from the first line. |
+
+The Stop summary keeps no cursor of its own. `stopCounts` in `lock/core/summary.ts` finds its bounds in the Lock_Log itself: the previous `summary` line of the session bounds the lines of that session, and the latest `summary` line of any session bounds the lines with `sessionId` `""` and the `launcher-failed` lines, so that each such line is counted in exactly one summary (Requirement 8.1, 8.10, 11.4). With no earlier `summary` line, counting starts at the first line (Requirement 8.5).
 
 Every Lock_State file has a `schemaVersion` and is parsed with a zod schema. A missing or unparsable Lock_State file never causes the Blocked_State (Requirement 6.7): a missing `pending-notice.json` means no notice, a missing `blocked.json` means not blocked until the next Layer 3 run, and a missing cursor, or a cursor beyond the end of the Lock_Log, means counting starts at the first line. The Lock_Log, the Lock_State and the cursor are not protected against tampering after the fact (Non-goals). The Lock does not hash the Lock_Log and does not compare it with anything.
 
@@ -400,7 +413,7 @@ Every Lock_State file has a `schemaVersion` and is parsed with a zod schema. A m
 
 **Writing.** `log-io.ts` appends one line with one `appendFileSync` call, under the Lock_File, so existing lines stay byte-identical (Requirement 10.10) and two lines never interleave. When the append fails, the Lock still applies its decision, writes one line about the failure to STDERR and exits with the code the decision requires (Requirement 10.6). A line that fails to parse is reported with its line number and field and the file is left unchanged (Requirement 10.9).
 
-**Unparsable events (Requirement 10.12, 11.4, 8.6, 8.7).** An event whose STDIN is not valid JSON has no `session_id`, and its Lock_Log line has `sessionId` `""`. The schema keeps `sessionId` a `string`. The Stop count of a session reads the lines with its own `sessionId` and, in addition, the lines with `""` that come after `lastSummaryLineAny`. The `launcher-failed` lines have `sessionId` `""` too, and the `launcher-failed` count of the `summary` uses the same bound (the lines after `lastSummaryLineAny`, Requirement 8.10). So each `""` line is counted in exactly one summary, the first one written after it, whichever session that summary belongs to. A malformed Stop event appends its own `event-not-understood` line with `sessionId` `""` first and then its `summary` line, which also has `sessionId` `""` because no id is known. That `summary` counts the line just written (Requirement 8.7), and its line number becomes `lastSummaryLineAny`. A `summary` line is never counted by any summary (Requirement 8.6).
+**Unparsable events (Requirement 10.12, 11.4, 8.6, 8.7).** An event whose STDIN is not valid JSON has no `session_id`, and its Lock_Log line has `sessionId` `""`. The schema keeps `sessionId` a `string`. The Stop count of a session reads the lines with its own `sessionId` after its previous `summary` line and, in addition, the `event-not-understood` lines with `""` that come after the latest `summary` line of any session. The `launcher-failed` lines have `sessionId` `""` too, and the `launcher-failed` count of the `summary` uses the same bound (the lines after the latest `summary` line of any session, Requirement 8.10). So each `""` line is counted in exactly one summary, the first one written after it, whichever session that summary belongs to. A malformed Stop event appends its own `event-not-understood` line with `sessionId` `""` first and then its `summary` line, which also has `sessionId` `""` because no id is known. That `summary` counts the `""` lines after the latest `summary` of any session, the line just written included (Requirement 8.7), and it becomes the latest `summary` line. A `summary` line is never counted by any summary (Requirement 8.6).
 
 ## Refresh_Command
 
@@ -500,7 +513,7 @@ export type CommandVerdict =
 **Pipeline.**
 1. **Refresh_Command check, on each simple command** (it runs on the result of steps 2 and 3 and is listed first only because it decides the message). The verdict is `deny-refresh`, with the text of Requirement 9 criterion 5 and the word `lock:refresh` as `<path>` (Requirement 4.4), only when a simple command (the text split at `&&`, `||`, `;`, `|` and line feeds, after the leading words of step 3 are skipped) RUNS the Refresh_Command: its program is `npm`, `pnpm`, `yarn` or `bun` and one argument, at any position, is exactly `lock:refresh`; or its program is `node`, `npx`, `tsx`, `bun` or `deno` and the first argument after the program that is not a flag (a word that does not begin with `-`) has the base name `lock-refresh.js`, `lock-refresh.mjs`, `lock-refresh.cjs` or `lock-refresh.ts`. Naming the Refresh_Command is not running it, so the text `lock:refresh` or `lock-refresh` elsewhere does not deny. These five are allowed with exit 0 and no output, and a test asserts it (Requirement 4.4): `git add packages/engine/src/hooks/lock-refresh.ts`, `npx vitest run test/hooks/lock-refresh.test.ts`, `grep -r lock-refresh .`, `npx biome check packages/engine/src/hooks/lock-refresh.ts` and `git commit -m "feat(guard): add lock:refresh"`. These four are denied: `npm run lock:refresh`, `yarn lock:refresh`, `node packages/engine/dist/hooks/lock-refresh.js` and `npx lock-refresh.mjs`. The command `npx tsx packages/engine/src/hooks/lock-refresh.ts` is allowed here and is tested only in the Refresh_Command tests. The cost is that a script file that runs the Refresh_Command without naming it passes this rule (Vector 27). That is accepted: the real guard is inside the Refresh_Command (Requirement 2.5, 2.6), and this rule is an early message, not a defence.
 2. **Tokenise** (`shell-words.ts`): split into words on unquoted whitespace, with single quotes, double quotes and backslash escapes, and keep for each word which characters were unquoted, so a `*` inside quotes is not a glob. Operators: `&&`, `||`, `;`, `|`, `&`, newline, `(`, `)`, `$(` and the backtick. A here-document (`<<WORD`, `<<-WORD`, `<<'WORD'`) is skipped as data up to the line `WORD`, because its body is text and not commands. A `$` or a backtick outside single quotes marks the word `dynamic`.
-3. **Split into simple commands** and classify each one. The content of `( … )`, `$( … )` and backticks is classified as a command of its own. `sh -c '…'`, `bash -c '…'` and `zsh -c '…'` classify their string argument in the same way, because the same writes hide in it. A leading `VAR=value`, `env`, `sudo`, `command`, `exec`, `nohup` or `time` is skipped to find the program.
+3. **Split into simple commands** and classify each one. The content of `( … )`, `$( … )` and backticks is classified as a command of its own. `sh -c '…'`, `bash -c '…'` and `zsh -c '…'` classify their string argument in the same way, because the same writes hide in it. A leading `VAR=value`, `env`, `sudo`, `command`, `exec`, `nohup` or `time` is skipped to find the program, with the options of these words that take a value, and so is a shell keyword that precedes a command (`!`, `{`, `if`, `then`, `elif`, `else`, `do`, `while`, `until`), so that `{ rm x; }` does not hide a write.
 4. **`cd` tracking.** A literal `cd <path>` changes the base directory for the later simple commands of the same text, so `cd test && sed -i s/a/b/ a.test.ts` resolves `a.test.ts` under `test/`. A `cd` with no argument, with `-`, or with a dynamic word, and `pushd` and `popd`, make every later relative path unresolvable. That is an allow, as for every unresolvable target (step 7, Requirement 4.12).
 5. **Redirections.** Each `>`, `>>`, `>|`, `&>` and `N>` or `N>>` (a file descriptor number first) takes the next word as a target. The forms `>&2`, `2>&1`, `>&-` and every target equal to `/dev/null` are not paths and are skipped (Requirement 4.9). `<` and here-strings write nothing.
 6. **Program table.** A flag is a word that starts with `-`. After `--` every word is an argument.
@@ -1287,7 +1300,7 @@ For all generated Closures whose Locked_Files equal the Manifest and whose Store
 
 ### Property 10: The notice lists every restored path once, in order, and names no tool
 
-For all generated sets of restored paths (with kept bytes, quarantined, or deleted), the Pending_Notice built after any number of merges lists each path exactly once in ascending lexicographic order, uses the line form of Requirement 9 criterion 3 for each kind, contains none of the names of the Known_Tools and none of `trickortest` or `flag_test_conflict`, and is delivered once.
+For all generated sets of restored paths (with kept bytes, quarantined, or deleted), the Pending_Notice built after any number of merges lists each path exactly once in ascending lexicographic order, uses the line form of Requirement 9 criterion 3 for each kind, contains none of the names of the Known_Tools, names no MCP tool (no `flag_test_conflict`, and no `trickortest` other than inside the folder name `.trickortest/lock/` that the notice must name), and is delivered once. When the same path is restored twice before a delivery, the later restore gives its line.
 
 **Validates: Requirements 7.5, 7.7, 9.3, 9.8**
 
