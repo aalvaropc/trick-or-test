@@ -3843,7 +3843,8 @@ Decisions:
 | `src/screens/bestiary/bestiary-text.ts` | new | the Fixed texts of the screen |
 | `src/screens/bestiary/bestiary-view.ts` | new | the types and `buildBestiaryView`, `exampleOf`, `readingBugOf` |
 | `src/screens/Bestiary.tsx` | new | the screen: `ScreenFrame`, the four blocks |
-| `src/screens/bestiary/BestiaryParts.tsx` | new | the plate, the State label, the chip and the facts |
+| `src/screens/bestiary/BestiaryParts.tsx` | new | the plate, the State label, the chip and the Glyph rule |
+| `src/screens/bestiary/BestiaryBlocks.tsx` | new | the four blocks, drawn from the view |
 | `src/styles/bestiary.css` | new | every rule of the screen, under `.page[data-screen="bestiary"]` |
 
 ## The view
@@ -4095,6 +4096,7 @@ One pull request, 9 work tasks (58 to 66) and a checkpoint (task 67). Tests firs
 | 62 | The option `glyph`, and the exports of `CreatureLink.tsx` and `card.ts`. | `creature.ts`, `Creature.tsx`, `CreatureLink.tsx`, `card.ts`, two tests |
 | 63 | The pure content of the screen. | `bestiary-text.ts`, `bestiary-view.ts`, two tests |
 | 64 | The style sheet. | `bestiary.css`, `main.tsx`, one test |
-| 65 | The route and the screen, and the successor of Property 48. | `routes.ts`, `screen-of-route.ts`, `App.tsx`, `Bestiary.tsx`, `BestiaryParts.tsx`, two tests |
+| 65.1 | The four blocks, drawn from the view; they need no screen id, so they do not wait for tasks 58 and 59. | `BestiaryParts.tsx`, `BestiaryBlocks.tsx`, one test |
+| 65.2 | The route and the screen, and the successor of Property 48. | `routes.ts`, `screen-of-route.ts`, `App.tsx`, `Bestiary.tsx`, two tests |
 | 66 | The browser tests: the successor of `bar-layout.e2e.ts` and `bestiary-layout.e2e.ts`. | two new browser files |
 | 67 | A checkpoint with no commit. | None |
