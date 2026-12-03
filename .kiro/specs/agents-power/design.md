@@ -214,7 +214,7 @@ For all subsets of the Target_Paths (and any other paths) given as existing, `pl
 ## Files that change, locked files, and committed tests
 
 - New: `.kiro/agents/*`, `packages/engine/templates/**`, `packages/engine/power/**`, `packages/engine/README.md`, `packages/engine/LICENSE`, `packages/engine/src/core/install-plan.ts`, `packages/engine/src/cli/init.ts`, `scripts/foreign-check*.ts`, new test files.
-- Changed: `packages/engine/package.json`, `packages/engine/src/cli/main.ts`, `packages/engine/src/cli/args.ts` (one usage line), the root `package.json` (one script), `README.md`, `tech.md`, `structure.md`.
+- Changed: `packages/engine/package.json`, `apps/viewer/package.json` and two lines of `package-lock.json` (the viewer pins the workspace engine at its exact version, so both move to `0.1.0`; no other dependency changes), `packages/engine/src/cli/main.ts`, `packages/engine/src/cli/args.ts` (one usage line), the root `package.json` (one script), `README.md`, `tech.md`, `structure.md`.
 - No locked file changes: the hooks of `.kiro/hooks/`, the Launcher and the Lock_Config stay as they are; the Install_Set holds copies. No committed test changes.
 
 ## Testing strategy

@@ -46,7 +46,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Validation: npm run build -w trick-or-test && npx vitest run --project engine packages/engine/test/core/install-plan.test.ts packages/engine/test/core/install-plan.property.test.ts packages/engine/test/cli/init.test.ts packages/engine/test/cli passes_
     - _Commit: `feat(engine): add the init command that writes the install set into a project`_
 
-- [ ] 3. The Package and the Power
+- [x] 3. The Package and the Power
   - [x] 3.1 Make the Package ready to publish
     - Tests first, in `scripts/npm-package.test.ts`: the fields of `packages/engine/package.json`, no install script, no `private`; `npm pack --dry-run --json -w trick-or-test` lists only allowed files and at least the required ones outside `power/`; `README.md` names each item of 6.4 and holds no percentage or count of a run; `LICENSE` equals the root `LICENSE`; no file of the Package (outside `dist/`) holds `npx`.
     - Change `packages/engine/package.json`; create `packages/engine/README.md` and `packages/engine/LICENSE` with the file tools. The viewer pins the workspace engine at its exact version, so `apps/viewer/package.json` moves from `0.0.0` to `0.1.0` with it, and `npm install --package-lock-only --ignore-scripts` updates those two lines of `package-lock.json` and nothing else.
@@ -54,7 +54,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/npm-package.test.ts passes_
     - _Commit: `feat(engine): prepare the trick-or-test package for npm`_
 
-  - [ ] 3.2 Add the Power
+  - [x] 3.2 Add the Power
     - Tests first, in `scripts/power.test.ts`: the fields of `plugin.json` and its version equal to the Package's; the items of 5.2 in `INSTRUCTIONS.md`; the byte equality of the two steering files; no `mcp.json`, no hooks and no agents in the Power; no `npx` and no absolute path; and `npm pack --dry-run --json -w trick-or-test` lists `power/plugin.json`, `power/dev.kiro/INSTRUCTIONS.md` and both steering files.
     - Create the Power with the file tools.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.3_

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "trick-or-test",
+  "version": "0.1.0",
+  "description": "Audit the tests your agent writes: breed a mutant from every promise in your Kiro spec and see which ones survive.",
+  "author": { "name": "Trick or Test" },
+  "homepage": "https://aalvaropc.github.io/trick-or-test/",
+  "repository": "https://github.com/aalvaropc/trick-or-test",
+  "license": "MIT",
+  "keywords": [
+    "trick or test",
+    "mutation testing",
+    "spec mutants",
+    "oathbreaker",
+    "survivors",
+    "hunt"
+  ]
+}
