@@ -193,6 +193,20 @@ export const baselineFailureRecordSchema = z.strictObject({
 });
 export type BaselineFailureRecord = z.output<typeof baselineFailureRecordSchema>;
 
+/** One line of `.trickortest/mcp/conflicts.jsonl` (13.5). */
+export const conflictLineSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  id: z.string().regex(/^[0-9a-f]{16}$/),
+  time: z.iso.datetime(),
+  spec: z.string(),
+  test: z.string(),
+  criterion: z.string(),
+  criterionText: z.string(),
+  explanation: z.string(),
+  locked: z.boolean(),
+});
+export type ConflictLine = z.output<typeof conflictLineSchema>;
+
 export interface ServerArgs {
   readonly project?: string;
   readonly spec?: string;

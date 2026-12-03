@@ -139,3 +139,30 @@ export const NEXT_MECHANICAL_SURVIVOR =
 export const nextKilled = (n: number): string =>
   `This mutant is killed by ${n} test(s). Call list_survivors({ kind: "promise" }) to find a survivor.`;
 export const NEXT_REJECTED = "This spec mutant was rejected and counts nowhere: tell the user.";
+
+// --- flag_test_conflict ---
+
+export const NEXT_CONFLICT = "Stop. Do not edit the test or the code. Tell the user.";
+export const NO_SPEC_KNOWN = "No spec is known: the server has no --spec and there is no run yet.";
+export const unknownCriterion = (id: string, spec: string, first: string, last: string): string =>
+  `Unknown criterion '${id}'. ${spec} has ${first}-${last}.`;
+export const nextUnknownCriterion = (spec: string, first: string, last: string): string =>
+  `Call flag_test_conflict again with a criterion id of ${spec}, from ${first} to ${last}.`;
+export const requirementsUnreadable = (spec: string): string =>
+  `The requirements of ${spec} cannot be read.`;
+export const ambiguousTest = (test: string, ids: readonly string[], total: number): string =>
+  `The test name '${test}' matches ${total} tests: ${ids.join(", ")}. Give <file>::<name>.`;
+export const unknownTest = (test: string, files: readonly string[]): string =>
+  files.length === 0
+    ? `Unknown test '${test}'. No test is known yet.`
+    : `Unknown test '${test}'. Known test files: ${files.join(", ")}.`;
+export const nextUnknownTest = (example: string | undefined): string =>
+  example === undefined
+    ? 'Call run_mutants({ scope: "promises" }) first, so that the tests are known.'
+    : `Call flag_test_conflict with one of these tests, for example { test: "${example}" }.`;
+export const conflictLogInvalid = (file: string, line: number): string =>
+  `${file}, line ${line}, does not parse, so nothing was recorded.`;
+export const conflictMutex = (file: string): string =>
+  `The mutual-exclusion file ${file} could not be taken, so nothing was recorded.`;
+export const NEXT_CONFLICT_FAILED =
+  "Stop and tell the user that the conflict could not be recorded.";
