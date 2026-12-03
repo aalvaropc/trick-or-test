@@ -12,6 +12,32 @@ When an AI coding agent writes code, it also writes the tests that say "everythi
 2. **Show who survives.** A mutant survives when every test still passes with the bug in place. Results are grouped by requirement, so you see which promises in your spec are actually guarded.
 3. **Hunt without cheating.** An agent writes new tests until the survivors are killed, while locks stop it from rewriting committed tests or editing source code.
 
+## Use it in your project
+
+The package `trick-or-test` is ready to publish but not published yet. These steps are the way that works once it is, and `npm run check:foreign` runs every step except breeding and hunting against the packed package in a folder outside this repository. You need Node.js 22.12 or newer, Vitest, and tests under `test/`.
+
+1. Install it and write the setup files:
+
+   ```bash
+   npm install --save-dev trick-or-test
+   node_modules/.bin/trick-or-test init
+   ```
+
+   `init` writes the agents `smith` and `hunter` to `.kiro/agents/`, the steering `no-fake-tests.md` and `mutant-patches.md`, the five Lock hooks, the MCP server `trickortest` in `.kiro/settings/mcp.json`, and `trickortest.lock.json`. It never overwrites a file that exists.
+2. Add the Lock's refresh script to your `package.json`, and run `npm run lock:refresh` yourself in a terminal once your tests are committed:
+
+   ```json
+   "lock:refresh": "node node_modules/trick-or-test/dist/hooks/lock-refresh.js"
+   ```
+
+3. Keep your spec in `.kiro/specs/<name>/requirements.md`, with numbered acceptance criteria.
+4. **Breed.** In Kiro, choose the agent `smith` and ask it to breed mutants for the spec. It reads the spec and `src/`, never the tests, and writes `mutants/<name>/<id>.json`.
+5. **Audit.** Run `node_modules/.bin/trick-or-test run --spec <name>`. It writes `reports/mutation-report.json`, `reports/verdict.json` and `reports/history.jsonl`.
+6. **Hunt.** In Kiro, choose the agent `hunter`. It writes new test files until the surviving spec mutants are killed, and reports a locked test that contradicts the spec with `flag_test_conflict`.
+7. **Look.** Open the [viewer](https://aalvaropc.github.io/trick-or-test/), go to "Load your own run", and drop the three files of `reports/` on it, or choose them with the file picker. The files are read in your browser. The viewer has no way to open a run from a link.
+
+The package also carries a Kiro power. In Kiro, open the Powers panel, choose **Add Custom Power**, then **Import power from a folder**, and pick `node_modules/trick-or-test/power`. It brings the steering and tells the agent how to set the project up.
+
 ## Repository layout
 
 | Path                | Contents                                                                                   |

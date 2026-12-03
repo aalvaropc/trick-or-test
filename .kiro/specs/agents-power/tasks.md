@@ -61,7 +61,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/power.test.ts passes_
     - _Commit: `feat(power): add the trick-or-test power`_
 
-- [ ] 4. Evidence and documentation
+- [x] 4. Evidence and documentation
   - [x] 4.1 Add the Foreign_Check
     - Tests first, in `scripts/foreign-check.test.ts`, on the pure parts of `scripts/foreign-check-core.ts`: the copy plan; the check of the Run_Files with valid files, a missing file, a file that does not parse and a history line that does not match; the check of a `tools/list` answer with the four tools, with three, and with an error; the Tarball name from the output of `npm pack --json`; the `PASS` and `FAIL` lines.
     - Create `scripts/foreign-check-core.ts` and `scripts/foreign-check.ts`, and the script `check:foreign` in the root `package.json`. Run `npm run check:foreign` once and keep its output in `.trickortest/ap-4.1-foreign.txt`.
@@ -69,7 +69,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/foreign-check.test.ts passes, and npm run check:foreign exits with code 0_
     - _Commit: `feat(repo): check the packed package in a folder outside the repository`_
 
-  - [ ] 4.2 Document the way from install to report
+  - [x] 4.2 Document the way from install to report
     - Tests first, in `scripts/readme-install.test.ts`: the section `## Use it in your project` of `README.md` with its steps in order, the drop zone, no claim of a URL, the Power from a folder; the row of `npm run check:foreign` in `tech.md`; the Power, `.kiro/agents/` and the Template_Folder in `structure.md`.
     - Change `README.md`, `.kiro/steering/tech.md` and `.kiro/steering/structure.md` with the file tools.
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
