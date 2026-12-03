@@ -31,7 +31,7 @@ There are 7 leaf tasks (the limit for this spec is 8). Every criterion of `requi
     - _Commit: `feat(kiro): add the smith and hunter agents`_
 
 - [ ] 2. The Install_Set and the Init_Command
-  - [ ] 2.1 Write the Install_Set in `packages/engine/templates/`
+  - [x] 2.1 Write the Install_Set in `packages/engine/templates/`
     - Tests first, in `scripts/install-set.test.ts`: the exact list of files; the byte equality of the agents and the steering; each hook against the repository's hook with the one command path changed, and no `quality-gate`; the MCP registration; the Lock_Config template parsed with `lockConfigSchema` of `packages/engine/src/report/lock-config.ts`; no `npx`, no absolute path and no `packages/engine` in any template.
     - Create the 11 templates with the file tools.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_

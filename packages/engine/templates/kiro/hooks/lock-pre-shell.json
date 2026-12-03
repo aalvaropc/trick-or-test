@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lock: review shell commands that can write locked files",
+      "description": "Denies or asks about a shell command that can write a locked file.",
+      "trigger": "PreToolUse",
+      "matcher": "execute_bash",
+      "action": {
+        "type": "command",
+        "command": "node node_modules/trick-or-test/launcher/lock-launch.mjs lock-pre-shell"
+      },
+      "timeout": 10
+    }
+  ]
+}

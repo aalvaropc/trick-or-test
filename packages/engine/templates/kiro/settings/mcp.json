@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "trickortest": {
+      "command": "node",
+      "args": ["node_modules/trick-or-test/dist/mcp/server.js", "--project", "."],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
