@@ -12,6 +12,7 @@ import "./styles/verdict.css";
 import "./styles/specimen.css";
 import "./styles/hunt.css";
 import "./styles/plain.css";
+import "./styles/bestiary.css";
 import "./styles/motion.css";
 
 const container = document.getElementById("root");

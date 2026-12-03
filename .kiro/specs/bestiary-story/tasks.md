@@ -1355,7 +1355,7 @@ Conventions for every task:
   - _Requirements: 56.5, 56.7, 58.2, 58.3, 58.4, 58.5, 59.1, 59.3, 59.4, 59.5, 59.6, 59.7, 59.8, 59.9, 59.10, 60.2, 60.3, 60.4, 60.6, 62.3_
   - _Validation: `npm test -w trick-or-test-viewer -- test/screens/bestiary` passes_
 
-- [ ] 64. The style sheet of the Bestiary
+- [x] 64. The style sheet of the Bestiary
   - Test first, in `apps/viewer/test/styles/bestiary-rules.test.ts`: every rule of `bestiary.css` under `.page[data-screen="bestiary"]`; the prose classes of the design at weight 400; the titles in the display font; one `font-variant-ligatures: none` on the scope; no transition and no animation declared.
   - Then write `apps/viewer/src/styles/bestiary.css` with the numbers of Requirement 61 and import it in `main.tsx`.
   - _Requirements: 61.1 to 61.14_
