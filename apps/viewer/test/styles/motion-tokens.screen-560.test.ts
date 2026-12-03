@@ -8,7 +8,7 @@ const motion = sheets["motion.css"] ?? "";
 const rules = parseRules(motion);
 
 const TOKENS: Record<string, string> = {
-  "--motion-screen": "320ms",
+  "--motion-screen": "560ms",
   "--motion-screen-rise": "8px",
   "--motion-appear": "400ms",
   "--motion-step": "540ms",
