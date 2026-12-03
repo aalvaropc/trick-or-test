@@ -3879,7 +3879,7 @@ type BestiaryView = {
 };
 ```
 
-**Example** (`exampleOf(run, species)`): the Mutants of the Run of that Species whose state is survivor, killed or in-the-dark, in the order of the Run_Model; the first survivor, else the first in-the-dark, else the first killed. **Reading bug** (`readingBugOf(run)`): `exampleOf(run, "Oathbreaker")`. A planted bug is always an Oathbreaker (`speciesOf` returns Oathbreaker for every Spec_Mutant), so the Reading bug is a planted bug.
+**Example** (`exampleOf(run, species)`): the candidates in the order of the Run_Model, then the first survivor, else the first in-the-dark, else the first killed. The candidates of the Oathbreaker are the Mutants with a Criterion id whose state is survivor, killed or in-the-dark (the planted bugs that `plantedCounts` counts); those of another Species are the Mutants of that Species with no Criterion id in the same three states (the strays that `buildStrayRows` counts). So an Example always belongs to the count beside it, even in a Run whose Verdict_File names a Species that `speciesOf` would not give. **Reading bug** (`readingBugOf(run)`): `exampleOf(run, "Oathbreaker")`.
 
 **The glyph of a chip** is the text `creature()` draws for the same data: the Criterion id for the Oathbreaker, `glyphFor(species, original, replacement)` otherwise, and "?" when that is empty. The chip and the plate cannot disagree, because they read the same Example.
 
@@ -4040,11 +4040,11 @@ The fixtures (`serveDemo`, `failDemo`, `open`, `hunt`, `replay`) are copied. Ten
 
 ### Property 49: The counts of the entries add up to the counts of the Run
 
-For all Run_Models, the totals of the stray entries add up to the number of counted strays and their caught numbers to the caught strays; the Oathbreaker's total is the number of planted bugs and its caught number the caught ones; in every entry the caught and the got-through numbers add up to the total; and the numbers of the four state cards add up to the number of Mutants of the Run. **Validates: Requirements 59.7, 59.10, 60.4**
+For all Run_Models, the totals of the stray entries add up to the number of counted strays and their caught numbers to the caught strays; the Oathbreaker's total is the number of planted bugs and its caught number the caught ones; in every entry the caught and the got-through numbers add up to the total; and the numbers of the four state cards add up to the number of Mutants of the Run that are not not-counted. **Validates: Requirements 59.7, 59.10, 60.4**
 
 ### Property 50: The Examples and the Reading bug follow the order of the Glossary
 
-For all Run_Models, each Example is a counted Mutant of its Species, is a survivor when the Species has one, else in the dark when it has one, and is the first of that state in the order of the Run_Model; a Species has no Example exactly when it has no counted Mutant; and the Reading bug is the Example of the Oathbreaker. **Validates: Requirements 58.5, 59.10**
+For all Run_Models, each Example is one of the candidates of its Species, is a survivor when a candidate is, else in the dark when a candidate is, and is the first of that state in the order of the Run_Model; a Species has no Example exactly when it has no candidate; and the Reading bug is the Example of the Oathbreaker, absent exactly when the Run holds no counted planted bug. **Validates: Requirements 58.5, 59.10**
 
 ### Property 51: The option `glyph: false` removes the glyph and nothing else
 
