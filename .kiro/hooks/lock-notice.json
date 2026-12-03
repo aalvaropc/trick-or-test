@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lock: deliver the restore notice",
+      "description": "Tells the agent about a restore at the start of the next prompt.",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "command",
+        "command": "node packages/engine/launcher/lock-launch.mjs lock-notice"
+      },
+      "timeout": 10
+    }
+  ]
+}

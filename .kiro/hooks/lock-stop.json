@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lock: summarise the turn",
+      "description": "Logs one summary line per turn and delivers a pending notice.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "node packages/engine/launcher/lock-launch.mjs lock-stop"
+      },
+      "timeout": 10
+    }
+  ]
+}
