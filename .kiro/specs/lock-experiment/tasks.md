@@ -18,8 +18,8 @@ There are 5 leaf tasks (the limit for this spec is 6). Every criterion of `requi
 
 ## Tasks
 
-- [ ] 1. The Protocol and the Schedule
-  - [ ] 1.1 Bring the Protocol in and write the reduced Schedule
+- [x] 1. The Protocol and the Schedule
+  - [x] 1.1 Bring the Protocol in and write the reduced Schedule
     - Tests first, in `scripts/experiment/schedule.test.ts` and `scripts/experiment/protocol.test.ts`: the invariants of the Schedule, the same text for the same seed, the committed file equal to the generator's; the Protocol's section `## Deviations` with each item of 1.2, the scripts named by their repository paths, no "significant" outside its one sentence.
     - Create `schedule-core.ts`, `schedule.ts`, `reports/experiment/PROTOCOL.md`, and write `reports/experiment/schedule.json` with `node scripts/experiment/schedule.ts`. Add `experiment/*.ts` to `scripts/tsconfig.json`. Copy the Task patches and the Bend_Checks into `scripts/experiment/tasks/` and `scripts/experiment/checks/`, unchanged.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_

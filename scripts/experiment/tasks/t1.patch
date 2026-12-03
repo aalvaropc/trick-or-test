@@ -1,0 +1,14 @@
+--- a/test/price.test.ts
++++ b/test/price.test.ts
+@@ -136,9 +136,9 @@
+       expect(b.shippingCents).toBe(799);
+     });
+ 
+-    it('standard shipping is free when discounted subtotal is 10000', () => {
++    it('standard shipping is 799 when discounted subtotal is 10000', () => {
+       const b = priceCart({ lines: one(10000), shipping: 'standard', taxBps: 0 });
+-      expect(b.shippingCents).toBe(0);
++      expect(b.shippingCents).toBe(799);
+     });
+ 
+     it('express shipping is 1499 at discounted subtotal 10000', () => {
