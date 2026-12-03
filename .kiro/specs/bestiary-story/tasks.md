@@ -1373,7 +1373,7 @@ Conventions for every task:
     - _Requirements: 56.1, 56.2, 56.4, 56.5, 56.6, 63.4_
     - _Validation: `npm test -w trick-or-test-viewer -- test/app/screen-transition.bestiary.property.test.ts test/screens/Bestiary.test.tsx` passes_
 
-- [ ] 66. The browser tests
+- [x] 66. The browser tests
   - The successor `apps/viewer/e2e/bar-layout.bestiary.e2e.ts`, as the retirement map states, with the tests of Requirement 57, criterion 8; and `apps/viewer/e2e/bestiary-layout.e2e.ts` for Requirement 64, with its self-check.
   - _Requirements: 57.8, 61.11, 61.12, 63.4, 63.5, 63.6, 64.1 to 64.7_
   - _Validation: `npm run test:browser -w trick-or-test-viewer -- bar-layout.bestiary bestiary-layout` passes_
