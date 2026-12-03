@@ -91,7 +91,7 @@ There are 10 leaf tasks (the limit for this spec is 10). Every criterion of `req
     - _Commit: `feat(engine): serve the four tools over stdio as the trickortest MCP server`_
 
 - [ ] 3. Evidence
-  - [ ] 3.1 Prove on a Decoy_Project that no sequence of calls changes the source, the tests or the Spec_Mutants, with Property 4
+  - [x] 3.1 Prove on a Decoy_Project that no sequence of calls changes the source, the tests or the Spec_Mutants, with Property 4
     - Test first, in `packages/engine/test/mcp/no-write.property.test.ts`, with a new helper `helpers/mcp-tree-hash.ts` (the SHA-256 of the sorted paths and bytes of a folder). Property 4 generates sequences of 1 to 8 calls of the four handlers with valid and invalid arguments (`run_mutants` with both scopes, with and without `since`; `list_survivors` of both kinds; `show_mutant` of known and unknown ids; `flag_test_conflict` with known and unknown tests and criteria), on a Decoy_Project of `helpers/mcp-decoy.ts` under `os.tmpdir()` with a Lock_Config and a Manifest, and the Audit_Runner double of task 2.3. After the calls, the hashes of `src/`, `test/` and `mutants/` equal the values before, and `.trickortest/lock/` holds no file that it did not hold before. No `GIT_DIR` and no `GIT_WORK_TREE` is set. If the property passes at once, make it fail once on purpose as the conventions say (for example a handler that touches a file of `test/`) and keep that output as the red evidence.
     - **Property 4: No sequence of calls changes the source, the tests or the Spec_Mutants of a Decoy_Project. Validates: Requirements 10.4, 13.8, 14.1, 14.2, 14.3, 14.5**
     - _Requirements: 10.4, 13.8, 14.1, 14.2, 14.3, 14.5_
