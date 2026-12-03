@@ -57,6 +57,10 @@ export const appendLogLine = (lockRoot: string, line: LockLogLine): Result<void,
 export const logFailureLine = (error: string): string =>
   `Trick or Test: a line could not be recorded in the lock log ${LOCK_LOG_PATH} (${error.replace(/\s+/g, " ")}).\n`;
 
+/** The one STDERR line of the Stop_Hook when it cannot read or append to the Lock_Log (8.8). */
+export const logTroubleLine = (error: string): string =>
+  `Trick or Test: the lock log ${LOCK_LOG_PATH} could not be read or written (${error.replace(/\s+/g, " ")}).\n`;
+
 /**
  * Appends a record, and when that fails writes one line about it through `writeError` instead of
  * throwing, so that the caller still applies its decision (Requirement 10.6, 11.8).
