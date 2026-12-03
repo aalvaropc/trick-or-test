@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { historyRecordSchema, mutationReportSchema, verdictSchema } from "trick-or-test/report";
 import {
+  checkAgreementFacts,
   checkHuntRunFiles,
   checkViewerFacts,
   RUN_FILES,
@@ -24,6 +25,7 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEMO_AFTER = join("apps", "viewer", "public", "demo", "after");
 const DEMO_BEFORE_HISTORY = join("apps", "viewer", "public", "demo", "before", "history.jsonl");
+const DEMO_BEFORE_VERDICT = join("apps", "viewer", "public", "demo", "before", "verdict.json");
 const USAGE = "Usage: node scripts/demo-after.ts <folder> [--to <folder>] [--dry-run]";
 
 export function main(argv: readonly string[]): number {
@@ -67,6 +69,15 @@ export function main(argv: readonly string[]): number {
     console.error(
       "Those viewer tests are committed: keep the current demo after and ask the owner.",
     );
+    return 1;
+  }
+  const agreement = checkAgreementFacts(
+    texts,
+    readFileSync(join(ROOT, DEMO_BEFORE_VERDICT), "utf8"),
+  );
+  if (!agreement.ok) {
+    console.error(`${agreement.file}: ${agreement.reason}`);
+    console.error("That test is committed: keep the current demo after and ask the owner.");
     return 1;
   }
   console.log(`${SURVIVOR}: ${check.survivorStatus}`);

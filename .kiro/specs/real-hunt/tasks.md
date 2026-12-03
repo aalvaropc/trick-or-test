@@ -23,6 +23,13 @@ There are 2 leaf tasks. Every criterion of `requirements.md` is covered by a tas
     - _Validation: npx vitest run --project scripts scripts/demo-after-viewer.test.ts scripts/demo-after.test.ts passes_
     - _Commit: `feat(repo): refuse hunt run files that the viewer's demo tests would reject`_
 
+  - [x] 1.4 Check what the run agreement test holds for the demo after
+    - Tests first, in a new file `scripts/demo-after-agreement.test.ts`: the committed demo passes; no new test file, and a new test file that kills only spec mutants, each fail naming test 11.12; the command refuses such a set and writes nothing.
+    - Add `checkAgreementFacts` to `scripts/demo-after-core.ts` and call it in `scripts/demo-after.ts`.
+    - _Requirements: 2.8_
+    - _Validation: npx vitest run --project scripts scripts/demo-after-agreement.test.ts scripts/demo-after-viewer.test.ts scripts/demo-after.test.ts passes_
+    - _Commit: `feat(repo): refuse hunt run files whose new test kills no mechanical mutant`_
+
   - [ ] 1.2 Write the Hunt_Runbook
     - Tests first, in `scripts/hunt-runbook.test.ts`.
     - Create `reports/hunt/RUNBOOK.md`.

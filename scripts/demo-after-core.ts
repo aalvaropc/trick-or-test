@@ -128,3 +128,49 @@ export const checkViewerFacts = (texts: Texts, beforeHistory: string): Check => 
   }
   return { ok: true, survivorStatus: status };
 };
+
+type VerdictFacts = {
+  baselineTests?: { id: string }[];
+  mutants?: { species: string; killingTests: string[] }[];
+};
+const fileOfTestId = (id: string): string => id.split("::")[0] ?? id;
+
+/**
+ * What `scripts/run-agreement.test.ts` (11.12) holds for the demo "after": a test file in the
+ * baseline of after that is not in before, and a mechanical mutant killed by a test of such a
+ * file. Run after `checkHuntRunFiles`, on texts that parse.
+ */
+export const checkAgreementFacts = (texts: Texts, beforeVerdict: string): Check => {
+  const after = JSON.parse(texts["verdict.json"] ?? "{}") as VerdictFacts;
+  const before = JSON.parse(beforeVerdict) as VerdictFacts;
+  const inBefore = new Set((before.baselineTests ?? []).map((test) => fileOfTestId(test.id)));
+  const newFiles = new Set(
+    (after.baselineTests ?? [])
+      .map((test) => fileOfTestId(test.id))
+      .filter((f) => !inBefore.has(f)),
+  );
+  if (newFiles.size === 0) {
+    return fail(
+      "verdict.json",
+      "no test file is in after and not in before (run agreement test 11.12)",
+    );
+  }
+  const killedByNew = (after.mutants ?? []).some(
+    (mutant) =>
+      mutant.species !== "Oathbreaker" &&
+      mutant.killingTests.some((test) => newFiles.has(fileOfTestId(test))),
+  );
+  if (!killedByNew) {
+    return fail(
+      "verdict.json",
+      "no mechanical mutant has a killing test in a new test file (run agreement test 11.12)",
+    );
+  }
+  const report = JSON.parse(texts["mutation-report.json"] ?? "{}") as {
+    files?: Record<string, { mutants: { id: string; status: string }[] }>;
+  };
+  const status = Object.values(report.files ?? {})
+    .flatMap((file) => file.mutants)
+    .find((mutant) => mutant.id === SURVIVOR)?.status;
+  return { ok: true, survivorStatus: status ?? "not in the report" };
+};
