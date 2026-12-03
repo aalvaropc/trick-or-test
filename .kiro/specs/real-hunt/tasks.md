@@ -9,7 +9,7 @@ There are 2 leaf tasks. Every criterion of `requirements.md` is covered by a tas
 ## Tasks
 
 - [ ] 1. The real hunt
-  - [ ] 1.1 Add the Demo_After_Script
+  - [x] 1.1 Add the Demo_After_Script
     - Tests first, in `scripts/demo-after.test.ts`, as `design.md` lists them. The tests never write to `apps/viewer/public/demo/`.
     - Create `scripts/demo-after-core.ts` and `scripts/demo-after.ts`; add the row to `tech.md` and change its sentence on `apps/viewer/public/demo/`.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_

@@ -22,7 +22,7 @@ export type Check = { ok: true; survivorStatus: string | null } | { ok: false; f
 export const checkHuntRunFiles = (texts: Texts, schemas: RunSchemas): Check;
 ```
 
-`scripts/demo-after.ts` reads the texts, calls `checkHuntRunFiles` with the schemas of `trick-or-test/report`, and on success copies each file with `copyFileSync` to `apps/viewer/public/demo/after/`. `--dry-run` stops before the copy. The status printed is the `status` of Survivor_7_4 in `verdict.json`'s `mutants`, or `not in the verdict`.
+`scripts/demo-after.ts` reads the texts, calls `checkHuntRunFiles` with the schemas of `trick-or-test/report`, and on success copies each file with `copyFileSync` to `apps/viewer/public/demo/after/`. `--dry-run` stops before the copy. The status printed is the `status` of Survivor_7_4 in `mutation-report.json` (for example `Killed` or `Survived`).
 
 ## The answer on History
 
