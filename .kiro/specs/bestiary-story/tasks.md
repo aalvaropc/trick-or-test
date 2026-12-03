@@ -1318,6 +1318,65 @@ Conventions for every task:
   - _Requirements: 53.6, 54.3_
   - _Validation: `npm run check` passes_
 
+- [ ] 58. Group 11 start: retire the six tests that pin the bar of three links, the five screens and the one link without a Run
+  - Start from the updated main branch. Group 11 is Requirements 56 to 64, the Bestiary, and one pull request. It has 9 work tasks (58 to 66) and a checkpoint (task 67).
+  - Shared rules for every task of Group 11. Tests first, in new files, and seen to fail for the right reason; no committed test file is edited or appended to; `npm run check` before every commit, and `npm run test:browser -w trick-or-test-viewer` as well in every task that changes CSS or browser behaviour (tasks 59, 64, 65 and 66); one command on each `_Validation:` line; commits with the default author, scope `viewer` (or `kiro` for task 60), staging only the files the task names and the `[x]` of the task in this file (AGENTS.md, step 5). The group adds no dependency, no colour outside the tokens, no inline `style` attribute, no place to `CREATURE_SIZES` and no token. IF a sealed test outside the six Bar files fails, stop, name it and report to the owner.
+  - Delete `apps/viewer/test/app/bar-links.test.ts` (5 tests), `apps/viewer/test/app/ScreenFrame.bar.test.tsx` (27 tests), `apps/viewer/e2e/bar-layout.e2e.ts` (53 tests), `apps/viewer/test/app/ScreenFrame.tab-names.test.tsx` (24 tests), `apps/viewer/test/app/screen-transition.property.test.ts` (3 tests) and `apps/viewer/test/screens/landing/demo-links.test.tsx` (11 tests), and change no other file but this line of `tasks.md`. The owner approved these six files and no other. No new test is written in this commit.
+  - The commit body names each file, its number of tests, the criteria it guarded and what it pins (Requirement 63, criterion 2), says the owner approved the retirement, and says that every rule comes back in the successors of tasks 59, 65 and 66.
+  - _Requirements: 63.1, 63.2, 63.3_
+  - _Validation: `npm run check` passes with this commit applied_
+
+- [ ] 59. The fourth link of the bar, the screen id and the Tab name
+  - Tests first, in four new files, seen to fail on the bar of today: `apps/viewer/test/app/bar-links.bestiary.test.ts`, `apps/viewer/test/app/ScreenFrame.bar.bestiary.test.tsx`, `apps/viewer/test/app/ScreenFrame.tab-names.bestiary.test.tsx` and `apps/viewer/test/screens/landing/demo-links.bestiary.test.tsx`, each keeping every test of its Bar file as the retirement map of the design states, plus `57.3 the Bestiary link is the current page on the Bestiary in both states`.
+  - Then: `ScreenId` and `SCREEN_NAMES` gain `bestiary` "Bestiary"; `BarScreen` gains `bestiary` and `barLinks` appends the link "Bestiary" to both lists; `ScreenFrame` writes `data-links` as the number of links; `bar.css` adds `[data-screen="bestiary"]` to each screen list and wraps four links under 560 px with 20 px between links under 480 px; `layout.css` does the same on the Landing with 16 px under 480 px.
+  - _Requirements: 56.3, 57.1, 57.2, 57.3, 57.4, 57.5, 57.6, 57.7, 57.8, 63.4, 63.5, 63.6_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/app/bar-links.bestiary.test.ts test/app/ScreenFrame.bar.bestiary.test.tsx test/app/ScreenFrame.tab-names.bestiary.test.tsx test/screens/landing/demo-links.bestiary.test.tsx` passes_
+
+- [ ] 60. The column "Body" of the steering file
+  - Edit `.kiro/steering/bestiary.md`: the Body cells of Borderling, Miscount and Impostor become "A crab, wide and low on a dashed line, one claw across it", "A rising chain of five beads, one eye larger" and "A disc on two legs with a dashed twin behind it". No other cell or line changes, so `species.test.ts` and `species.property.test.ts` pass unedited. Scope `kiro`.
+  - _Requirements: 62.5, 62.8_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/species.test.ts test/bestiary/species.property.test.ts` still passes unedited_
+
+- [ ] 61. The body texts of `LEGEND_TEXT`
+  - Test first, in the new file `apps/viewer/test/bestiary/legend-body.test.ts`: `62.5` the four bodies, and `LEGEND_TEXT[species].body` equal to the column "Body" of `bestiary.md` for the seven Species. Seen to fail on the four stale bodies.
+  - Then change the bodies of Borderling, Miscount, Impostor and Unclassified in `apps/viewer/src/bestiary/counts.ts`, and nothing else.
+  - _Requirements: 62.4, 62.5_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/legend-body.test.ts test/bestiary/counts.test.ts` passes_
+
+- [ ] 62. The option `glyph` of the Creature_Generator and the shared exports
+  - Tests first, in `apps/viewer/test/bestiary/creature.glyph-option.test.ts` (`62.4` no glyph text with `glyph: false` at a plate size; the output of today with the option absent or `true`; `Creature` passes the prop) and Property 51 in `apps/viewer/test/bestiary/creature.glyph-option.property.test.ts`.
+  - Then add `glyph?: boolean` to `CreatureOptions` and the prop `glyph` to `Creature`; add `export` to `STATE_LABEL` and `StateShape` in `CreatureLink.tsx` and to `requirementOf` and `descriptionOf` in `screens/verdict/card.ts`, with no other change.
+  - _Requirements: 62.4_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph-option.test.ts test/bestiary/creature.glyph-option.property.test.ts` passes_
+
+- [ ] 63. The pure content of the Bestiary
+  - Tests first, in `apps/viewer/test/screens/bestiary/bestiary-view.test.ts` (examples with the committed fixture, both Demo_Runs and no Run) and Properties 49 and 50 in `apps/viewer/test/screens/bestiary/bestiary-view.property.test.ts`.
+  - Then write `apps/viewer/src/screens/bestiary/bestiary-text.ts` (the Fixed texts) and `apps/viewer/src/screens/bestiary/bestiary-view.ts` (`exampleOf`, `readingBugOf`, `buildBestiaryView`).
+  - _Requirements: 56.5, 56.7, 58.2, 58.3, 58.4, 58.5, 59.1, 59.3, 59.4, 59.5, 59.6, 59.7, 59.8, 59.9, 59.10, 60.2, 60.3, 60.4, 60.6, 62.3_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/screens/bestiary` passes_
+
+- [ ] 64. The style sheet of the Bestiary
+  - Test first, in `apps/viewer/test/styles/bestiary-rules.test.ts`: every rule of `bestiary.css` under `.page[data-screen="bestiary"]`; the prose classes of the design at weight 400; the titles in the display font; one `font-variant-ligatures: none` on the scope; no transition and no animation declared.
+  - Then write `apps/viewer/src/styles/bestiary.css` with the numbers of Requirement 61 and import it in `main.tsx`.
+  - _Requirements: 61.1 to 61.14_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/styles/bestiary-rules.test.ts test/styles/frame-rules.test.ts test/styles/prose-font-scope.test.ts` passes_
+
+- [ ] 65. The route and the screen
+  - Tests first: the successor `apps/viewer/test/app/screen-transition.bestiary.property.test.ts` (Property 48 over the seven route kinds) and `apps/viewer/test/screens/Bestiary.test.tsx` (the head, the four blocks, the facts with and without a Run, the 28 cells, the visible text, the forbidden words, the 20 words, Tab reachability and the Document title).
+  - Then: the route `bestiary` in `routes.ts` and `screen-of-route.ts`; `apps/viewer/src/screens/Bestiary.tsx` and `apps/viewer/src/screens/bestiary/BestiaryParts.tsx`; `App.tsx` draws `<Bestiary />` for the route with and without a Run.
+  - _Requirements: 56.1, 56.2, 56.4, 56.5, 56.6, 58.1, 59.2, 60.1, 60.5, 60.6, 60.7, 61.15, 62.1, 62.2, 63.4_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/app/screen-transition.bestiary.property.test.ts test/screens/Bestiary.test.tsx` passes_
+
+- [ ] 66. The browser tests
+  - The successor `apps/viewer/e2e/bar-layout.bestiary.e2e.ts`, as the retirement map states, with the tests of Requirement 57, criterion 8; and `apps/viewer/e2e/bestiary-layout.e2e.ts` for Requirement 64, with its self-check.
+  - _Requirements: 57.8, 61.11, 61.12, 63.4, 63.5, 63.6, 64.1 to 64.7_
+  - _Validation: `npm run test:browser -w trick-or-test-viewer -- bar-layout.bestiary bestiary-layout` passes_
+
+- [ ] 67. Checkpoint - Group 11 complete
+  - Run `npm run check` at the root, then `npm run test:browser -w trick-or-test-viewer`. Both must pass. Check that the six Bar files are gone and that their successors keep every test. Make no commit and change no tracked file except this line. The owner compares the screen with the approved mockup at 1280 and 375 px, with the `before` Demo_Run open and with no Run, then merges Group 11.
+  - _Requirements: 62.7, 63.3_
+  - _Validation: `npm run check` passes_
+
 ## Notes
 
 - Group 8 (tasks 45 and 46, Requirements 44 to 47) is the tab names and one more pull request. Property tests do not apply: the change is one table of five strings and the derivation that already exists, checked by examples and a browser test. The checkpoint is task 46 and makes no commit.
@@ -1334,6 +1393,8 @@ Conventions for every task:
 - Group 9 (tasks 47 to 49, Requirements 48 and 49) is the link "This page's spec" and one more pull request. Property tests do not apply: the change is one string of a data file, checked by the successor of the retired link test. The checkpoint is task 49 and makes no commit.
 
 - Group 10 (tasks 50 to 57, Requirements 50 to 55) is motion and one more pull request. Properties 47 and 48 are required, never optional: Property 47 is the Step motion (task 53) and Property 48 is the screen change (task 51). The browser tests (`landing-steps.motion.e2e.ts` in task 55 and `motion-moves.e2e.ts` in task 56) are required. The checkpoint is task 57 and makes no commit.
+
+- Group 11 (tasks 58 to 67, Requirements 56 to 64) is the Bestiary and one more pull request. Properties 49 to 51 are required, never optional: 49 the counts of the entries (task 63), 50 the Examples and the Reading bug (task 63), 51 the option `glyph` (task 62). Unlike the earlier groups, each task of Group 11 commits the `[x]` of its own line of this file, as AGENTS.md asks; it commits no other line of the three spec documents.
 
 ## Task Dependency Graph
 
@@ -1449,7 +1510,16 @@ Conventions for every task:
     { "id": 106, "tasks": ["53"] },
     { "id": 107, "tasks": ["54"] },
     { "id": 108, "tasks": ["55"] },
-    { "id": 109, "tasks": ["56"] }
+    { "id": 109, "tasks": ["56"] },
+    { "id": 110, "tasks": ["58"] },
+    { "id": 111, "tasks": ["59"] },
+    { "id": 112, "tasks": ["60"] },
+    { "id": 113, "tasks": ["61"] },
+    { "id": 114, "tasks": ["62"] },
+    { "id": 115, "tasks": ["63"] },
+    { "id": 116, "tasks": ["64"] },
+    { "id": 117, "tasks": ["65"] },
+    { "id": 118, "tasks": ["66"] }
   ]
 }
 ```
