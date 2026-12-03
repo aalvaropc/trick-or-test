@@ -1343,7 +1343,7 @@ Conventions for every task:
   - _Requirements: 62.4, 62.5_
   - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/legend-body.test.ts test/bestiary/counts.test.ts` passes_
 
-- [ ] 62. The option `glyph` of the Creature_Generator and the shared exports
+- [x] 62. The option `glyph` of the Creature_Generator and the shared exports
   - Tests first, in `apps/viewer/test/bestiary/creature.glyph-option.test.ts` (`62.4` no glyph text with `glyph: false` at a plate size; the output of today with the option absent or `true`; `Creature` passes the prop) and Property 51 in `apps/viewer/test/bestiary/creature.glyph-option.property.test.ts`.
   - Then add `glyph?: boolean` to `CreatureOptions` and the prop `glyph` to `Creature`; add `export` to `STATE_LABEL` and `StateShape` in `CreatureLink.tsx` and to `requirementOf` and `descriptionOf` in `screens/verdict/card.ts`, with no other change.
   - _Requirements: 62.4_

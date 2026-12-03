@@ -88,7 +88,8 @@ const noteOf = (choice: CardChoice): string | undefined => {
   return undefined;
 };
 
-const requirementOf = (model: RunModel, criterion: string): string => {
+/** "Requirement <n>, <title>", or "Requirement <n>" when the Verdict_File holds no title. Also read by the Bestiary. */
+export const requirementOf = (model: RunModel, criterion: string): string => {
   const dot = criterion.indexOf(".");
   const n = dot === -1 ? criterion : criterion.slice(0, dot);
   const titles: unknown = model.verdict?.requirements;
@@ -99,7 +100,7 @@ const requirementOf = (model: RunModel, criterion: string): string => {
 };
 
 /** The description is read from the Mutation_Report entry of the id, never from the Run_Model's Mutant. */
-const descriptionOf = (model: RunModel, mutant: Mutant): string | undefined => {
+export const descriptionOf = (model: RunModel, mutant: Mutant): string | undefined => {
   const file = model.report?.files?.[mutant.file];
   const entry = Array.isArray(file?.mutants)
     ? file.mutants.find((m) => m.id === mutant.id)

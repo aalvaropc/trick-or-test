@@ -19,8 +19,15 @@ export type CreatureMutant = {
   requirement?: string | undefined;
 };
 
-/** Options of `creature`. `closedEyeSurvivor` draws a survivor's eyes as closed lids; other states ignore it. */
-export type CreatureOptions = { closedEyeSurvivor?: boolean | undefined };
+/**
+ * Options of `creature`. `closedEyeSurvivor` draws a survivor's eyes as closed lids; other states
+ * ignore it. `glyph: false` draws no glyph, for a drawing that stands for no bug (62.4); absent or
+ * `true`, the output is the one without options.
+ */
+export type CreatureOptions = {
+  closedEyeSurvivor?: boolean | undefined;
+  glyph?: boolean | undefined;
+};
 
 function titleOf(species: Species, state: CreatureState, mutant: CreatureMutant): string {
   const file = mutant.file;
@@ -59,7 +66,7 @@ export function creature(
   const body = drawLayers(layers, state, level, hatchId(seed, level), closedEye);
   const { minX, minY, width, height } = VIEW_BOX;
   let glyph = "";
-  if (isPlate(renderSize)) {
+  if (isPlate(renderSize) && options?.glyph !== false) {
     const text =
       species === "Oathbreaker" && mutant.requirement !== undefined
         ? mutant.requirement
