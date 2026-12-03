@@ -198,11 +198,13 @@ export function buildClosure(input: ClosureInput): readonly string[]; // sorted;
 ```ts
 export function diffAgainstManifest(
   manifest: Manifest,
-  actual: ReadonlyMap<string, string>, // path -> sha256, computed by the shell
+  facts: ReadonlyMap<string, FileFact>, // path -> what the shell found after lstat: file, symlink or directory (with a sha256), test-script, missing or unreadable
   unlistedLockedFolderFiles: readonly string[],
 ): ClosureDiff; // { changed: string[]; missing: string[]; unlisted: string[] }
 export function manifestsAgree(manifest: Manifest, manifestCopy: Manifest): boolean;
+export function classifyManifestPair(manifest: ManifestRead, copy: ManifestRead): ManifestPair; // the seven rows of the recovery table
 ```
+A fact carries a kind and not only a hash, because a symbolic link or a directory in place of a Locked_File is a difference with its own Restore (Requirement 5.8), and a file that cannot be read gives `changed-not-restored` (Requirement 6.8). `restore-plan.ts` turns the facts, the unlisted files and the set of valid Store hashes into ordered steps (`restorePlan`), and the recovery row and the previous `blocked.json` into the first step of the run (`firstStep`).
 
 ### `src/lock/core/decide-write.ts`
 
