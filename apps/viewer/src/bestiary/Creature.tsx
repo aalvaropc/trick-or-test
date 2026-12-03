@@ -17,6 +17,8 @@ export type CreatureProps = {
   mutant: CreatureMutant;
   place: CreaturePlace;
   closedEyeSurvivor?: boolean | undefined;
+  /** False draws no glyph (62.4). Absent: the output is unchanged. */
+  glyph?: boolean | undefined;
   /** One motion class, `creature--<motion>`. Absent: the output is unchanged. */
   motion?: "appear" | "wake-in" | "wake-out" | "decay-in" | "decay-out" | undefined;
 };
@@ -38,6 +40,7 @@ export function Creature({
   mutant,
   place,
   closedEyeSurvivor,
+  glyph,
   motion,
 }: CreatureProps) {
   const reduced = useSyncExternalStore(
@@ -65,7 +68,7 @@ export function Creature({
     };
   }, [state, reduced]);
 
-  const options = { closedEyeSurvivor };
+  const options = { closedEyeSurvivor, glyph };
   const base = erasing && !reduced ? "creature creature--erasing" : "creature";
 
   return (

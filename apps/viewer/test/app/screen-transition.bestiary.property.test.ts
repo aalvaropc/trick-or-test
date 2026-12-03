@@ -7,7 +7,14 @@ import { screenOfRoute } from "../../src/app/screen-of-route.js";
 import { startScreenTransition } from "../../src/app/screen-transition.js";
 import type { Route } from "../../src/router/routes.js";
 
-const screenArb = fc.constantFrom<ScreenId>("landing", "verdict", "specimen", "hunt", "plain");
+const screenArb = fc.constantFrom<ScreenId>(
+  "landing",
+  "verdict",
+  "specimen",
+  "hunt",
+  "plain",
+  "bestiary",
+);
 const behaviourArb = fc.constantFrom("runs", "skips", "throws", "runs-then-throws", "runs-twice");
 
 const routeArb: fc.Arbitrary<Route> = fc.oneof(
@@ -17,6 +24,7 @@ const routeArb: fc.Arbitrary<Route> = fc.oneof(
   fc.constant<Route>({ kind: "hunt" }),
   fc.constant<Route>({ kind: "plain" }),
   fc.constant<Route>({ kind: "verdict" }),
+  fc.constant<Route>({ kind: "bestiary" }),
 );
 
 const EXPECTED: Record<Route["kind"], ScreenId> = {
@@ -26,6 +34,7 @@ const EXPECTED: Record<Route["kind"], ScreenId> = {
   hunt: "hunt",
   plain: "plain",
   verdict: "verdict",
+  bestiary: "bestiary",
 };
 
 function makeDoc(behaviour: string) {

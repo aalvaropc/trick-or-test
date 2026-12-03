@@ -88,11 +88,11 @@ export type SpeciesLegendEntry = {
 
 export const LEGEND_TEXT: Record<Species, { body: string; type: string }> = {
   Borderling: {
-    body: "Thin, stretched along a horizontal boundary line, one limb across it",
+    body: "A crab, wide and low on a dashed line, one claw across it",
     type: "Equality operator changed",
   },
   Miscount: {
-    body: "Lopsided: a different number of limbs or eyes on each side",
+    body: "A rising chain of five beads, one eye larger",
     type: "Arithmetic, update, unary or assignment operator changed",
   },
   "Two-Face": {
@@ -104,7 +104,7 @@ export const LEGEND_TEXT: Record<Species, { body: string; type: string }> = {
     type: "Block, array, object, string or arrow function emptied",
   },
   Impostor: {
-    body: "A body holding a mask slightly off its face",
+    body: "A disc on two legs with a dashed twin behind it",
     type: "Method call, regular expression or optional chain swapped",
   },
   Oathbreaker: {
@@ -112,7 +112,7 @@ export const LEGEND_TEXT: Record<Species, { body: string; type: string }> = {
     type: "Change that breaks an acceptance criterion",
   },
   Unclassified: {
-    body: "Plain shape with a dotted outline",
+    body: "An egg cracked open",
     type: "Other mutation",
   },
 };

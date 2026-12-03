@@ -96,7 +96,7 @@ describe("Landing demo links and page frame", () => {
     expect(screen.getAllByRole("banner").length).toBeLessThanOrEqual(1);
   });
 
-  it("1.5 the navigation holds exactly Plain view while no Run is loaded", async () => {
+  it("1.5 the navigation holds exactly Plain view and Bestiary while no Run is loaded", async () => {
     serveDemo();
     open();
     await replay();
@@ -105,7 +105,7 @@ describe("Landing demo links and page frame", () => {
       within(nav)
         .getAllByRole("link")
         .map((a) => a.textContent),
-    ).toEqual(["Plain view"]);
+    ).toEqual(["Plain view", "Bestiary"]);
   });
 
   it('10.3 the navigation links are direct children of nav[aria-label="Screens"]', async () => {

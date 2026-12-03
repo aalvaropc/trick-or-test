@@ -1,10 +1,12 @@
-/* The bar of the Verdict, the Specimen, the Hunt and the Plain view (17.1 to 17.8, 17.11).
+/* The bar of the Verdict, the Specimen, the Hunt, the Plain view and the Bestiary (17.1 to 17.8,
+   17.11, 57.8).
    The Landing keeps its own rules in layout.css. No transition and no animation here. */
 .page:is(
   [data-screen="verdict"],
   [data-screen="specimen"],
   [data-screen="hunt"],
-  [data-screen="plain"]
+  [data-screen="plain"],
+  [data-screen="bestiary"]
 ) {
   padding-top: 0;
   margin-top: 0;
@@ -13,7 +15,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header {
   display: grid;
@@ -36,7 +39,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header::before {
   content: "";
@@ -47,7 +51,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header
   > :not(.page__mark):not(.page__title):not(.page__nav) {
@@ -57,7 +62,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header
   > .page__title
@@ -68,7 +74,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__mark {
   grid-area: mark;
@@ -92,7 +99,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__mark
   a {
@@ -111,7 +119,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__mark
   a:hover {
@@ -122,7 +131,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__nav {
   grid-area: nav;
@@ -133,7 +143,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__nav
   a {
@@ -148,7 +159,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__nav
   a[aria-current="page"] {
@@ -160,7 +172,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__title {
   grid-area: title;
@@ -170,7 +183,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header[data-eyebrow="true"]
   > :not(.page__mark):not(.page__title):not(.page__nav) {
@@ -180,7 +194,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header[data-eyebrow="true"]
   > .page__title
@@ -191,7 +206,8 @@
     [data-screen="verdict"],
     [data-screen="specimen"],
     [data-screen="hunt"],
-    [data-screen="plain"]
+    [data-screen="plain"],
+    [data-screen="bestiary"]
   )
   .page__header[data-eyebrow="true"]
   .page__title {
@@ -202,7 +218,8 @@
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
     .page__header {
     grid-template-rows: minmax(4rem, auto) auto auto auto auto;
@@ -211,7 +228,8 @@
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
     .page__title {
     margin-top: 28px;
@@ -220,7 +238,8 @@
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
     .page__header[data-eyebrow="true"]
     > :not(.page__mark):not(.page__title):not(.page__nav) {
@@ -230,7 +249,8 @@
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
     .page__header[data-eyebrow="true"]
     > .page__title
@@ -241,22 +261,26 @@
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
     .page__header[data-eyebrow="true"]
     .page__title {
     margin-top: 12px;
   }
 }
-/* Three links do not fit beside the mark under 480px: the nav wraps under it (17.1, 17.7). */
-@media (max-width: 479px) {
+/* Four links do not fit beside the mark under 560px: the nav wraps under it, and under 480px two
+   links are 20px apart so that the four share one line at 375px. The two links of the bar
+   without a Run fit beside the mark at every width (17.1, 17.7, 57.8). */
+@media (max-width: 559px) {
   .page:is(
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
-    .page__header[data-links="3"] {
+    .page__header[data-links="4"] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 44px 44px auto auto auto auto;
     grid-template-areas:
@@ -271,10 +295,24 @@
       [data-screen="verdict"],
       [data-screen="specimen"],
       [data-screen="hunt"],
-      [data-screen="plain"]
+      [data-screen="plain"],
+      [data-screen="bestiary"]
     )
-    .page__header[data-links="3"]
+    .page__header[data-links="4"]
     .page__nav {
     justify-self: start;
+  }
+}
+@media (max-width: 479px) {
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"],
+      [data-screen="bestiary"]
+    )
+    .page__header[data-links="4"]
+    .page__nav {
+    column-gap: 20px;
   }
 }

@@ -14,7 +14,7 @@ export type CreatureLinkProps = {
   mutant: CreatureMutant;
 };
 
-const STATE_LABEL: Record<CreatureState, string> = {
+export const STATE_LABEL: Record<CreatureState, string> = {
   survivor: "survived",
   killed: "killed",
   "in-the-dark": "no test runs this code",
@@ -22,7 +22,7 @@ const STATE_LABEL: Record<CreatureState, string> = {
 };
 
 /** One small marker per state. The shapes differ, so state never rests on colour alone. */
-function StateShape({ state }: { state: CreatureState }) {
+export function StateShape({ state }: { state: CreatureState }) {
   const common = { stroke: "currentColor", strokeWidth: 1.5 };
   let shape: ReactNode;
   switch (state) {

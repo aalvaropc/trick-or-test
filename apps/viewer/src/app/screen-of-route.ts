@@ -15,5 +15,7 @@ export const screenOfRoute = (route: Route): ScreenId => {
       return "hunt";
     case "plain":
       return "plain";
+    case "bestiary":
+      return "bestiary";
   }
 };

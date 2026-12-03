@@ -3806,3 +3806,297 @@ One pull request, 7 work tasks (50 to 56) and a separate checkpoint (task 57), a
 | 57 | A checkpoint with no commit, a top-level task of its own and not part of 56. | None |
 
 A task that needs more than six source files is split. The group adds no dependency, no colour outside the tokens, no inline `style` attribute and no change to the steering files. It touches files under `apps/viewer` and `.kiro/specs/bestiary-story` only, and it edits no committed test file apart from the three deletions of task 50.
+
+# Group 11: the Bestiary (Requirements 56 to 64)
+
+This part of the design covers the eleventh message. Groups 1 to 10 above do not change, except where this group supersedes a sentence, which is named under "What group 11 supersedes". Behaviour, exact texts and limits are in `requirements.md` (Requirements 56 to 64). This part records the decisions the requirements left open, the shape of the content, the drawings, the retirement map and the audit against committed tests.
+
+## Group 11 overview
+
+Decisions:
+
+1. **One new screen, one pure builder.** `buildBestiaryView(run, origin)` in `src/screens/bestiary/bestiary-view.ts` returns the whole content of the screen as data: the Reading block, the seven entries, the four cards and the grid. The Fixed texts live in `src/screens/bestiary/bestiary-text.ts`. The React files only place that data. The builder reuses `SPECIES_TABLE`, `LEGEND_TEXT`, `glyphFor`, `buildStrayRows`, `plantedCounts`, `computeStateCounts`, `STATE_WORDS`, `mutantHash` and the two helpers of the Verdict card, and changes none of them.
+2. **Run content or nothing.** With no Run the builder returns no Example, no count, no Criterion id and no file. The drawings that stand for no bug are Illustrations: Fixed seed `bestiary`, no file, no line and the new option `glyph: false`, so they carry no glyph that no data gave. With a Run, a block or a fact whose source the Run lacks is `undefined` and is not drawn.
+3. **The bar grows by one link.** `barLinks` appends `BESTIARY` to both lists: four links with a Run, two without. `data-links` carries the number of links. The four-link bar wraps under the mark below 560 px, the width under which the mark and the four links no longer fit (measured: the mark is 127 px wide, the four links 256 px at 14 px and 288 px at 15 px on the Landing).
+4. **No new place.** `CREATURE_SIZES` is pinned by two sealed tests, so the Reading plate uses `specimenPlate` (320), the Species plates and the State plates draw at `specimenPlate` and are scaled down to 200 px by style rules, as the Card of the Verdict does, and the grid uses `huntEntry` (48), the size of the History lists.
+5. **The marks of the Reading plate are not part of the drawing.** A second `svg` holds only the three dashed leader lines; the three numbers are HTML elements placed over it. Both are `aria-hidden`.
+6. **The plates of the species do not tell a location they do not draw.** A Species plate draws the Example's glyph in the state survivor, whatever the Example's state, so it carries no file and no line and its `<title>` reads "<Species>, survivor: unknown location". Only a plate that draws the Reading bug in the state the Run gives it carries its file and line.
+7. **Three texts of `LEGEND_TEXT` and the steering file follow the drawings.** Borderling, Miscount and Impostor take the words of the drawings; Unclassified takes the cracked egg. A new test keeps `LEGEND_TEXT` bodies equal to the column "Body" of `bestiary.md`.
+8. **No dependency, no token, no inline style, no animation.** The screen change is the cross-fade of Requirement 50, through `screenOfRoute`, as for every other screen.
+
+## Group 11 file map
+
+| File | Status | Holds |
+| --- | --- | --- |
+| `src/router/routes.ts` | changed | the route `{ kind: "bestiary" }` for `#/bestiary` |
+| `src/app/screen-of-route.ts` | changed | `bestiary` gives the screen id `bestiary` |
+| `src/app/ScreenFrame.tsx` | changed | `ScreenId` and `SCREEN_NAMES` gain `bestiary` "Bestiary"; `data-links` is the number of links |
+| `src/app/bar-links.ts` | changed | `BarScreen` gains `bestiary`; the link `BESTIARY` ends both lists |
+| `src/App.tsx` | changed | the route `bestiary` draws `<Bestiary />` with or without a Run |
+| `src/main.tsx` | changed | imports `styles/bestiary.css` |
+| `src/styles/bar.css`, `src/styles/layout.css` | changed | the screen lists gain `bestiary`; the rules of four links and of two links |
+| `src/bestiary/creature.ts`, `src/bestiary/Creature.tsx` | changed | the option `glyph` and its prop |
+| `src/bestiary/CreatureLink.tsx` | changed | `export` on `STATE_LABEL` and `StateShape` |
+| `src/screens/verdict/card.ts` | changed | `export` on `requirementOf` and `descriptionOf` |
+| `src/bestiary/counts.ts` | changed | four body texts of `LEGEND_TEXT` |
+| `.kiro/steering/bestiary.md` | changed | three cells of the column "Body" |
+| `src/screens/bestiary/bestiary-text.ts` | new | the Fixed texts of the screen |
+| `src/screens/bestiary/bestiary-view.ts` | new | the types and `buildBestiaryView`, `exampleOf`, `readingBugOf` |
+| `src/screens/Bestiary.tsx` | new | the screen: `ScreenFrame`, the four blocks |
+| `src/screens/bestiary/BestiaryParts.tsx` | new | the plate, the State label, the chip and the Glyph rule |
+| `src/screens/bestiary/BestiaryBlocks.tsx` | new | the four blocks, drawn from the view |
+| `src/styles/bestiary.css` | new | every rule of the screen, under `.page[data-screen="bestiary"]` |
+
+## The view
+
+```ts
+type Drawing = {
+  species: Species;
+  seed: string;                 // an Example id, or the Fixed seed "bestiary"
+  state: CreatureState;
+  mutant: CreatureMutant;       // glyph data; file and line only for the Reading bug in its own state
+  glyph: boolean;               // false for an Illustration
+};
+type StateMark = { state: CreatureState; word: string };     // the State label
+type Example = {
+  id: string; href: string;     // mutantHash(id)
+  original?: string; replacement?: string;
+  where: string;                // "<file>:<line>"
+  mark: StateMark;
+};
+type Counts = { total: string; caught: string; through: string; throughCount: number };
+type Entry = {
+  species: Species; tag: "stray" | "planted bug"; lead?: string; kind: string;
+  plate: Drawing;
+  breaks?: { id: string; requirement: string; text?: string; description?: string };
+  body: string; glyph?: string; glyphRule: GlyphRule; example?: Example;
+  counts?: Counts; files: { text?: string; code?: string };
+};
+type BestiaryView = {
+  reading: { line: string; plate: Drawing; caption: [string, string?]; key: KeyItem[] };
+  groups: { eyebrow: string; line: string; entries: Entry[] }[];
+  states: { line: string; cards: StateCard[] };
+  grid: { species: Species; drawings: Drawing[] }[];
+};
+```
+
+**Example** (`exampleOf(run, species)`): the candidates in the order of the Run_Model, then the first survivor, else the first in-the-dark, else the first killed. The candidates of the Oathbreaker are the Mutants with a Criterion id whose state is survivor, killed or in-the-dark (the planted bugs that `plantedCounts` counts); those of another Species are the Mutants of that Species with no Criterion id in the same three states (the strays that `buildStrayRows` counts). So an Example always belongs to the count beside it, even in a Run whose Verdict_File names a Species that `speciesOf` would not give. **Reading bug** (`readingBugOf(run)`): `exampleOf(run, "Oathbreaker")`.
+
+**The glyph of a chip** is the text `creature()` draws for the same data: the Criterion id for the Oathbreaker, `glyphFor(species, original, replacement)` otherwise, and "?" when that is empty. The chip and the plate cannot disagree, because they read the same Example.
+
+## The drawings
+
+| Drawing | Place | Seed | State | Mutant data | Glyph |
+| --- | --- | --- | --- | --- | --- |
+| Reading plate, with a Reading bug | `specimenPlate` (320) | its id | its state | file, line, original, replacement, Criterion id | yes |
+| Reading plate, otherwise | `specimenPlate` | `bestiary` | survivor | none | no |
+| Species plate, with an Example | `specimenPlate`, CSS 200 | its id | survivor | original, replacement, Criterion id (no file, no line) | yes |
+| Species plate, otherwise | `specimenPlate`, CSS 200 | `bestiary` | survivor | none | no |
+| State plate, with a Reading bug | `specimenPlate`, CSS 200 | its id | each state | its glyph data; file and line only in its own state | yes |
+| State plate, otherwise | `specimenPlate`, CSS 200 | `bestiary` | each state | none | no |
+| Grid cell | `huntEntry` (48) | `bestiary` | each state | none | no (level S draws none) |
+
+The seed decides only the identifier of the hatch pattern, and the pattern depends only on the level, so two drawings with one seed define the same pattern under the same identifier and look the same.
+
+**The option `glyph`.** `CreatureOptions` gains `glyph?: boolean`. `creature()` builds the glyph only when `isPlate(renderSize)` and `options?.glyph !== false`. With the option absent the code path is the one of today, so the output is the same string. `Creature` gains the optional prop `glyph` and passes it with `closedEyeSurvivor` in the options object.
+
+**The leader lines.** One `svg.bestiary__leaders` with the `viewBox` of the creature (0 0 200 200), `aria-hidden="true"`, three `path`s with `stroke="currentColor"` and a dash, laid over the drawing by style rules. The three numbers are `span.bestiary__mark` elements with `aria-hidden="true"`, placed in percent of the same box: 1 at 9.5 % and 87.5 % (the hem of the robe), 2 at 92 % and 31 % (the right eye), 3 at 8 % and 33.5 % (the scroll, where the glyph sits). The lines run from each number to its place, in the units of the `viewBox`: from (27, 172) to (52, 164), from (176, 64) to (130, 69), and from (24, 72) to (79, 108). The svg holds no `text`.
+
+## The texts of the screen
+
+| Text | Source |
+| --- | --- |
+| `<h1>` "Seven species, four states" | The approved mockup, from the approved sheet of the creatures |
+| The lede, the block headings and lines, the eyebrows and the group lines | The approved mockup; the lede is split into sentences of at most 20 words |
+| The key of the Reading block | The approved mockup; item 2 follows the state drawn |
+| The Oathbreaker's line | The product vocabulary, word for word |
+| Kind of change | `LEGEND_TEXT[species].type` |
+| Body | `LEGEND_TEXT[species].body`, equal to the column "Body" of `bestiary.md` |
+| Glyph rules | The column "Glyph shown" of `bestiary.md`, as sentences; Two-Face states the "?" fallback of `glyph.ts` |
+| "In the files" | `SPECIES_TABLE` for the five strays; Fixed text for the Oathbreaker and Unclassified |
+| State labels | `STATE_LABEL` and `StateShape` of `CreatureLink.tsx` |
+| Meanings, "Drawn as", "On the Verdict" | The product vocabulary, the states table of `bestiary.md`, and how `planted.ts` and `strays.ts` count each state |
+| Example, counts, Criterion ids and texts, descriptions, requirement titles | The open Run |
+
+The Two-Face rule is exactly what `glyph.ts` does: `TWO_FACE` matches `&&`, `||`, `true` or `false` in the replacement, then in the original, and `glyphFor` returns "?" when neither holds one, as for the three `!` removed from `src/validate.ts` in the `before` run.
+
+## Prose classes of the Bestiary
+
+Every class below gets `font-family: var(--font-prose)` in a rule whose selector is `.page[data-screen="bestiary"] .<class>`, at weight 400. `font-variant-ligatures: none` is declared exactly once, on `.page[data-screen="bestiary"]`.
+
+| Class | Element | Weight |
+| --- | --- | --- |
+| `bestiary__lede` | the lede under the `<h1>` | 400 |
+| `bestiary__line` | the line under a block heading | 400 |
+| `bestiary__key-text` | the text of an item of the key | 400 |
+| `bestiary__group-line` | the line of a group | 400 |
+| `bestiary__kind` | the Kind of change text | 400 |
+| `bestiary__fact-text` | a `dd` of prose (Body, the Glyph rule, "In the files" of the Oathbreaker and Unclassified) | 400 |
+| `bestiary__description` | the description of the Reading bug | 400 |
+| `bestiary__arrow` | the word "to" of an Example | 400 |
+| `bestiary__means` | the meaning of a state | 400 |
+
+The titles keep the display font: `page__title`, `bestiary__heading`, `bestiary__key-title`, `bestiary__name`, `bestiary__lead`, `bestiary__promise` and `bestiary__grid-name`. Everything else keeps the data font.
+
+## The bar
+
+```ts
+const BESTIARY = { label: "Bestiary", href: "#/bestiary", screen: "bestiary" } as const;
+const entries = hasRun ? [VERDICT, HISTORY, PLAIN, BESTIARY] : [PLAIN, BESTIARY];
+```
+
+`ScreenFrame` writes `data-links={String(links.length)}`. In `bar.css`, every `.page:is(…)` list gains `[data-screen="bestiary"]`, the wrap rule moves from `[data-links="3"]` under 480 px to `[data-links="4"]` under 560 px, and a rule under 480 px sets the gap of the four links to 20 px. In `layout.css`, the Landing's wrap rule moves the same way and sets its gap to 16 px under 480 px. The two links without a Run need no rule: at 375 px the mark (127 px), the grid gap (32 px, 16 px on the Landing) and the two links (172 px at 14 px, 190 px at 15 px) fit in 343 px.
+
+## What group 11 supersedes
+
+These sentences stay in place and are overridden as Requirement 57, criterion 9 and Requirement 56, criteria 3 and 4 state:
+
+- The design of group 3, "Bar and frame", and Requirement 13: three links with a Run and one without become four and two.
+- Group 8, decision 3 and the table of names: `ScreenId` gains `bestiary` and `SCREEN_NAMES` holds six names; "Bestiary - Trick or Test" joins the table.
+- Group 10, the five Screen groups: `#/bestiary` is a sixth.
+- The comment "Three links do not fit beside the mark under 480px" in `bar.css` and `layout.css` describes four links under 560 px.
+
+## Retirement map (Requirement 63)
+
+The six files delete in task 58, which does nothing else. Each successor is a new file in the same folder and keeps every test of its Bar file, with the changes that Requirement 63, criterion 5 allows. A list of screens that gains `bestiary` makes an `it.each` draw one more case; the kept cases are unchanged.
+
+### `test/app/bar-links.test.ts` (5 tests) to `test/app/bar-links.bestiary.test.ts`
+
+| # | Retired test | Successor test |
+| --- | --- | --- |
+| 1 | `13.1 with a Run the links are Verdict, History and Plain view with their targets` | `13.1 with a Run the links are Verdict, History, Plain view and Bestiary with their targets`: the four pairs. |
+| 2 | `13.2 without a Run the only link is Plain view` | `13.2 without a Run the links are Plain view and Bestiary`: the two pairs. |
+| 3 | `13.3 the shown Verdict, Hunt or Plain view carries the current flag` | `13.3 the shown Verdict, Hunt, Plain view or Bestiary carries the current flag`: adds `current("bestiary")` equal to `["Bestiary"]`; without a Run the flags of `plain` are `[true, false]` and of `bestiary` `[false, true]`. |
+| 4 | `13.4 the Landing and the Specimen mark none` | Same name and body. |
+| 5 | `13.11 the ten combinations …` | `13.11 the twelve combinations of six screens and two states hold the links of 57.1 or 57.2, at most one current, and one only where 57.7 says`: twelve combinations, the label lists of 57.1 and 57.2, at most one flag, one exactly on `verdict` and `hunt` with a Run and on `plain` and `bestiary` in both states. |
+
+### `test/app/ScreenFrame.bar.test.tsx` (27 tests) to `test/app/ScreenFrame.bar.bestiary.test.tsx`
+
+`SCREENS` gains `bestiary`, so the lists over every screen draw one more case. The fixtures (`OpenRun`, `frame`, `navLinks`) are copied.
+
+| Retired test | Successor test |
+| --- | --- |
+| `13.1 %s with a Run shows three links as direct children of nav` (5) | `13.1 %s with a Run shows four links as direct children of nav` (6): `nav.children` has length 4, texts and targets of 57.1. |
+| `13.5 the link to #/hunt reads History` | Same name and body. |
+| `13.6 the mark of %s is one link to #/ inside p.page__mark` (4) | Same name and body (5, with `bestiary`). |
+| `13.6 the mark is text only on the Landing` | Same name and body. |
+| `13.7 the header children of %s are mark, title, nav in order` (5) | Same name and body (6). |
+| `13.8 the frame renders with the five props only` | Same name and body. |
+| `13.8 the header carries data-links 1 without a Run and 3 with one` | `13.8 the header carries data-links 2 without a Run and 4 with one`. |
+| `13.9 opening a Run changes the nav from one link to three with no route change` | `13.9 opening a Run changes the nav from two links to four with no route change`. |
+| `13.10 tab order is the mark link, the nav links, then the content` | Same name. Seven presses of Tab instead of six, so the fourth link is reached; the order is "Trick or Test", "Verdict", "History", "Plain view", "Bestiary", "inside". |
+| `bestiary-viewer 15.11 the Plain view link is the current page on the Plain_View` | Same name and body. |
+| `bestiary-viewer 15.11 the other screens give Plain view no current flag (%s)` (4) | Same name and body (5, with `bestiary`). |
+| `bestiary-viewer 15.11 a style sheet marks the current link by a weight of at least 600 and a text-decoration-thickness` | Same name and body. |
+| `17.6 a style rule gives the current link a 2px bottom border` | Same name and body. |
+
+Added after the kept tests: `57.3 the Bestiary link is the current page on the Bestiary in both states`.
+
+### `e2e/bar-layout.e2e.ts` (53 tests) to `e2e/bar-layout.bestiary.e2e.ts`
+
+`TARGETS` gains `{ name: "bestiary", screen: "bestiary", route: "#/bestiary", current: true }`, so each of the ten tests per target draws six cases. The helpers (`openWithRun`, `openWithoutRun`, `readBar`, `style`) are copied.
+
+| Retired test | Successor test |
+| --- | --- |
+| `17.1 the mark and the nav share one row from 768px (%s)` | Same name and body. |
+| `17.1 under 768px, while the mark and the links share one row, that row is at least 56px (%s)` | Same name and body, at 600 px. |
+| `17.1 at 375px with three links the mark and the nav are on two rows of 44px each (%s)` | `17.1 at 375px with four links the mark and the nav are on two rows of 44px each (%s)`. |
+| `17.2 one 1px rule in the rule colour sits directly under the bar (%s)` | Same name and body. |
+| `17.3 padding-top and margin-top are 0 on the page frame, the header and the row (%s)` | Same name and body. |
+| `17.4 the mark link is display font, 24px, weight 400, underlined only on hover (%s)` | Same name and body. |
+| `17.5 the nav links are 14px data font, at least 44px high, 28px apart, underlined at rest (%s)` | Same name. Four links; 28 px apart at 1280 px and, at 375 px, 20 px apart (16 px on the Landing); the font size, family and colour read on the link "Plain view" (`a:nth-child(3)`), which was the last child. |
+| `17.6 the current link is weight 700, has no underline and a 2px bone bottom border (%s)` | Same name and body. |
+| `17.7 at 375px the header down to the rule is at most 100px tall (%s)` | Same name and body. |
+| `17.11 no transition and no animation on the header (%s)` | Same name and body. |
+| `17.8 on the Verdict only, the h1 starts 28px under the rule from 768px and 16px under it below` | Same name and body. |
+| `17.10 the Landing with a Run shows three links and its header is at most 100px tall at 375px` | `17.10 the Landing with a Run shows four links and its header is at most 100px tall at 375px`. |
+| `17.1 under 768px, one link and the mark share one row of at least 56px` | `17.1 under 768px, two links and the mark share one row of at least 56px`. |
+
+Added after the kept tests: `57.8 from 560px the mark and the four links share one row, and under it they wrap` (at 560 and 559 px, every target) and `57.8 without a Run the Bestiary shows the mark and two links on one row at 375px, 28px apart`.
+
+### `test/app/ScreenFrame.tab-names.test.tsx` (24 tests) to `test/app/ScreenFrame.tab-names.bestiary.test.tsx`
+
+`SCREENS` gains `["bestiary", "Bestiary"]`. The `it.each` tests draw six cases each.
+
+| Retired test | Successor test |
+| --- | --- |
+| `10.11 %s has exactly one h1 named after the screen` (5) | Same name and body (6). |
+| `10.11 document title of %s contains the screen name` (5) | Same name and body (6). |
+| `10.11 the document title follows a route change` | Same name and body. |
+| `10.11 names cover exactly the five screens` | `10.11 names cover exactly the six screens`: `["Autopsy", "Bestiary", "History", "Landing", "Plain view", "Verdict"]`. |
+| `9.1 %s shows a visible link to the Plain_View` (5) | Same name and body (6). |
+| `9.1 the Plain_View links to the Verdict_Screen only when a Run is open` | Same name and body. |
+| `44.2 the document title of each screen is exactly "<Tab name> - Trick or Test" (%s)` (5) | Same name and body (6, with "Bestiary - Trick or Test"). |
+| `44.3 a route change leaves no part of the earlier title` | Same name and body. |
+
+### `test/app/screen-transition.property.test.ts` (3 tests) to `test/app/screen-transition.bestiary.property.test.ts`
+
+The header comment of Property 48 is kept. `screenArb` gains `"bestiary"`, `routeArb` gains `fc.constant<Route>({ kind: "bestiary" })` and `EXPECTED` gains `bestiary: "bestiary"`. The three tests keep their names and bodies: `50.7 update runs exactly once, nothing throws, and the API is used only when allowed`; `50.6 over any sequence of routes the runs equal the changes and the last state is the last route`; `50.5 screenOfRoute gives the screen id of the route kind`.
+
+### `test/screens/landing/demo-links.test.tsx` (11 tests) to `test/screens/landing/demo-links.bestiary.test.tsx`
+
+The fixtures (`serveDemo`, `failDemo`, `open`, `hunt`, `replay`) are copied. Ten tests keep their names and bodies: `2.10 the no-data state shows …`, `2.12 the eyebrow above the headline and the lede below it`, `2.1 the h1 has the two lines and one colour`, `1.4 one page header`, `10.3 the navigation links are direct children of nav[aria-label="Screens"]`, `10.2 the page keeps …`, `3.12 exactly one link named before the hunt …`, `2.10 the error view names the file …`, `6.7 the line Every number on this page …` and `8.4 the font licences block …`. One changes: `1.5 the navigation holds exactly Plain view while no Run is loaded` becomes `1.5 the navigation holds exactly Plain view and Bestiary while no Run is loaded`, with `["Plain view", "Bestiary"]`.
+
+## Correctness Properties
+
+### Property 49: The counts of the entries add up to the counts of the Run
+
+For all Run_Models, the totals of the stray entries add up to the number of counted strays and their caught numbers to the caught strays; the Oathbreaker's total is the number of planted bugs and its caught number the caught ones; in every entry the caught and the got-through numbers add up to the total; and the numbers of the four state cards add up to the number of Mutants of the Run that are not not-counted. **Validates: Requirements 59.7, 59.10, 60.4**
+
+### Property 50: The Examples and the Reading bug follow the order of the Glossary
+
+For all Run_Models, each Example is one of the candidates of its Species, is a survivor when a candidate is, else in the dark when a candidate is, and is the first of that state in the order of the Run_Model; a Species has no Example exactly when it has no candidate; and the Reading bug is the Example of the Oathbreaker, absent exactly when the Run holds no counted planted bug. **Validates: Requirements 58.5, 59.10**
+
+### Property 51: The option `glyph: false` removes the glyph and nothing else
+
+For all Species, states, seeds, mutants and render sizes, `creature(…, { glyph: false })` equals `creature(…)` with its one `<text data-glyph="true" …>…</text>` element removed, and `creature(…, { glyph: true })` equals `creature(…)`. **Validates: Requirement 62.4**
+
+## Error handling (Group 11)
+
+The builder reads the optional fields of the Verdict_File (coverage, requirements) and of the Mutation_Report (description) through optional chaining and `Array.isArray`, as the Card of the Verdict does, and returns `undefined` for a part whose source is absent. A Run with no Mutant gives no Example, no count above zero and Illustrations everywhere. An unknown route still gives the Landing.
+
+## Testing strategy (Group 11)
+
+Tests are written first in new files, each name starting with the criterion it guards, and never in a committed file.
+
+| File (all new) | Guards |
+| --- | --- |
+| The six Bar successors | Requirement 63 and Requirement 57, criteria 1 to 8 |
+| `test/bestiary/legend-body.test.ts` | 62.5: the four bodies, and `LEGEND_TEXT` against the column "Body" of `bestiary.md` |
+| `test/bestiary/creature.glyph-option.test.ts`, `test/bestiary/creature.glyph-option.property.test.ts` | 62.4, Property 51 |
+| `test/screens/bestiary/bestiary-view.test.ts` | 56.7, 58.2 to 58.4, 59.1 to 59.9, 60.1 to 60.6, with the fixture, both Demo_Runs and no Run |
+| `test/screens/bestiary/bestiary-view.property.test.ts` | Properties 49 and 50 |
+| `test/screens/Bestiary.test.tsx` | 56.1 to 56.6, 58.1, 59.2, 60.6, 60.7, 61.15, 62.1, 62.2 (the visible text, the 20 words, no exclamation mark outside code, Tab reachability, one `h1`, the Document title) |
+| `test/styles/bestiary-rules.test.ts` | 61.13, 61.14 and the scope of every rule of `bestiary.css` |
+| `e2e/bestiary-layout.e2e.ts` | Requirement 64 |
+
+## Conflicts with committed tests and how the design meets them
+
+A throwaway change made before the spec (the route, the screen id with its Tab name, the four-link bar and a stub screen) was run against the whole unit suite and the whole Browser_Suite, then removed. These readers failed:
+
+1. **`bar-links.test.ts`, `ScreenFrame.bar.test.tsx`, `bar-layout.e2e.ts`.** They pin three links with a Run and one without. They are Bar files, deleted in task 58.
+2. **`ScreenFrame.tab-names.test.tsx`.** Its test "10.11 names cover exactly the five screens" fails on a sixth Tab name. Bar file.
+3. **`screen-transition.property.test.ts`.** Its table `EXPECTED: Record<Route["kind"], ScreenId>` lists six route kinds, so a seventh is a type error (TS2741) and `npm run check` fails at the type check. Bar file.
+4. **`demo-links.test.tsx`.** Its test "1.5 the navigation holds exactly Plain view while no Run is loaded" fails on the second link. Bar file.
+
+No other test failed. Three browser tests timed out once under load and passed when run again alone (`landing-prose-font.e2e.ts` 8.6, `plain-view-layout.e2e.ts` 34.5 at 375 px, `motion-moves.screen-560.e2e.ts` 55.6); they do not read the bar. The sealed `landing-header.e2e.ts` 12.1 passed with two links without a Run: the mark and the two links share one row at 375 px.
+
+Read and found compatible: `creature-sizes.test.ts` and `creature-sizes-table.test.ts` pin `CREATURE_SIZES`, so no place is added (decision 4); `frame-rules.test.ts` limits a rule on `.creature` to 320 px, and the rules of the screen scale down to 200 px; `class-rules.test.ts` needs a rule for every class used, so `bestiary.css` lands before the screen; `prose-font-scope.test.ts` needs every prose rule under `.page[data-screen="…"] `; `species.test.ts` and `species.property.test.ts` read only the columns "Species" and "Mutators" of `bestiary.md`; `counts.test.ts` checks only that a body is not empty; `cross-cutting.screens.test.tsx` lists five screens and does not read the Bestiary; `ScreenFrame.design.test.tsx` reads `Object.keys(SCREEN_NAMES)` against `data-screen` and accepts a sixth.
+
+## Pull-request grouping: Group 11
+
+One pull request, 9 work tasks (58 to 66) and a checkpoint (task 67). Tests first in new files, no committed test file edited or appended to, `npm run check` before every commit and the Browser_Suite as well in every task that changes CSS or browser behaviour. Commits use the default author with scopes `viewer` and `kiro`, and each commit includes the `[x]` of its own task in `tasks.md`.
+
+| Task | Work | Files |
+| --- | --- | --- |
+| 58 | Delete the six Bar files, and nothing else. | the six files |
+| 59 | The fourth link, the screen id and the Tab name, with the successors that read them. | `bar-links.ts`, `ScreenFrame.tsx`, `bar.css`, `layout.css`, four successors |
+| 60 | The column "Body" of `bestiary.md`. | `.kiro/steering/bestiary.md` |
+| 61 | The four bodies of `LEGEND_TEXT` and the test that keeps them equal to the steering file. | `counts.ts`, `legend-body.test.ts` |
+| 62 | The option `glyph`, and the exports of `CreatureLink.tsx` and `card.ts`. | `creature.ts`, `Creature.tsx`, `CreatureLink.tsx`, `card.ts`, two tests |
+| 63 | The pure content of the screen. | `bestiary-text.ts`, `bestiary-view.ts`, two tests |
+| 64 | The style sheet. | `bestiary.css`, `main.tsx`, one test |
+| 65.1 | The four blocks, drawn from the view; they need no screen id, so they do not wait for tasks 58 and 59. | `BestiaryParts.tsx`, `BestiaryBlocks.tsx`, one test |
+| 65.2 | The route and the screen, and the successor of Property 48. | `routes.ts`, `screen-of-route.ts`, `App.tsx`, `Bestiary.tsx`, two tests |
+| 66 | The browser tests: the successor of `bar-layout.e2e.ts` and `bestiary-layout.e2e.ts`. | two new browser files |
+| 67 | A checkpoint with no commit. | None |

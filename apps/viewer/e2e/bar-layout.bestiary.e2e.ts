@@ -21,6 +21,7 @@ const TARGETS: readonly Target[] = [
   { name: "hunt", screen: "hunt", route: "#/hunt", current: true },
   { name: "plain", screen: "plain", route: "#/plain", current: true },
   { name: "landing", screen: "landing", route: "#/", current: false },
+  { name: "bestiary", screen: "bestiary", route: "#/bestiary", current: true },
 ];
 
 const HEADER = ".page__header";
@@ -121,6 +122,10 @@ function style(page: Page, selector: string, property: string, pseudo?: string):
     ] as const);
 }
 
+/** The gap between two neighbouring links of the four-link bar (57.8). */
+const expectedGap = (target: Target, width: number): number =>
+  width < 480 ? (target.screen === "landing" ? 16 : 20) : 28;
+
 test.describe("the bar with a Run open", () => {
   for (const target of TARGETS) {
     test(`17.1 the mark and the nav share one row from 768px (${target.name})`, async ({
@@ -148,7 +153,7 @@ test.describe("the bar with a Run open", () => {
       expect(bar.rows[0]).toBeGreaterThanOrEqual(56);
     });
 
-    test(`17.1 at 375px with three links the mark and the nav are on two rows of 44px each (${target.name})`, async ({
+    test(`17.1 at 375px with four links the mark and the nav are on two rows of 44px each (${target.name})`, async ({
       page,
     }) => {
       await openWithRun(page, target, NARROW);
@@ -233,13 +238,13 @@ test.describe("the bar with a Run open", () => {
         await openWithRun(page, target, size);
         const bar = await readBar(page);
         const label = `${target.name} ${size.width}`;
-        expect(bar.links, label).toHaveLength(3);
+        expect(bar.links, label).toHaveLength(4);
         for (const link of bar.links) expect(link.height, label).toBeGreaterThanOrEqual(44);
         for (let i = 1; i < bar.links.length; i += 1) {
           const gap = (bar.links[i]?.left ?? 0) - (bar.links[i - 1]?.right ?? 0);
-          expect(gap, label).toBeCloseTo(28, 0);
+          expect(gap, label).toBeCloseTo(expectedGap(target, size.width), 0);
         }
-        const plain = ".page__nav > a:last-child";
+        const plain = ".page__nav > a:nth-child(3)";
         if (target.screen !== "landing") {
           // The Landing keeps its own committed link size (Groups 1 and 2).
           expect(await style(page, plain, "font-size"), label).toBe("14px");
@@ -318,6 +323,26 @@ test.describe("the bar with a Run open", () => {
         }
       }
     });
+
+    test(`57.8 from 560px the mark and the four links share one row, under it they wrap, and at 375px the four links keep one line (${target.name})`, async ({
+      page,
+    }) => {
+      await openWithRun(page, target, { width: 560, height: 812 });
+      let bar = await readBar(page);
+      expect(bar.mark.right, "560").toBeLessThanOrEqual(bar.nav.left);
+      expect(
+        Math.abs((bar.mark.top + bar.mark.bottom) / 2 - (bar.nav.top + bar.nav.bottom) / 2),
+        "560",
+      ).toBeLessThan(2);
+      expect(new Set(bar.links.map((l) => Math.round(l.top))).size, "560").toBe(1);
+      for (const width of [559, 375]) {
+        await openWithRun(page, target, { width, height: 812 });
+        bar = await readBar(page);
+        expect(bar.mark.bottom, `${width}`).toBeLessThanOrEqual(bar.nav.top + 0.5);
+        expect(new Set(bar.links.map((l) => Math.round(l.top))).size, `${width}`).toBe(1);
+        expect(Math.max(...bar.links.map((l) => l.right)), `${width}`).toBeLessThanOrEqual(width);
+      }
+    });
   }
 
   test("17.8 on the Verdict only, the h1 starts 28px under the rule from 768px and 16px under it below", async ({
@@ -336,29 +361,51 @@ test.describe("the bar with a Run open", () => {
     }
   });
 
-  test("17.10 the Landing with a Run shows three links and its header is at most 100px tall at 375px", async ({
+  test("17.10 the Landing with a Run shows four links and its header is at most 100px tall at 375px", async ({
     page,
   }) => {
     const landing = TARGETS[4];
     if (landing === undefined) throw new Error("no landing target");
     await openWithRun(page, landing, NARROW);
     const bar = await readBar(page);
-    expect(bar.links).toHaveLength(3);
+    expect(bar.links).toHaveLength(4);
     expect(bar.ruleBottom - bar.header.top).toBeLessThanOrEqual(100);
     await openWithRun(page, landing, WIDE);
-    expect((await readBar(page)).links).toHaveLength(3);
+    expect((await readBar(page)).links).toHaveLength(4);
   });
 });
 
 test.describe("the bar without a Run", () => {
-  test("17.1 under 768px, one link and the mark share one row of at least 56px", async ({
+  test("17.1 under 768px, two links and the mark share one row of at least 56px", async ({
     page,
   }) => {
     await openWithoutRun(page, NARROW);
     const bar = await readBar(page);
-    expect(bar.links).toHaveLength(1);
+    expect(bar.links).toHaveLength(2);
     expect(bar.rows[0]).toBeGreaterThanOrEqual(56);
     expect(bar.mark.right).toBeLessThanOrEqual(bar.nav.left);
     expect(bar.ruleBottom - bar.header.top).toBeLessThanOrEqual(100);
+  });
+
+  test("57.8 without a Run the Bestiary shows the mark and two links on one row at 375px, 28px apart", async ({
+    page,
+  }) => {
+    for (const size of [NARROW, MID]) {
+      await page.setViewportSize(size);
+      await page.goto("/#/bestiary");
+      await page.reload();
+      await expect(page.locator(".page[data-screen='bestiary'] h1.page__title")).toBeVisible();
+      const bar = await readBar(page);
+      const label = `${size.width}`;
+      expect(bar.links.length, label).toBe(2);
+      expect(bar.mark.right, label).toBeLessThanOrEqual(bar.nav.left);
+      expect(
+        Math.abs((bar.mark.top + bar.mark.bottom) / 2 - (bar.nav.top + bar.nav.bottom) / 2),
+        label,
+      ).toBeLessThan(2);
+      expect(bar.rows[0], label).toBeGreaterThanOrEqual(size.width < 768 ? 56 : 64);
+      const gap = (bar.links[1]?.left ?? 0) - (bar.links[0]?.right ?? 0);
+      expect(gap, label).toBeCloseTo(28, 0);
+    }
   });
 });

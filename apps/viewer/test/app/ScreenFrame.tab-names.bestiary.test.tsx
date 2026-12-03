@@ -13,6 +13,7 @@ const SCREENS: [ScreenId, string][] = [
   ["specimen", "Autopsy"],
   ["hunt", "History"],
   ["plain", "Plain view"],
+  ["bestiary", "Bestiary"],
 ];
 
 const OpenRun = () => {
@@ -78,9 +79,9 @@ describe("screen frame tab names", () => {
     expect(document.title).not.toContain("History");
   });
 
-  it("10.11 names cover exactly the five screens", () => {
+  it("10.11 names cover exactly the six screens", () => {
     expect(Object.values(SCREEN_NAMES).sort()).toEqual(
-      ["Autopsy", "History", "Landing", "Plain view", "Verdict"].sort(),
+      ["Autopsy", "Bestiary", "History", "Landing", "Plain view", "Verdict"].sort(),
     );
   });
 
@@ -116,6 +117,7 @@ describe("screen frame tab names", () => {
     ["specimen", "Autopsy - Trick or Test"],
     ["hunt", "History - Trick or Test"],
     ["plain", "Plain view - Trick or Test"],
+    ["bestiary", "Bestiary - Trick or Test"],
   ] as [ScreenId, string][])(
     '44.2 the document title of each screen is exactly "<Tab name> - Trick or Test" (%s)',
     (screenId, expected) => {

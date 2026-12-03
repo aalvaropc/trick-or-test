@@ -9,7 +9,7 @@ import { buildRunModel } from "../../src/loader/run-model.js";
 import { readFixture } from "../fixtures/load.js";
 import { parseRules, readStyleSheets } from "../styles/css-source.js";
 
-const SCREENS: ScreenId[] = ["landing", "verdict", "specimen", "hunt", "plain"];
+const SCREENS: ScreenId[] = ["landing", "verdict", "specimen", "hunt", "plain", "bestiary"];
 
 /** Loader helper: a button that opens the fixture Run through the context. */
 const OpenRun = () => {
@@ -47,19 +47,21 @@ afterEach(() => {
 });
 
 describe("the bar of every screen", () => {
-  it.each(SCREENS)("13.1 %s with a Run shows three links as direct children of nav", (id) => {
+  it.each(SCREENS)("13.1 %s with a Run shows four links as direct children of nav", (id) => {
     const { container } = frame(id, true);
     const nav = container.querySelector("nav");
-    expect(nav?.children).toHaveLength(3);
+    expect(nav?.children).toHaveLength(4);
     expect(navLinks(container).map((a) => a.textContent)).toEqual([
       "Verdict",
       "History",
       "Plain view",
+      "Bestiary",
     ]);
     expect(navLinks(container).map((a) => a.getAttribute("href"))).toEqual([
       "#/verdict",
       "#/hunt",
       "#/plain",
+      "#/bestiary",
     ]);
   });
 
@@ -107,19 +109,19 @@ describe("the bar of every screen", () => {
     expect(document.querySelector(".page__header")?.getAttribute("data-eyebrow")).toBe("true");
   });
 
-  it("13.8 the header carries data-links 1 without a Run and 3 with one", () => {
+  it("13.8 the header carries data-links 2 without a Run and 4 with one", () => {
     const { container } = frame("hunt", false);
-    expect(container.querySelector(".page__header")?.getAttribute("data-links")).toBe("1");
+    expect(container.querySelector(".page__header")?.getAttribute("data-links")).toBe("2");
     act(() => screen.getByRole("button", { name: "open run" }).click());
-    expect(container.querySelector(".page__header")?.getAttribute("data-links")).toBe("3");
+    expect(container.querySelector(".page__header")?.getAttribute("data-links")).toBe("4");
   });
 
-  it("13.9 opening a Run changes the nav from one link to three with no route change", () => {
+  it("13.9 opening a Run changes the nav from two links to four with no route change", () => {
     window.location.hash = "#/plain";
     const { container } = frame("plain", false);
-    expect(navLinks(container)).toHaveLength(1);
+    expect(navLinks(container)).toHaveLength(2);
     act(() => screen.getByRole("button", { name: "open run" }).click());
-    expect(navLinks(container)).toHaveLength(3);
+    expect(navLinks(container)).toHaveLength(4);
     expect(window.location.hash).toBe("#/plain");
   });
 
@@ -127,11 +129,18 @@ describe("the bar of every screen", () => {
     frame("verdict", true);
     const user = userEvent.setup();
     const order: (string | null)[] = [];
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 7; i += 1) {
       await user.tab();
       if (document.activeElement?.tagName === "A") order.push(document.activeElement.textContent);
     }
-    expect(order).toEqual(["Trick or Test", "Verdict", "History", "Plain view", "inside"]);
+    expect(order).toEqual([
+      "Trick or Test",
+      "Verdict",
+      "History",
+      "Plain view",
+      "Bestiary",
+      "inside",
+    ]);
   });
 
   it("bestiary-viewer 15.11 the Plain view link is the current page on the Plain_View", () => {
@@ -141,7 +150,7 @@ describe("the bar of every screen", () => {
     expect(current[0]?.getAttribute("aria-current")).toBe("page");
   });
 
-  it.each(["landing", "verdict", "specimen", "hunt"] as const)(
+  it.each(["landing", "verdict", "specimen", "hunt", "bestiary"] as const)(
     "bestiary-viewer 15.11 the other screens give Plain view no current flag (%s)",
     (id) => {
       const { container } = frame(id, true);
@@ -149,6 +158,17 @@ describe("the bar of every screen", () => {
       expect(plain?.hasAttribute("aria-current")).toBe(false);
     },
   );
+
+  it("57.3 the Bestiary link is the current page on the Bestiary in both states", () => {
+    for (const withRun of [false, true]) {
+      const { container } = frame("bestiary", withRun);
+      const current = [...container.querySelectorAll("[aria-current]")];
+      expect(current.map((e) => e.textContent)).toEqual(["Bestiary"]);
+      expect(current[0]?.getAttribute("aria-current")).toBe("page");
+      expect(current[0]?.getAttribute("href")).toBe("#/bestiary");
+      cleanup();
+    }
+  });
 });
 
 describe("the style sheets of the current link", () => {

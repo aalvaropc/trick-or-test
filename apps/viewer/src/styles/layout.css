@@ -305,9 +305,10 @@ code {
   }
 }
 
-/* Landing with a Run open: three links wrap under the mark below 480px (17.10) */
-@media (max-width: 479px) {
-  .page[data-screen="landing"] .page__header[data-links="3"] {
+/* Landing with a Run open: four links wrap under the mark below 560px, and below 480px two
+   links are 16px apart, because the links of the Landing are 15px (17.10, 57.8) */
+@media (max-width: 559px) {
+  .page[data-screen="landing"] .page__header[data-links="4"] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 44px 44px auto auto auto auto;
     grid-template-areas:
@@ -318,8 +319,13 @@ code {
       "title"
       "lede";
   }
-  .page[data-screen="landing"] .page__header[data-links="3"] .page__nav {
+  .page[data-screen="landing"] .page__header[data-links="4"] .page__nav {
     justify-self: start;
+  }
+}
+@media (max-width: 479px) {
+  .page[data-screen="landing"] .page__header[data-links="4"] .page__nav {
+    column-gap: 16px;
   }
 }
 /* Landing composition: block gaps, bottom space, block headings (12.32) */
