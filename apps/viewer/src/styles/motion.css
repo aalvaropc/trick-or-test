@@ -1,5 +1,5 @@
 :root {
-  --motion-screen: 320ms;
+  --motion-screen: 560ms;
   --motion-screen-rise: 8px;
   --motion-appear: 400ms;
   --motion-step: 540ms;
