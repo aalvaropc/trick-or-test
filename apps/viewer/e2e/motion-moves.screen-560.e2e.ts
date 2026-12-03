@@ -11,7 +11,7 @@ import { installOriginGuard } from "./helpers/origin-guard.js";
 import { buildRouteList, VIEWPORTS } from "./helpers/routes.js";
 
 const ORIGIN = "http://127.0.0.1:4173";
-const SCREEN_MS = 320;
+const SCREEN_MS = 560;
 const SCREEN_RISE_PX = 8;
 const APPEAR_MS = 400;
 const STEP_MS = 540;
@@ -117,14 +117,14 @@ type ScreenFrame = {
 };
 
 test("55.9 the check reports a mismatch of one unit", () => {
-  expect(motionMismatch(319, 320)).toBeDefined();
+  expect(motionMismatch(559, 560)).toBeDefined();
   expect(motionMismatch(1, 2)).toBeDefined();
-  expect(motionMismatch(320, 320)).toBeUndefined();
+  expect(motionMismatch(560, 560)).toBeUndefined();
   expect(motionMismatch(2, 2)).toBeUndefined();
 });
 
 for (const viewport of VIEWPORTS) {
-  test(`55.2 a change between screens records one call and a change of 320 ms on the view-transition pseudo-elements, and none for the first draw, another Autopsy id or #/hunt and #/history (${viewport.name})`, async ({
+  test(`55.2 a change between screens records one call and a change of 560 ms on the view-transition pseudo-elements, and none for the first draw, another Autopsy id or #/hunt and #/history (${viewport.name})`, async ({
     page,
   }) => {
     expect(mutantRoutes.length, "two Autopsy routes in the demo run").toBeGreaterThanOrEqual(2);
