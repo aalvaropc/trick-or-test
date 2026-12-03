@@ -332,7 +332,7 @@ Rules for both folders:
 
 ### Lock_File mutex
 
-Tool calls run in parallel (Fact 6), so two hook processes can run at the same time. Every Entry_Point, including `lock-refresh`, holds `.trickortest/lock/hooks.lock` around everything that it reads or writes in the Lock_State, the Lock_Log, the Store, the Rejected_Store, the Quarantine and the restored files (Requirement 12.11). Parsing the event happens before the lock is taken. A PreToolUse hook computes its decision before taking it, and takes it only to read the Blocked_State and the Pending_Notice, to append its log line and to clear the notice. The Layer 3 entry points take it before the recovery rule and keep it until the notice is written or delivered.
+Tool calls run in parallel (Fact 6), so two hook processes can run at the same time. Every Entry_Point, including `lock-refresh`, holds `.trickortest/lock/hooks.lock` around everything that it reads or writes in the Lock_State, the Lock_Log, the Store, the Rejected_Store, the Quarantine and the restored files (Requirement 12.11). Parsing the event happens before the lock is taken. A PreToolUse hook reads `blocked.json` without the lock (every Lock_State file is replaced by a rename, so a reader never sees half of one), computes its decision, and takes the lock only to read and clear the Pending_Notice and to append its log line. An allowed call does not take it. The Layer 3 entry points take it before the recovery rule and keep it until the notice is written or delivered.
 
 `lock-file.ts` (shell) behaves like this:
 
@@ -672,6 +672,8 @@ Both are defined once in `lock/core/messages.ts`.
 All other messages, except the two Launcher texts above, are defined once in `lock/core/messages.ts`, and each Entry_Point test compares its output with those definitions (Requirement 9.9).
 
 ### Exit codes and output channels, by Entry_Point
+
+Every text in this table is written followed by one line feed, so each message ends its own line; nothing else is added.
 
 | Entry_Point | Exit codes | STDOUT | STDERR |
 | --- | --- | --- | --- |
@@ -1228,6 +1230,7 @@ The Lock fails open for every failure of its own bookkeeping, and fails closed o
 | Pending_Notice cannot be read or cleared | `lock-notice`, `lock-stop` | Print nothing on STDOUT, one STDERR line, leave the notice stored, exit 0 (Requirement 7.9) |
 | Any error at Stop, including a malformed event | `lock-stop` | Catch it, still append one `summary` line (counting the malformed event as `event-not-understood`), exit 0 (Requirement 8.3, 8.7) |
 | Lock_Log cannot be read or appended at Stop | `lock-stop` | One line on STDERR, still deliver a pending notice, exit 0 (Requirement 8.8) |
+| An unexpected error inside a hook Entry_Point (a fault of the Lock, not of the input) | any hook Entry_Point | `main` catches it: allow with exit 0, and append one `event-not-understood` line whose `reason` starts with `the hook failed` when a Lock_Config exists, so that `main` never throws (Requirement 11.7) |
 | Built Entry_Point missing | Launcher | Exit 0, append one `launcher-failed` line (reason `<name> missing`), print nothing, except for `lock-notice`, which prints the line of Requirement 9 criterion 6 (Requirement 13.7, 13.20) |
 | Built Entry_Point exists and fails while it loads | Launcher | Exit 0, append one `launcher-failed` line (reason `<name> failed to load`), print nothing, except for `lock-notice`, which prints the line of Requirement 9 criterion 11 (Requirement 13.16, 13.20) |
 | Entry_Point exits with a code that is not allowed for it, or throws or rejects after it loaded | Launcher | Exit 0 (the codes 0 and 2 pass through for `lock-pre-write` and `lock-pre-shell` only), append one `launcher-failed` line (reason `<name> failed to run`), see "Launcher" step 7 (Requirement 13.6, 13.20). A signal and a failure of the process to start are not observable in process and are not logged (Requirement 13.6, 13.20) |

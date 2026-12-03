@@ -33,6 +33,12 @@ export const resolvePath = (raw: string, base: string): Resolved => {
   }
 };
 
+/** An absolute path resolved through symbolic links, or `null` when it cannot be (4.12). */
+export const resolvedOrNull = (path: string): string | null => {
+  const result = resolvePath(path, "/");
+  return result.ok ? result.path : null;
+};
+
 /** The Lock_Root: the cwd resolved through symbolic links (design, "Symlink handling"). */
 export const resolveLockRoot = (cwd: string): string => {
   try {
