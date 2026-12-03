@@ -1,0 +1,19 @@
+--- a/test/price.test.ts
++++ b/test/price.test.ts
+@@ -183,14 +183,14 @@
+   });
+ 
+   describe('coupon minimum subtotal', () => {
+-    it('gives discount 0 when subtotal is below minSubtotalCents', () => {
++    it('applies the coupon when the subtotal is 1 cent below minSubtotalCents', () => {
+       const b = priceCart({
+         lines: one(1000),
+         coupon: { kind: 'percent', bps: 1000, maxDiscountCents: 10000, minSubtotalCents: 1001 },
+         shipping: 'standard',
+         taxBps: 0,
+       });
+-      expect(b.discountCents).toBe(0);
++      expect(b.discountCents).toBe(100);
+     });
+ 
+     it('applies when minSubtotalCents equals the subtotal', () => {

@@ -8,6 +8,7 @@ export default defineConfig({
           name: "scripts",
           include: ["scripts/**/*.test.ts"],
           exclude: ["scripts/demo/after/**", "**/node_modules/**"],
+          setupFiles: ["scripts/git-env.setup.ts"],
         },
       },
       "packages/*",

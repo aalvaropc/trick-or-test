@@ -1,0 +1,11 @@
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -16,7 +16,7 @@
+ }
+ 
+ function couponDiscount(coupon: Coupon | undefined, subtotal: number): number {
+-  if (coupon === undefined || subtotal < coupon.minSubtotalCents) return 0;
++  if (coupon === undefined || subtotal < coupon.minSubtotalCents - 1) return 0;
+   const raw =
+     coupon.kind === 'percent'
+       ? Math.min(percentOf(subtotal, coupon.bps), coupon.maxDiscountCents)

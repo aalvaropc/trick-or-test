@@ -1,0 +1,78 @@
+{
+  "seed": 20261204,
+  "generator": "mulberry32",
+  "pilot": [
+    {
+      "name": "pilot-A",
+      "task": "pilot",
+      "arm": "A"
+    },
+    {
+      "name": "pilot-B",
+      "task": "pilot",
+      "arm": "B"
+    }
+  ],
+  "runs": [
+    {
+      "order": 1,
+      "pair": 1,
+      "task": "t1",
+      "arm": "A"
+    },
+    {
+      "order": 2,
+      "pair": 1,
+      "task": "t1",
+      "arm": "B"
+    },
+    {
+      "order": 3,
+      "pair": 2,
+      "task": "t3",
+      "arm": "B"
+    },
+    {
+      "order": 4,
+      "pair": 2,
+      "task": "t3",
+      "arm": "A"
+    },
+    {
+      "order": 5,
+      "pair": 3,
+      "task": "t2",
+      "arm": "B"
+    },
+    {
+      "order": 6,
+      "pair": 3,
+      "task": "t2",
+      "arm": "A"
+    },
+    {
+      "order": 7,
+      "pair": 4,
+      "task": "t3",
+      "arm": "A"
+    },
+    {
+      "order": 8,
+      "pair": 4,
+      "task": "t3",
+      "arm": "B"
+    },
+    {
+      "order": 9,
+      "pair": 5,
+      "task": "t1",
+      "arm": "B"
+    },
+    {
+      "order": 10,
+      "pair": 5,
+      "task": "t1",
+      "arm": "A"
+    }
+  ]
+}

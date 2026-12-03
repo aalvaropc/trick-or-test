@@ -60,5 +60,5 @@ Tests live in each workspace's `test/` folder and mirror `src/`.
 - `packages/engine` never imports from `apps/` or `examples/`.
 - `examples/pricing` does not depend on the engine. It is an ordinary project that the engine attacks from outside.
 - `examples/pricing/src/` and `examples/pricing/test/` are a fixture: keep them byte-identical. Spec mutants quote source lines character for character, so reformatting breaks them. Biome skips that folder for this reason.
-- `reports/` and `apps/viewer/public/demo/` hold generated files. Regenerate them; never edit them by hand.
+- `reports/` and `apps/viewer/public/demo/` hold generated files. Regenerate them; never edit them by hand. The exceptions are the protocols and runbooks written by hand in `reports/experiment/` and `reports/hunt/`; the lock experiment's scripts live in `scripts/experiment/`.
 - Working files of a run go to `.trickortest/` in the target project, which is git-ignored.

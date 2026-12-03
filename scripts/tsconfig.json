@@ -9,6 +9,6 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["*.ts"],
+  "include": ["*.ts", "experiment/*.ts"],
   "references": [{ "path": "../packages/engine/tsconfig.json" }]
 }

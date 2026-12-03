@@ -1,0 +1,11 @@
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -2,7 +2,7 @@
+ import { validateCart } from './validate';
+ import type { Breakdown, Cart, Coupon, Line } from './types';
+ 
+-const BULK_THRESHOLD = 10;
++const BULK_THRESHOLD = 9;
+ const BULK_DISCOUNT_BPS = 1000; // 10%
+ const FREE_SHIPPING_THRESHOLD = 10000;
+ const STANDARD_SHIPPING = 799;
