@@ -3456,7 +3456,7 @@ All in `apps/viewer/src/styles/motion.css`, in one `:root` block, added above th
 
 | Token | Value | Used by |
 | --- | --- | --- |
-| `--motion-screen` | `320ms` | the root view-transition group, and the `screen-out` and `screen-in` keyframes of the old and new snapshots |
+| `--motion-screen` | `560ms` | the root view-transition group, and the `screen-out` and `screen-in` keyframes of the old and new snapshots |
 | `--motion-screen-rise` | `8px` | the start offset of `screen-in`, the new snapshot of a screen change |
 | `--motion-appear` | `400ms` | `creature-appear` keyframe of the Landing Drawing |
 | `--motion-step` | `540ms` | the four Step keyframes (wake out and in, decay out and in), and `readMotionMs` |
@@ -3468,7 +3468,7 @@ What each move does going back:
 
 | Move | Forward | Going back |
 | --- | --- | --- |
-| Screen change | 320 ms, `--motion-ease-out`, the new screen rises by 8px | The same move, the same duration. It depends on no direction, so a back button and a forward link look alike. |
+| Screen change | 560 ms, `--motion-ease-out`, the new screen rises by 8px | The same move, the same duration. It depends on no direction, so a back button and a forward link look alike. |
 | Appearance | Once, on the first draw of a Visit | It never repeats, on any change of Step, any return to the Landing or any other route. A reload starts a new Visit. |
 | Wake (Broken to Unnoticed) | 540 ms | Unnoticed to Broken is instant, one svg at once (Requirement 52, criterion 4). |
 | Decay (Unnoticed to Caught) | 540 ms | Caught to Unnoticed is instant. Broken to Caught, and Caught to Broken, are also instant. |
@@ -3547,9 +3547,9 @@ A local `let ran = false` guard wraps `update`, so a browser that runs the callb
 }
 ```
 
-The two keyframes replace the cross-fade keyframes of the user agent for `root`, and the group writes no `view-transition-name`. Only the new snapshot moves, by `--motion-screen-rise` upwards. Both snapshots use the same easing, so their opacities add up to one at every frame, and both blend with `plus-lighter` as the user agent's own cross-fade does, so the page does not darken halfway. The 180 ms cross-fade of the first version was hard to see; the owner asked for a change a visitor notices. Inside the existing reduced-motion block the same three selectors get `animation: none !important` as a second guard. The sealed `motion.test.tsx`, criterion 10.7, reads that block with a greedy regex and still finds its declarations, so it keeps passing; the group names that test in its audit.
+The two keyframes replace the cross-fade keyframes of the user agent for `root`, and the group writes no `view-transition-name`. Only the new snapshot moves, by `--motion-screen-rise` upwards. Both snapshots use the same easing, so their opacities add up to one at every frame, and both blend with `plus-lighter` as the user agent's own cross-fade does, so the page does not darken halfway. The 180 ms cross-fade of the first version was hard to see; the owner asked for a change a visitor notices. After watching it slowed down, the owner chose 560 ms over the 320 ms of the second version: since 50.12 a click during the change is no longer lost, so a longer change does not block the links. Inside the existing reduced-motion block the same three selectors get `animation: none !important` as a second guard. The sealed `motion.test.tsx`, criterion 10.7, reads that block with a greedy regex and still finds its declarations, so it keeps passing; the group names that test in its audit.
 
-A note on pointer events: while the transition runs, Chromium hit-tests every point to the root element, so a click in those 320 ms used to be lost for a person (the owner met it by switching quickly between "before the hunt" and "after the hunt"). `pointer-events: none` on `::view-transition` does not help, because the captured elements are not painted and cannot be hit. Criterion 50.12 handles it in `subscribeWithTransition`:
+A note on pointer events: while the transition runs, Chromium hit-tests every point to the root element, so a click during the change used to be lost for a person (the owner met it by switching quickly between "before the hunt" and "after the hunt"). `pointer-events: none` on `::view-transition` does not help, because the captured elements are not painted and cannot be hit. Criterion 50.12 handles it in `subscribeWithTransition`:
 
 - `startScreenTransition` takes an optional `onStart(transition)` and hands it the object `document.startViewTransition` returned, so the caller knows the running transition until its `finished` settles.
 - A `pointerdown` listener in the capture phase, for the main button with no modifier, keeps the running transition as the held transition of that press and, once the transition's `ready` has settled (it animates), calls `skipTransition()` on it. While a change into a demo address still waits for its Run (50.13) it is not skipped, because skipping then would show the live page, which is still the Landing.
@@ -3775,7 +3775,7 @@ No committed test other than the three retired files blocks a point of Requireme
 
 **Residual risks named for the owner.**
 
-- Sealed browser tests that click during the 320 ms screen change retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail. For a person the click is no longer lost (50.12).
+- Sealed browser tests that click during the 560 ms screen change retry until it ends, because the overlay takes the pointer. A test with a click and a fixed short timeout could fail. For a person the click is no longer lost (50.12).
 - For 400 ms after load, the svg of the Landing is at a lower opacity and offset by `--motion-rise`. The sealed fit tests read svg width and height only, which a transform does not change.
 - If any test above fails in the task that runs the browser suite, the task stops, names that test and leaves the decision to the owner. It does not narrow a point without saying so (Requirement 53, criterion 6).
 
@@ -3786,7 +3786,7 @@ No committed test other than the three retired files blocks a point of Requireme
 3. **Requirement 52, criterion 2.** "The eyes go out" needs every `circle` of a living survivor to be an eye part. This is true in the files read, and the precondition test of the task checks it for the seven Species at the three Levels. If it is false, the task stops and reports.
 4. **Requirement 52, criterion 1, "lift by at most `--motion-rise`".** `--motion-rise` is 6px, and a CSS `translateY` on an SVG child is in the user units of the drawing, which the viewBox scales. The lift is therefore at most 6 units on the page scale, not exactly 6 screen pixels. The words "at most" in the requirement cover this.
 5. **Requirement 50, criterion 2 and 3, `view-transition-name`.** The design sets no name on any element and uses the root group only. The root snapshot includes the bar, so the new bar rises with the rest of the new page while the old one fades in place. The two bars are the same image, so the bar settles within the first half of the change and never moves sideways.
-6. **Requirement 55, criterion 2.** The requirement reads the screen change "as an animation of about 320 ms on the pseudo-elements". The design reads it from `getAnimations()` once the transition is ready, with `getComputedTiming()`. Chromium reports `screen-out` and `screen-in` there with the duration from `--motion-screen`.
+6. **Requirement 55, criterion 2.** The requirement reads the screen change "as an animation of about 560 ms on the pseudo-elements". The design reads it from `getAnimations()` once the transition is ready, with `getComputedTiming()`. Chromium reports `screen-out` and `screen-in` there with the duration from `--motion-screen`.
 
 No other requirement of 50 to 55 is found wrong.
 
