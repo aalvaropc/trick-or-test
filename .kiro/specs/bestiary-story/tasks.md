@@ -1349,7 +1349,7 @@ Conventions for every task:
   - _Requirements: 62.4_
   - _Validation: `npm test -w trick-or-test-viewer -- test/bestiary/creature.glyph-option.test.ts test/bestiary/creature.glyph-option.property.test.ts` passes_
 
-- [ ] 63. The pure content of the Bestiary
+- [x] 63. The pure content of the Bestiary
   - Tests first, in `apps/viewer/test/screens/bestiary/bestiary-view.test.ts` (examples with the committed fixture, both Demo_Runs and no Run) and Properties 49 and 50 in `apps/viewer/test/screens/bestiary/bestiary-view.property.test.ts`.
   - Then write `apps/viewer/src/screens/bestiary/bestiary-text.ts` (the Fixed texts) and `apps/viewer/src/screens/bestiary/bestiary-view.ts` (`exampleOf`, `readingBugOf`, `buildBestiaryView`).
   - _Requirements: 56.5, 56.7, 58.2, 58.3, 58.4, 58.5, 59.1, 59.3, 59.4, 59.5, 59.6, 59.7, 59.8, 59.9, 59.10, 60.2, 60.3, 60.4, 60.6, 62.3_
