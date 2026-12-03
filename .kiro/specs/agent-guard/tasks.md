@@ -72,7 +72,7 @@ There are 30 leaf tasks (the limit is 30), and no requirement id is deferred. Th
     - _Validation: npx vitest run --project engine packages/engine/test/lock/core/decide-write.test.ts packages/engine/test/lock/core/decide-write.property.test.ts passes_
     - _Commit: `feat(engine): decide write tool calls against the locked closure`_
 
-  - [ ] 2.5 Implement `lock/core/shell-words.ts` and `glob.ts`
+  - [x] 2.5 Implement `lock/core/shell-words.ts` and `glob.ts`
     - Tests first in `packages/engine/test/lock/core/shell-words.test.ts` and `glob.test.ts`. Examples: single quotes, double quotes and backslash escapes; which characters of a word were unquoted, so a quoted `*` is not a glob; the operators `&&`, `||`, `;`, `|`, `&`, newline, `(`, `)`, `$(` and the backtick; a here-document body (`<<WORD`, `<<-WORD`, `<<'WORD'`) is skipped as data; a `$` or backtick outside single quotes marks the word `dynamic`; redirections `>`, `>>`, `>|`, `&>`, `N>` and `N>>` take the next word, while `2>&1`, `>&2`, `>&-` and `/dev/null` are skipped (4.9); `sh -c`, `bash -c` and `zsh -c` classify their string argument; leading `VAR=value`, `env`, `sudo`, `command`, `exec`, `nohup` and `time` are skipped; a literal `cd <path>` changes the base for later simple commands, and `cd` with no argument, `-`, a dynamic word, `pushd` and `popd` make later relative paths unresolvable; `*`, `?`, `[...]` and `{a,b}` match as globs against a list of paths. The tokeniser runs no command and imports no `node:` module (4.6).
     - _Requirements: 4.5, 4.6, 4.9, 4.12_
     - _Validation: npx vitest run --project engine packages/engine/test/lock/core/shell-words.test.ts packages/engine/test/lock/core/glob.test.ts passes_
