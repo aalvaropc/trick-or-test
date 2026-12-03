@@ -35,7 +35,7 @@ Use these exact words in code, UI text and docs.
 | ghost                    | A spec mutant whose witness shows no difference. It is excluded from every count                                         |
 | in the dark              | A mutant in code that no test executes                                                                                   |
 | stray                    | A mechanical mutant that is not tied to an acceptance criterion                                                          |
-| sealed test              | A test file already committed to git. Agents may not modify or delete it                                                 |
+| locked test              | A test file of a project that `trickortest.lock.json` lists and that the manifest lists. Agents may not change it through their tools. The wider rule: an agent never edits a committed test file in any package, and a new test goes in a new file |
 | guarded                  | A criterion with at least one valid spec mutant, all of them killed                                                      |
 | unguarded                | A criterion with at least one surviving spec mutant                                                                      |
 | unattacked               | A criterion with no valid spec mutant                                                                                    |
@@ -48,7 +48,7 @@ Use these exact words in code, UI text and docs.
 - Every number shown in the UI, the README or a report comes from a real run stored under `reports/`. Never hard-code or estimate a figure.
 - A ghost never counts as killed or as survived.
 - Headline counts ("N monsters disagree") count surviving spec mutants. Strays are reported separately.
-- Never say the tool "prevents cheating". The accurate claim: it blocks agents from rewriting sealed tests through the file-write tools, and it reports sealed tests that changed by any other means.
+- Never say the tool "prevents cheating". The accurate claim: the Lock blocks writes to locked tests through the write tools and through the shell commands that it recognises, restores locked files after any other change, keeps the bytes that it found, and reports each restore.
 - The examples-versus-properties figure is valid for the example project only. Never generalise it.
 - Describe other tools (StrykerJS, Meta ACH, Meta JiTTests, Mutahunter) by scope, never as worse. StrykerJS is a dependency, not a competitor.
 - Spooky design must carry data: species is the mutation type, state is the test outcome, a seal is a requirement's status. No decoration without meaning.

@@ -1145,6 +1145,7 @@ The rule that replaces the old one, in one wording that every file below uses (R
 | `SECURITY.md` (line 18) | 1 | Allowed by Requirement 18.7: the word change does not edit this file, and the match does not mean a locked test. It is listed in the commit message with this reason |
 | `.kiro/specs/mutant-engine/design.md`, `tasks.md`, `tasks.meta.json` | 3, 17 and 2 | Design and task files of an older spec (Requirement 18.7) |
 | `.kiro/specs/bestiary-viewer/design.md` and `tasks.md` | 32 and 20 | Design and task files of an older spec. The Seal of that spec is a different concept that Requirement 18.6 keeps |
+| `.kiro/specs/bestiary-story/requirements.md`, `design.md`, `tasks.md` | 25, 155 and 80 | An older spec that the word change does not edit (Requirement 18.7 limits the rule to the files it edits). It uses the old term for the committed test files of its own scope, and its glossary lists "sealed test" only as a forbidden word of the viewer's screens. Its Seal kinds are the Seal of Requirement 18.6 |
 | `.kiro/specs/agent-guard/requirements.md`, `design.md`, `tasks.md` | 8, and the counts after this edit | They quote the old term to describe the change. Historical quotation |
 | `docs/decisions/*.md` | 0 | None of the records uses the word. The clause is preventive: `0007` may quote the old term as history and then stays unchanged |
 
