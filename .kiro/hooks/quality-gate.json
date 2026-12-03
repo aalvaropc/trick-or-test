@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "Quality gate",
-      "description": "Runs lint, type-check and tests when the agent finishes a turn, so failures come back to the agent before it reports success.",
+      "description": "Runs lint, type-check and tests when the agent finishes a turn: failures of npm run check come back to the agent before it reports success, and a passing check sends nothing.",
       "trigger": "Stop",
       "action": {
         "type": "command",
