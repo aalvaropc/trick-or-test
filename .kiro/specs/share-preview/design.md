@@ -65,6 +65,16 @@ The Wordmark's column becomes as wide as the Wordmark, and the nav takes the res
 
 With four links the bar of `bar.css` and of the Landing already gives the Wordmark its own row under 560 px, so `white-space: nowrap` is enough there. From 560 px nothing changes.
 
+One more case showed up in the browser test. On the Landing with an Open Run at 360 px, the four links of 15 px with gaps of 16 px need 336 px and the page has 328, so "Bestiary" wraps to a second line inside the nav row, which is fixed at 44 px. The nav then overflows its row upwards by 24 px and its first line covers the Wordmark. Under 375 px only, the nav row of the Landing with four links becomes `auto`:
+
+```css
+@media (max-width: 374px) {
+  .page[data-screen="landing"] .page__header[data-links="4"] { grid-template-rows: 44px auto auto auto auto auto; }
+}
+```
+
+At 375 px and wider the row stays 44 px, as bestiary-story 17.1 and 17.7 require there.
+
 ### Left as it is
 
 The Bestiary with no Open Run has the same two links, but its committed test 57.8 fixes them on one row 28 px apart at 375 px, which leaves 8 px between the Wordmark and the first link. The owner named the Landing and the Verdict, so this design leaves the Bestiary's bar unchanged.

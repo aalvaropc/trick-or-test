@@ -58,6 +58,7 @@ This document reuses the Glossary of `.kiro/specs/bestiary-viewer/requirements.m
 5. WHILE the viewport is 560 px or wider, THE bar SHALL be as it was before this requirement, so that nothing changes at 1280 px.
 6. THE requirement SHALL change no font size, no font family, no logo size, no link gap, no padding and no colour of the bar, and SHALL add no token and no inline `style`.
 7. THE Browser_Suite SHALL gain one new file that checks criteria 1 and 2 at 360, 390 and 430 px, reading the line boxes of the Wordmark's text and `scrollWidth`, and that keeps a self-check proving the line count can fail.
+8. WHILE the viewport is under 375 px and the Landing_Screen shows four links, THE row of the links SHALL grow to hold them when they wrap onto a second line, so that no link covers the Wordmark. At 375 px and wider that row SHALL stay 44 px (bestiary-story 17.1).
 
 ### Requirement 3: The committed tests that forbid an absolute address
 
