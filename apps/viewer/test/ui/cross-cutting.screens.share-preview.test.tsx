@@ -1,3 +1,7 @@
+// Successor of cross-cutting.screens.test.tsx, retired in a deletion-only commit for the link
+// preview (share-preview 3.3). Every test is kept word for word except "12.11 src and index.html
+// hold no http(s) URL to a third party", which now lets index.html hold the two absolute addresses
+// of the link preview, exactly, and nothing else.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +36,14 @@ const textFilesUnder = (dir: string): { rel: string; text: string }[] =>
 const sourceFiles = textFilesUnder("src");
 const testFiles = textFilesUnder("test");
 const indexHtml = { rel: "index.html", text: readFileSync(join(viewerRoot, "index.html"), "utf8") };
+/** The only absolute addresses index.html may hold: og:image first, then og:url (share-preview 1.6, 1.7). */
+const PREVIEW_ADDRESSES = [
+  "https://aalvaropc.github.io/trick-or-test/social-preview.png",
+  "https://aalvaropc.github.io/trick-or-test/",
+] as const;
+/** The text with each preview address removed where it is a whole quoted attribute value. */
+const withoutPreviewAddresses = (text: string): string =>
+  PREVIEW_ADDRESSES.reduce((rest, address) => rest.replaceAll(`"${address}"`, '""'), text);
 /** The screens, as hash routes, with the title word each one must carry. */
 const SCREENS: { id: string; name: string; hash: string }[] = [
   { id: "landing", name: "Landing", hash: "#/" },
@@ -250,16 +262,25 @@ describe("cross-cutting UI checks of every screen", () => {
     );
     expect(foreign).toEqual([]);
   });
-  it("12.11 src and index.html hold no http(s) URL to a third party", () => {
+  it("12.11 share-preview 3.3 src and index.html hold no http(s) URL to a third party, except the two addresses of the link preview in index.html", () => {
     // The SVG namespace identifier is not a request; every other absolute URL is.
     const NAMESPACE = "http://www.w3.org/2000/svg";
     const offenders: string[] = [];
-    for (const { rel, text } of [...sourceFiles, indexHtml]) {
+    const allowed = { rel: indexHtml.rel, text: withoutPreviewAddresses(indexHtml.text) };
+    for (const { rel, text } of [...sourceFiles, allowed]) {
       for (const match of text.replaceAll(NAMESPACE, "").matchAll(/https?:\/\/[^\s"'`)]+/g)) {
         offenders.push(`${rel}: ${match[0]}`);
       }
     }
     expect(offenders).toEqual([]);
+    for (const address of PREVIEW_ADDRESSES) expect(indexHtml.text).toContain(`"${address}"`);
+  });
+  it("share-preview 3.3 the allowance of index.html covers only the two exact addresses", () => {
+    const other = '<meta property="og:image" content="https://example.com/x.png" />';
+    const longer =
+      '<meta property="og:image" content="https://aalvaropc.github.io/trick-or-test/x.png" />';
+    expect(withoutPreviewAddresses(other)).toMatch(/https?:\/\//);
+    expect(withoutPreviewAddresses(longer)).toMatch(/https?:\/\//);
   });
   it("12.13 neither the source nor the tests refer to the design scratch folder", () => {
     // Built from parts so that this file does not contain the string it forbids.

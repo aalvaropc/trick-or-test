@@ -37,6 +37,26 @@ const value = (
 
 const badWhenNotZero = (n: number): Tone => (n === 0 ? "plain" : "bad");
 
+export type PromiseTally = {
+  guarded: number;
+  unguarded: number;
+  skipped: number;
+  unattacked: number;
+  unrecognised: number;
+};
+
+/**
+ * The Seals of a Run counted by status: the tally of the "Promises" figure (14.9), and the count
+ * of unguarded promises that the tab shows (haunted-tab 1.5). Undefined when the Run has no Seal.
+ */
+export function promiseTally(model: RunModel): PromiseTally | undefined {
+  const seals = computeCoverageView(model);
+  if (seals.length === 0) return undefined;
+  const tally = { guarded: 0, unguarded: 0, skipped: 0, unattacked: 0, unrecognised: 0 };
+  for (const seal of seals) tally[seal.status] += 1;
+  return tally;
+}
+
 /** The Figures of the Verdict, in the order and under the conditions of Requirement 14.9. */
 export function buildFigures(model: RunModel): FigureEntry[] {
   if (model.verdict === undefined) return [];
@@ -57,10 +77,8 @@ export function buildFigures(model: RunModel): FigureEntry[] {
     entries.push({ id: "planted", label: "Planted bugs", values, wide: false });
   }
 
-  const seals = computeCoverageView(model);
-  if (seals.length >= 1) {
-    const tally = { guarded: 0, unguarded: 0, skipped: 0, unattacked: 0, unrecognised: 0 };
-    for (const seal of seals) tally[seal.status] += 1;
+  const tally = promiseTally(model);
+  if (tally !== undefined) {
     const values = [
       value(tally.guarded, "guarded", "good"),
       value(tally.unguarded, "unguarded", badWhenNotZero(tally.unguarded)),

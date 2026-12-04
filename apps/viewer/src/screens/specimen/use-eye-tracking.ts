@@ -1,6 +1,7 @@
 /**
- * Eye tracking for the Specimen screen (7.8, 7.9). No React here: only .tsx files
- * may import react (12.8), so Specimen.tsx calls `trackEyes` from an effect.
+ * Eye tracking for the Specimen screen (7.8, 7.9) and for the Landing plate on the Step
+ * Unnoticed (landing-eyes 1.1). No React here: only .tsx files may import react (12.8),
+ * so Specimen.tsx and landing/CreaturePlate.tsx call `trackEyes` from an effect.
  */
 
 /** Largest shift of an eye, in viewBox units. */

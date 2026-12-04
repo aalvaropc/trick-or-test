@@ -1,9 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { readMotionMs } from "../../app/motion-tokens.js";
+import {
+  getReducedMotion,
+  getServerReducedMotion,
+  subscribeReducedMotion,
+} from "../../app/use-reduced-motion.js";
 import { Creature } from "../../bestiary/Creature.js";
 import type { CreatureMutant } from "../../bestiary/creature.js";
 import type { CreatureState } from "../../bestiary/state.js";
 import { plateCaption, type Step } from "../landing-text.js";
+import { trackEyes } from "../specimen/use-eye-tracking.js";
 import { plateChange } from "./plate-change.js";
 import { creatureDrawnThisVisit, markCreatureDrawn } from "./visit.js";
 
@@ -35,6 +41,11 @@ export function CreaturePlate({ step, species, seed, mutant, criterionId }: Crea
   const [previous, setPrevious] = useState(step);
   const [outgoing, setOutgoing] = useState<Outgoing | null>(null);
   const plate = useRef<HTMLElement>(null);
+  const reduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    getServerReducedMotion,
+  );
 
   // The Appearance belongs to the first Step this plate shows (51.2).
   if (appear && step !== firstStep) setAppear(false);
@@ -51,6 +62,16 @@ export function CreaturePlate({ step, species, seed, mutant, criterionId }: Crea
     if (plate.current?.querySelector("svg") === null) setAppear(false);
     else markCreatureDrawn();
   });
+
+  // On Unnoticed the lit eyes of the drawing shown follow the pointer, never those of the
+  // Outgoing drawing (landing-eyes 1.1, 1.3). The cleanup removes the listener and the
+  // transforms when the Step changes and on unmount (1.5); reduced motion attaches nothing (1.6).
+  useEffect(() => {
+    if (step !== "unnoticed") return;
+    const drawing = plate.current?.querySelector(".replay__plate-inner > .creature svg");
+    if (!drawing) return;
+    return trackEyes(drawing, reduced);
+  }, [step, reduced]);
 
   // The cleanup clears the timer on a new change and on unmount.
   useEffect(() => {
