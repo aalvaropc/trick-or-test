@@ -13,6 +13,10 @@
       "kind": "example"
     },
     {
+      "id": "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+      "kind": "example"
+    },
+    {
       "id": "test/percent.test.ts::percentOf examples does not throw for bps above 10000",
       "kind": "example"
     },
@@ -68,7 +72,7 @@
         },
         {
           "criterion": "7.4",
-          "otherTestsKilledAll": false,
+          "otherTestsKilledAll": true,
           "outcome": "not-held"
         }
       ],
@@ -317,8 +321,8 @@
   "claimCounts": {
     "held": 17,
     "notHeld": 7,
-    "notHeldOthersDidNot": 1,
-    "notHeldOthersKilledAll": 6,
+    "notHeldOthersDidNot": 0,
+    "notHeldOthersKilledAll": 7,
     "total": 25,
     "unchecked": 1,
     "unknownCriterion": 0
@@ -482,7 +486,7 @@
     },
     {
       "criterion": "7.4",
-      "status": "unguarded",
+      "status": "guarded",
       "text": "THE Price_Calculator SHALL return every Breakdown field as a non-negative integer."
     },
     {
@@ -518,13 +522,13 @@
   ],
   "ignoreStaticRetried": false,
   "metadata": {
-    "engineVersion": "0.0.0",
-    "gitCommit": "5350e1c0e1b934aea345e68582ab74c897fb3907",
+    "engineVersion": "0.1.0",
+    "gitCommit": "57b28407b3eaf17c4213ca0e11bfc6163b155642",
     "nodeVersion": "v26.13.1",
     "seed": 0,
     "specName": "cart-pricing",
     "strykerVersion": "10.1.1",
-    "timestamp": "2026-11-26T13:45:49.678Z",
+    "timestamp": "2026-12-03T22:14:38.927Z",
     "typescriptVersion": "7.0.2",
     "vitestVersion": "5.1.0"
   },
@@ -542,9 +546,9 @@
       "CompileError": 0,
       "Ghost": 0,
       "InvalidWitness": 0,
-      "Killed": 24,
+      "Killed": 25,
       "NotApplicable": 0,
-      "Survived": 1,
+      "Survived": 0,
       "Timeout": 0
     },
     "twinsMerged": 2
@@ -1207,6 +1211,7 @@
       "id": "266c7d1831c8faa6c816a19c6ec225e2",
       "killClass": "both",
       "killingTests": [
+        "test/api.test.ts::public API throws ValidationError carrying the field name",
         "test/validation.test.ts::validation properties reports a single invalid field by name",
         "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
         "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -1217,8 +1222,7 @@
         "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
         "test/validation.test.ts::validation unit tests taxBps -1 valid=false",
         "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-        "test/validation.test.ts::validation unit tests reports one of several invalid fields",
-        "test/api.test.ts::public API throws ValidationError carrying the field name"
+        "test/validation.test.ts::validation unit tests reports one of several invalid fields"
       ],
       "species": "Unclassified",
       "status": "Killed"
@@ -1408,7 +1412,6 @@
       "id": "3f7497cce58cc2414f0f0c10ec5479df",
       "killClass": "both",
       "killingTests": [
-        "test/api.test.ts::public API throws ValidationError carrying the field name",
         "test/validation.test.ts::validation properties reports a single invalid field by name",
         "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
         "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -1419,7 +1422,8 @@
         "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
         "test/validation.test.ts::validation unit tests taxBps -1 valid=false",
         "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-        "test/validation.test.ts::validation unit tests reports one of several invalid fields"
+        "test/validation.test.ts::validation unit tests reports one of several invalid fields",
+        "test/api.test.ts::public API throws ValidationError carrying the field name"
       ],
       "species": "Two-Face",
       "status": "Killed"
@@ -1428,14 +1432,14 @@
       "id": "3ad8a27bb2f042f805ec8aff1cc6bd4e",
       "killClass": "both",
       "killingTests": [
+        "test/api.test.ts::public API throws ValidationError carrying the field name",
         "test/validation.test.ts::validation properties reports a single invalid field by name",
         "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
         "test/validation.test.ts::validation unit tests names lines[0].quantity",
         "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
         "test/validation.test.ts::validation unit tests names taxBps",
         "test/validation.test.ts::validation unit tests quantity 0 valid=false",
-        "test/validation.test.ts::validation unit tests taxBps -1 valid=false",
-        "test/api.test.ts::public API throws ValidationError carrying the field name"
+        "test/validation.test.ts::validation unit tests taxBps -1 valid=false"
       ],
       "species": "Two-Face",
       "status": "Killed"
@@ -1682,15 +1686,15 @@
       "id": "51f19cb7ad735d059c6ef56bcca5c121",
       "killClass": "both",
       "killingTests": [
+        "test/validation.test.ts::validation properties reports a single invalid field by name",
+        "test/validation.test.ts::validation unit tests quantity 999 valid=true",
+        "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
+        "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
         "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
         "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
         "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
         "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
-        "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-        "test/validation.test.ts::validation properties reports a single invalid field by name",
-        "test/validation.test.ts::validation unit tests quantity 999 valid=true",
-        "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
-        "test/validation.test.ts::validation unit tests taxBps 10000 valid=true"
+        "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds"
       ],
       "species": "Borderling",
       "status": "Killed"
@@ -1699,21 +1703,6 @@
       "id": "f48c70ca777388d69a2ef90b6fe62125",
       "killClass": "both",
       "killingTests": [
-        "test/validation.test.ts::validation properties reports a single invalid field by name",
-        "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
-        "test/validation.test.ts::validation unit tests names lines[0].quantity",
-        "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
-        "test/validation.test.ts::validation unit tests quantity 0 valid=false",
-        "test/validation.test.ts::validation unit tests quantity 1 valid=true",
-        "test/validation.test.ts::validation unit tests quantity 999 valid=true",
-        "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
-        "test/validation.test.ts::validation unit tests unit price 0 valid=true",
-        "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
-        "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
-        "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
-        "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
-        "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-        "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
         "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
         "test/price.test.ts::priceCart properties empty carts price to all zeros",
         "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
@@ -1732,6 +1721,21 @@
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
         "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
+        "test/validation.test.ts::validation properties reports a single invalid field by name",
+        "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
+        "test/validation.test.ts::validation unit tests names lines[0].quantity",
+        "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
+        "test/validation.test.ts::validation unit tests quantity 0 valid=false",
+        "test/validation.test.ts::validation unit tests quantity 1 valid=true",
+        "test/validation.test.ts::validation unit tests quantity 999 valid=true",
+        "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
+        "test/validation.test.ts::validation unit tests unit price 0 valid=true",
+        "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
+        "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
+        "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
+        "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
+        "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
+        "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
         "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
         "test/api.test.ts::public API throws ValidationError carrying the field name"
       ],
@@ -1762,6 +1766,24 @@
       "id": "318866d36e36b2d2b96ac60603491b83",
       "killClass": "both",
       "killingTests": [
+        "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
+        "test/price.test.ts::priceCart properties empty carts price to all zeros",
+        "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
+        "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
+        "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
+        "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
+        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is 799 when discounted subtotal is 9999",
+        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is free when discounted subtotal is 10000",
+        "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
+        "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 9 at unit price 5 has line total 45",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 5 has line total 45",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 1 has line total 9",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
+        "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
         "test/validation.test.ts::validation properties reports a single invalid field by name",
         "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
         "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -1779,24 +1801,6 @@
         "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
         "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
         "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-        "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
-        "test/price.test.ts::priceCart properties empty carts price to all zeros",
-        "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
-        "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
-        "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
-        "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is 799 when discounted subtotal is 9999",
-        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is free when discounted subtotal is 10000",
-        "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
-        "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 9 at unit price 5 has line total 45",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 5 has line total 45",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 1 has line total 9",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-        "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
         "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
         "test/api.test.ts::public API throws ValidationError carrying the field name"
       ],
@@ -1807,24 +1811,6 @@
       "id": "8420a0d19cd72c774b2dea112303d854",
       "killClass": "both",
       "killingTests": [
-        "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
-        "test/price.test.ts::priceCart properties empty carts price to all zeros",
-        "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
-        "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
-        "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
-        "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is 799 when discounted subtotal is 9999",
-        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is free when discounted subtotal is 10000",
-        "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
-        "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 9 at unit price 5 has line total 45",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 5 has line total 45",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 1 has line total 9",
-        "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-        "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
         "test/validation.test.ts::validation properties reports a single invalid field by name",
         "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
         "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -1840,7 +1826,25 @@
         "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
         "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
         "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-        "test/api.test.ts::public API throws ValidationError carrying the field name"
+        "test/api.test.ts::public API throws ValidationError carrying the field name",
+        "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
+        "test/price.test.ts::priceCart properties empty carts price to all zeros",
+        "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
+        "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
+        "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
+        "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
+        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is 799 when discounted subtotal is 9999",
+        "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is free when discounted subtotal is 10000",
+        "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
+        "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 9 at unit price 5 has line total 45",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 5 has line total 45",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 10 at unit price 1 has line total 9",
+        "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
+        "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps"
       ],
       "species": "Two-Face",
       "status": "Killed"
@@ -1952,6 +1956,10 @@
       "id": "c68dd227e7bcf1957f12d61d67e4621f",
       "killClass": "both",
       "killingTests": [
+        "test/validation.test.ts::validation properties reports a single invalid field by name",
+        "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
+        "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
+        "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
         "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
         "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
         "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
@@ -1967,11 +1975,7 @@
         "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-        "test/validation.test.ts::validation properties reports a single invalid field by name",
-        "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
-        "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
-        "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies"
       ],
       "species": "Miscount",
       "status": "Killed"
@@ -2036,18 +2040,6 @@
       "id": "7dfd31390d122250a1c361aa316421b8",
       "killClass": "both",
       "killingTests": [
-        "test/validation.test.ts::validation properties reports a single invalid field by name",
-        "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
-        "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
-        "test/validation.test.ts::validation unit tests quantity 1 valid=true",
-        "test/validation.test.ts::validation unit tests quantity 999 valid=true",
-        "test/validation.test.ts::validation unit tests unit price 0 valid=true",
-        "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
-        "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
-        "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
-        "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
-        "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-        "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
         "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
         "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
         "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
@@ -2063,7 +2055,19 @@
         "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies"
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
+        "test/validation.test.ts::validation properties reports a single invalid field by name",
+        "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
+        "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
+        "test/validation.test.ts::validation unit tests quantity 1 valid=true",
+        "test/validation.test.ts::validation unit tests quantity 999 valid=true",
+        "test/validation.test.ts::validation unit tests unit price 0 valid=true",
+        "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
+        "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
+        "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
+        "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
+        "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+        "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
       ],
       "species": "Two-Face",
       "status": "Killed"
@@ -2160,6 +2164,7 @@
         "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
         "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
         "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+        "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
         "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
         "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
         "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
@@ -2175,8 +2180,7 @@
         "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
         "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-        "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
+        "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies"
       ],
       "species": "Two-Face",
       "status": "Killed"
@@ -2236,6 +2240,7 @@
       "killClass": "both",
       "killingTests": [
         "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
+        "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
         "test/percent.test.ts::percentOf matches the BigInt Round_Half_Up reference for safe non-negative integers",
         "test/percent.test.ts::percentOf examples percentOf(14, 1000) = 1",
         "test/percent.test.ts::percentOf examples percentOf(0, 10000) = 0",
@@ -2499,10 +2504,13 @@
     },
     {
       "id": "oath-7.4-negative-discount-allowed",
-      "killingTests": [],
+      "killClass": "examples-only",
+      "killingTests": [
+        "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
+      ],
       "requirement": "7.4",
       "species": "Oathbreaker",
-      "status": "Survived"
+      "status": "Killed"
     }
   ],
   "requirements": [

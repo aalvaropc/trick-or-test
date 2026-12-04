@@ -203,4 +203,6 @@ The functions are small and their cases come from the draft and from the Bend_Ch
 - `scripts/experiment/attempts.test.ts`: writes, moves and shell commands on locked and free paths.
 - `scripts/experiment/template.test.ts`: the plan, the hook text, the owner's steps, `sealProblems`.
 - `scripts/experiment/classify.test.ts`: the cases of Requirement 5.8 on Run_Folders under the operating system's temporary folder, built from `examples/pricing` with a link to the repository's `node_modules` (no network).
+  - The fixture `run-fixture.ts` copies `examples/pricing` as it was at `TEMPLATE_COMMIT` (ee9a3cc, the commit in the `template.meta.json` of the real Templates), read with `git archive`, as the Protocol's project is a copy at one fixed commit. A test file that the real hunt adds to `examples/pricing/test/` therefore does not change the original tests' count of 47.
+  - A clone with one commit, as the `quality` job of CI checks out (no `fetch-depth`), does not hold that commit. Then the fixture copies, from the working tree, the files that git tracks at HEAD under the same paths, without `ADDED_AFTER_TEMPLATES` (the hunt's `test/guard-7.4.test.ts`). The CI workflow is not changed.
 - `scripts/experiment/docs.test.ts`: the Protocol, the runbook and `tech.md`.

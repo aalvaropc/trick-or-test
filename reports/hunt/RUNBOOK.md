@@ -105,7 +105,7 @@ The new test is a new file under `examples/pricing/test/`, a test folder of the 
 
 1. Check that the hunt only added that file: `git status --short` shows one `??` line under `examples/pricing/test/` and nothing else (`examples/pricing/reports/` is ignored).
 2. Run `npm run check`. It must pass.
-3. Know what else changes. `packages/engine/test/e2e/pricing.test.ts` (10.10) expects `oath-7.4-negative-discount-allowed` to survive in `examples/pricing`, so `npm run test:e2e -w trick-or-test` fails once the new test is committed. The owner decided on 3 December 2026: that test file is retired with a successor after the hunt (steps 5 to 7). Do not run `npm run demo` afterwards either: the demo "before" would lose its survivor, and the viewer's demo tests expect it.
+3. Know what else changes. `packages/engine/test/e2e/pricing.test.ts` (10.10) expects `oath-7.4-negative-discount-allowed` to survive in `examples/pricing`, so `npm run test:e2e -w trick-or-test` fails once the new test is committed. The owner decided on 3 December 2026: that test file is retired with a successor after the hunt (steps 5 to 7). `packages/engine/test/e2e/pricing-files.test.ts` (11.12) also compares the claim counts of a fresh run with the committed root `reports/verdict.json`, which the hunt's test changes. So the root `reports/` must be regenerated with `npm run measure` and committed (`reports/verdict.json`, `reports/mutation-report.json`, `reports/history.jsonl`) before the e2e suite of step 7; no test changes for it. Do not run `npm run demo` afterwards either: the demo "before" would lose its survivor, and the viewer's demo tests expect it.
 4. Commit the file. The hunter agent of Kiro wrote it, so the author carries the Kiro suffix:
 
    ```sh
