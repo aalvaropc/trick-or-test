@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { FontLicences } from "../app/FontLicences.js";
 import { LoadErrorView } from "../app/LoadErrorView.js";
 import { ScreenFrame } from "../app/ScreenFrame.js";
 import { fetchDemoRun } from "../loader/fetch-demo-run.js";
@@ -130,14 +129,13 @@ export function Landing({
       )}
       {error === undefined ? null : <LoadErrorView error={error} />}
       <LoadYourOwnRun />
-      <div className="landing__end-row">
-        {specName === undefined ? null : (
+      {specName === undefined ? null : (
+        <div className="landing__end-row">
           <p className="landing__provenance">
             Every number on this page comes from two recorded runs of {specName}.
           </p>
-        )}
-        <FontLicences />
-      </div>
+        </div>
+      )}
     </ScreenFrame>
   );
 }

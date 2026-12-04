@@ -21,3 +21,5 @@ The two PNGs were rendered from the SVGs with the repository's Playwright Chromi
 ## Fonts
 
 The name is set in IM Fell English (roman and italic) and the line of the social preview in JetBrains Mono. Both fonts are licensed under the SIL Open Font License 1.1, the same fonts the viewer ships. In these files every letter is converted to paths: the SVGs hold no text and load no font.
+
+The copyright notice and the licence text of each font the viewer ships are in [`apps/viewer/public/font-licenses.txt`](../../apps/viewer/public/font-licenses.txt), published with the site at <https://aalvaropc.github.io/trick-or-test/font-licenses.txt>.

@@ -1328,7 +1328,8 @@
   }
 }
 
-/* Provenance line and Font licences share one row (12.31) */
+/* The provenance line ends the page, with a rule above it (12.31). The font
+   licences are a file served with the site, not part of the page (8.4). */
 .landing__end-row {
   display: flex;
   flex-direction: column;
@@ -1340,30 +1341,6 @@
   color: var(--mist);
 }
 
-.landing__end-row details {
-  min-width: 0;
-  color: var(--mist);
-}
-
-.landing__end-row pre {
-  overflow-x: auto;
-}
-
-@media (min-width: 768px) {
-  .landing__end-row {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-}
-
-.font-licences__text {
-  white-space: pre;
-  display: block;
-  overflow-x: auto;
-  margin: 1em 0;
-}
 /* Landing prose in IBM Plex Sans (8.2). The lede is in layout.css. The Caught
    .replay__line keeps the weight 700 declared above. */
 .page[data-screen="landing"] .replay__line,
@@ -1382,9 +1359,7 @@
 .page[data-screen="landing"] .load-run__privacy,
 .page[data-screen="landing"] .load-run__files,
 .page[data-screen="landing"] .drop-zone > p,
-.page[data-screen="landing"] .landing__provenance,
-.page[data-screen="landing"] .landing__end-row summary,
-.page[data-screen="landing"] .landing__end-row details > p {
+.page[data-screen="landing"] .landing__provenance {
   font-family: var(--font-prose);
 }
 .page[data-screen="landing"] .replay__main,

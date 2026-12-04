@@ -1389,6 +1389,13 @@ Conventions for every task:
   - _Requirements: 13.12_
   - _Validation: `npm test -w trick-or-test-viewer -- test/app` passes, then `npm run test:browser -w trick-or-test-viewer` passes_
 
+- [x] 69. The font licences as a file
+  - The owner deletes, in one deletion-only commit, the seven committed files of the retirement map in `design.md` ("Twelfth message: the font licences as a file").
+  - Then write their successors as new files, as that map states: every test that does not pin the disclosure is kept unchanged, and the `8.4` tests read `apps/viewer/public/font-licenses.txt` and the build output.
+  - Remove `FontLicences.tsx`, `licences.ts`, the `<FontLicences/>` call and its rules in `screens.css`; add `apps/viewer/public/font-licenses.txt` and its link in `docs/brand/README.md`.
+  - _Requirements: 6.7, 6.10, 8.2, 8.4, 12.31_
+  - _Validation: `npm run check` passes, then `npm run test:browser -w trick-or-test-viewer` passes_
+
 ## Notes
 
 - Group 8 (tasks 45 and 46, Requirements 44 to 47) is the tab names and one more pull request. Property tests do not apply: the change is one table of five strings and the derivation that already exists, checked by examples and a browser test. The checkpoint is task 46 and makes no commit.
