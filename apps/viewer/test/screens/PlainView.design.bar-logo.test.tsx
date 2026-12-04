@@ -40,6 +40,10 @@ const open = () =>
     </RunProvider>,
   );
 
+/** The bar's logo (bestiary-story 13.12): `svg.page__logo` inside `.page__header`. */
+const isBarLogo = (svg: Element): boolean =>
+  svg.matches("svg.page__logo") && svg.closest(".page__header") !== null;
+
 afterEach(cleanup);
 
 describe("PlainView design", () => {
@@ -64,9 +68,9 @@ describe("PlainView design", () => {
     }
   });
 
-  it("9.7 the screen draws no svg", () => {
+  it("9.7 the screen draws no svg outside the bar's logo", () => {
     const { container } = open();
-    expect(container.querySelector("svg")).toBeNull();
+    expect([...container.querySelectorAll("svg")].filter((svg) => !isBarLogo(svg))).toEqual([]);
     expect(container.querySelector(".creature")).toBeNull();
   });
 

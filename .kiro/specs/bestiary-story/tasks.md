@@ -1383,6 +1383,12 @@ Conventions for every task:
   - _Requirements: 62.7, 63.3_
   - _Validation: `npm run check` passes_
 
+- [x] 68. The logo in the bar
+  - Test first, in the new file `apps/viewer/test/app/ScreenFrame.logo.test.tsx`: `13.12` the logo is the first child of the home link on the five linked screens and of `p.page__mark` on the Landing; `aria-hidden`, `focusable="false"`, no `<title>`, no text; the text of the mark and the name of the link stay "Trick or Test"; the `viewBox` and the path data equal those of `docs/brand/mark-small-dark.svg`; a square of 16 to 32 px; the fills of the style sheet. Seen to fail before the component exists.
+  - Then write `apps/viewer/src/app/LogoMark.tsx`, draw it in `ScreenFrame.tsx`, and add its three rules to `layout.css`. Change no committed test.
+  - _Requirements: 13.12_
+  - _Validation: `npm test -w trick-or-test-viewer -- test/app` passes, then `npm run test:browser -w trick-or-test-viewer` passes_
+
 ## Notes
 
 - Group 8 (tasks 45 and 46, Requirements 44 to 47) is the tab names and one more pull request. Property tests do not apply: the change is one table of five strings and the derivation that already exists, checked by examples and a browser test. The checkpoint is task 46 and makes no commit.

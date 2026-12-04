@@ -22,6 +22,10 @@ const open = (value: RunModel | undefined) =>
     </RunProvider>,
   );
 
+/** The bar's logo (bestiary-story 13.12): `svg.page__logo` inside `.page__header`. */
+const isBarLogo = (svg: Element): boolean =>
+  svg.matches("svg.page__logo") && svg.closest(".page__header") !== null;
+
 afterEach(cleanup);
 
 const runs = [
@@ -44,9 +48,11 @@ describe("Plain view sentences", () => {
       expect(long).toEqual([]);
     });
 
-    it(`33.11 the screen draws no svg, no creature and no animation for ${name}`, () => {
+    it(`33.11 the screen draws no svg outside the bar's logo, no creature and no animation for ${name}`, () => {
       const { container } = open(make());
-      expect(container.querySelectorAll("svg")).toHaveLength(0);
+      expect([...container.querySelectorAll("svg")].filter((svg) => !isBarLogo(svg))).toHaveLength(
+        0,
+      );
       expect(container.querySelectorAll("[class*='creature']")).toHaveLength(0);
       expect(container.querySelectorAll("[style], animate, animateTransform, set")).toHaveLength(0);
       expect(container.querySelectorAll("table")).toHaveLength(1);

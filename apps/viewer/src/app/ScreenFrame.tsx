@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { barLinks } from "./bar-links.js";
+import { LogoMark } from "./LogoMark.js";
 import { useRun } from "./run-context.js";
 
 export type ScreenId = "landing" | "verdict" | "specimen" | "hunt" | "plain" | "bestiary";
@@ -20,7 +21,8 @@ const APP_NAME = "Trick or Test";
 export const screenTitle = (screen: ScreenId): string => `${SCREEN_NAMES[screen]} - ${APP_NAME}`;
 
 /**
- * Page_Frame of every screen (13.4, 13.5): the product mark, the single `<h1>` with the
+ * Page_Frame of every screen (13.4, 13.5): the product mark (the logo and the name, 13.12), the
+ * single `<h1>` with the
  * Screen_Title, the navigation links and a bottom rule. The document title keeps the screen name
  * (10.11). The Plain_View also links to the Verdict_Screen when a Run is open.
  */
@@ -54,7 +56,17 @@ export function ScreenFrame({
         data-eyebrow={eyebrow === undefined || eyebrow === null ? undefined : "true"}
       >
         <p className="page__mark">
-          {screen === "landing" ? APP_NAME : <a href="#/">{APP_NAME}</a>}
+          {screen === "landing" ? (
+            <>
+              <LogoMark />
+              {APP_NAME}
+            </>
+          ) : (
+            <a href="#/">
+              <LogoMark />
+              {APP_NAME}
+            </a>
+          )}
         </p>
         {eyebrow}
         <h1 className="page__title">{title}</h1>

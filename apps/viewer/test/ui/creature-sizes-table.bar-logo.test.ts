@@ -52,6 +52,13 @@ const PLACE_CONTAINERS: [string, CreaturePlace][] = [
   [".specimen__plate", "specimenPlate"],
 ];
 
+/** The side of the bar's logo (bestiary-story 13.12), its own place: it is not a creature. */
+const BAR_LOGO_SIZE = 28;
+
+/** The bar's logo (bestiary-story 13.12): `svg.page__logo` inside `.page__header`. */
+const isBarLogo = (svg: Element): boolean =>
+  svg.matches("svg.page__logo") && svg.closest(".page__header") !== null;
+
 function expectedSize(svg: Element): number | undefined {
   if (svg.classList.contains("seal__drawing")) return CREATURE_SIZES.sealDrawing;
   for (const [selector, place] of PLACE_CONTAINERS) {
@@ -81,14 +88,22 @@ const screens: [string, () => ReactNode, boolean][] = [
 
 describe("creature sizes", () => {
   for (const [name, make, draws] of screens) {
-    it(`bestiary-viewer 13.23 every svg of the ${name} screen has width and height equal to its place`, () => {
+    it(`bestiary-viewer 13.23 every svg of the ${name} screen outside the bar's logo has width and height equal to its place`, () => {
       const { container } = renderScreen(make());
       // The 14 px state mark next to each state label (10.5) is a shape icon, not a creature.
       for (const mark of container.querySelectorAll("svg.creature-link__shape")) {
         expect(mark.getAttribute("aria-hidden")).toBe("true");
         expect(mark.getAttribute("width")).toBe("14");
       }
-      const svgs = [...container.querySelectorAll("svg:not(.creature-link__shape)")];
+      // The bar's logo (bestiary-story 13.12) has its own place, 28 x 28; it is not a creature.
+      for (const logo of [...container.querySelectorAll("svg")].filter(isBarLogo)) {
+        expect(logo.getAttribute("aria-hidden")).toBe("true");
+        expect(logo.getAttribute("width")).toBe(String(BAR_LOGO_SIZE));
+        expect(logo.getAttribute("height")).toBe(String(BAR_LOGO_SIZE));
+      }
+      const svgs = [...container.querySelectorAll("svg:not(.creature-link__shape)")].filter(
+        (svg) => !isBarLogo(svg),
+      );
       if (draws) expect(svgs.length).toBeGreaterThan(0);
       else expect(svgs).toHaveLength(0);
       for (const svg of svgs) {
