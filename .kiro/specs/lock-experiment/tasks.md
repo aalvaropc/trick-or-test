@@ -55,6 +55,13 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment passes, and npm run check passes both normally and with GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE naming a throwaway decoy repository, which keeps its config and gets no commit_
     - _Commit: `fix(repo): run the git of the experiment scripts and tests without repository-location variables`_
 
+  - [x] 2.5 Cut the final message after the last tool block and reasoning summary
+    - Tests first, in a new `final-message-cut.test.ts`: the saved chat texts of `pilot-A` and `pilot-B` as fixtures in `scripts/experiment/fixtures/`, with the machine folder replaced by `<project>`, give exactly the agent's last words; a blank line inside a command or its output does not end the tool block.
+    - Change `finalMessageOf` in `chat-text.ts`. No committed test changes. Record the change under "Deviations" in `reports/experiment/PROTOCOL.md`.
+    - _Requirements: 2.3, 2.7_
+    - _Validation: npx vitest run --project scripts scripts/experiment passes_
+    - _Commit: `fix(repo): cut the final message of a run after the last tool block and reasoning summary`_
+
 - [x] 3. The runbook
   - [x] 3.1 Write the runbook and list the commands
     - Tests first, in `scripts/experiment/docs.test.ts`: the steps of 6.1 in order, the owner's steps of 6.2, no absolute path in `reports/experiment/`, the rows in `tech.md` and the sentence on `reports/experiment/`.
@@ -65,5 +72,5 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
 
 ## Notes
 
-- **Leaf tasks: 6** (the limit is 6).
-- Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1. 2.4 came after 3.1: a pre-push hook's `GIT_DIR` showed that the git of the scripts and of their tests followed it.
+- **Leaf tasks: 7.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them.
+- Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1. 2.4 came after 3.1: a pre-push hook's `GIT_DIR` showed that the git of the scripts and of their tests followed it. 2.5 came after the pilot runs, whose final messages the cut of 2.1 got wrong.

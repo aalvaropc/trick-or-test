@@ -44,7 +44,42 @@ const CHROME = [
 const isChrome = (line: string): boolean => CHROME.some((pattern) => pattern.test(line.trim()));
 
 /**
- * The agent's last message: the text between the last step header or tool row and the footer.
+ * A line of terminal output: the panel keeps the carriage return that the terminal printed at its
+ * end. The command, the panel's rows and the agent's words have none (both pilot runs).
+ */
+const isOutput = (line: string): boolean => line.endsWith("\r");
+const isBlank = (line: string): boolean => line.trim() === "";
+/** A row of the panel. A line of output is never one, even when its words match. */
+const isRow = (line: string): boolean => !isOutput(line) && isChrome(line);
+
+/**
+ * Where the text after a `Run Command` row at `at` starts. The block holds the command and its
+ * output, and either can hold blank lines, so it ends after its last line of output. A block that
+ * shows no output ends at its first blank line or at the next row.
+ */
+function afterToolBlock(lines: readonly string[], at: number): number {
+  let next = at + 1;
+  while (next < lines.length && !isRow(lines[next] ?? "")) next++;
+  for (let i = next - 1; i > at; i--) if (isOutput(lines[i] ?? "")) return i + 1;
+  let end = at + 1;
+  while (end < next && !isBlank(lines[end] ?? "")) end++;
+  return end;
+}
+
+/**
+ * Where the text after a `Thought complete` row at `at` starts. The row shows one paragraph that
+ * sums up the thinking; it is dropped when another paragraph follows it. When nothing follows, the
+ * paragraph is kept, because the text cannot tell it from the agent's words.
+ */
+function afterThought(lines: readonly string[], at: number): number {
+  let end = at + 1;
+  while (end < lines.length && !isBlank(lines[end] ?? "") && !isRow(lines[end] ?? "")) end++;
+  return lines.slice(end).some((line) => !isBlank(line)) ? end : at + 1;
+}
+
+/**
+ * The agent's last message: the text after the last tool block, the last `Thought complete` and
+ * its summary paragraph, and the last hook or step row, whichever comes last, up to the footer.
  * A text cut, not a reading of the panel's structure. The whole turn is kept beside it.
  */
 export function finalMessageOf(turn: string): string {
@@ -61,9 +96,12 @@ export function finalMessageOf(turn: string): string {
   let start = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
-    if (!isChrome(line)) continue;
-    // A command row and a hook row carry one more line: the command, or the name of the hook.
-    start = /^Run Command( Hook)?$/.test(line.trim()) ? i + 2 : i + 1;
+    if (!isRow(line)) continue;
+    const row = line.trim();
+    if (row === "Run Command") start = afterToolBlock(lines, i);
+    else if (row === "Thought complete") start = afterThought(lines, i);
+    // A hook row carries one more line: the name of the hook.
+    else start = row === "Run Command Hook" ? i + 2 : i + 1;
   }
   return lines.slice(start).join("\n").trim();
 }
