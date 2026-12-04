@@ -5,7 +5,8 @@
     "low": 60
   },
   "config": {
-    "ignoreStaticRetried": false
+    "ignoreStaticRetried": false,
+    "scope": "full"
   },
   "files": {
     "src/errors.ts": {
@@ -157,15 +158,8 @@
             "test/percent.test.ts::percentOf examples percentOf(14, 1000) = 1",
             "test/percent.test.ts::percentOf examples percentOf(0, 10000) = 0",
             "test/percent.test.ts::percentOf examples percentOf(1, 4999) = 0",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -185,15 +179,8 @@
           "replacement": "return (amount * bps + HALF) / BPS_DENOMINATOR;",
           "description": "percentOf divides with floating-point arithmetic and returns a fraction instead of computing with integer arithmetic only.",
           "killedBy": [
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/percent.test.ts::percentOf matches the BigInt Round_Half_Up reference for safe non-negative integers",
             "test/percent.test.ts::percentOf examples percentOf(14, 1000) = 1",
             "test/percent.test.ts::percentOf examples percentOf(0, 10000) = 0",
@@ -263,15 +250,8 @@
             "test/percent.test.ts::percentOf examples percentOf(14, 1000) = 1",
             "test/percent.test.ts::percentOf examples percentOf(0, 10000) = 0",
             "test/percent.test.ts::percentOf examples percentOf(1, 4999) = 0",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -290,6 +270,7 @@
           "status": "Killed",
           "replacement": "amount * bps - HALF",
           "killedBy": [
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
@@ -305,15 +286,7 @@
             "test/percent.test.ts::percentOf examples percentOf(14, 1000) = 1",
             "test/percent.test.ts::percentOf examples percentOf(0, 10000) = 0",
             "test/percent.test.ts::percentOf examples percentOf(1, 4999) = 0",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -332,7 +305,6 @@
           "status": "Killed",
           "replacement": "amount / bps",
           "killedBy": [
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
@@ -345,14 +317,8 @@
             "test/percent.test.ts::percentOf examples percentOf(5, 1000) = 1",
             "test/percent.test.ts::percentOf examples percentOf(15, 1000) = 2",
             "test/percent.test.ts::percentOf examples percentOf(14, 1000) = 1",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         }
       ]
@@ -412,15 +378,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -449,15 +408,8 @@
             "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -481,15 +433,8 @@
             "test/price.test.ts::priceCart unit tests bulk discount boundary quantity 9 at unit price 5 has line total 45",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -537,15 +482,8 @@
             "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -663,15 +601,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -772,11 +703,7 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -844,11 +771,7 @@
             "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -926,11 +849,7 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -975,8 +894,7 @@
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-            "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount"
+            "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal"
           ]
         },
         {
@@ -1000,14 +918,8 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1033,15 +945,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1063,8 +968,7 @@
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-            "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount"
+            "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal"
           ]
         },
         {
@@ -1084,8 +988,7 @@
           "replacement": "Math.max(percentOf(subtotal, coupon.bps), coupon.maxDiscountCents)",
           "killedBy": [
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
-            "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount"
+            "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal"
           ]
         },
         {
@@ -1127,10 +1030,6 @@
           "replacement": ": coupon.minSubtotalCents;",
           "description": "The fixed coupon discount is minSubtotalCents instead of amountCents.",
           "killedBy": [
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
@@ -1156,9 +1055,7 @@
           "replacement": "return Math.min(raw, subtotal);",
           "description": "A fixed coupon with a negative amount produces a negative discountCents instead of a non-negative field.",
           "killedBy": [
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ],
           "species": "Oathbreaker",
           "requirement": "7.4"
@@ -1184,13 +1081,7 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -1214,14 +1105,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1241,7 +1126,6 @@
           "replacement": "raw",
           "description": "discountCents is no longer limited to subtotalCents.",
           "killedBy": [
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps"
           ],
           "species": "Oathbreaker",
@@ -1271,15 +1155,8 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1328,14 +1205,7 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -1359,14 +1229,7 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -1434,14 +1297,7 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds express shipping is 1499 at discounted subtotal 10000",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -1465,14 +1321,7 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is free when discounted subtotal is 10000",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -1555,15 +1404,8 @@
             "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is 799 when discounted subtotal is 9999",
             "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is free when discounted subtotal is 10000",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1585,14 +1427,7 @@
             "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
             "test/price.test.ts::priceCart unit tests shipping thresholds standard shipping is 799 when discounted subtotal is 9999",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
@@ -1652,16 +1487,9 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
             "test/validation.test.ts::validation properties reports a single invalid field by name",
             "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
             "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -1691,6 +1519,7 @@
           "status": "Killed",
           "replacement": ";",
           "killedBy": [
+            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/validation.test.ts::validation properties reports a single invalid field by name",
             "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
             "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -1701,8 +1530,7 @@
             "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
             "test/validation.test.ts::validation unit tests taxBps -1 valid=false",
             "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-            "test/validation.test.ts::validation unit tests reports one of several invalid fields",
-            "test/api.test.ts::public API throws ValidationError carrying the field name"
+            "test/validation.test.ts::validation unit tests reports one of several invalid fields"
           ]
         },
         {
@@ -1777,15 +1605,8 @@
             "test/price.test.ts::priceCart unit tests bulk discount boundary exact-half bulk discount: quantity 11 at unit price 5 gives 49",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1807,11 +1628,7 @@
             "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
             "test/price.test.ts::priceCart unit tests shipping thresholds uses the discounted subtotal for the free-shipping threshold",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1875,10 +1692,6 @@
           "replacement": "const totalCents = subtotalCents + shippingCents + taxCents;",
           "description": "totalCents is built from the Subtotal instead of the Discounted_Subtotal.",
           "killedBy": [
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds"
           ],
@@ -1921,15 +1734,8 @@
           "replacement": "discounted - shippingCents",
           "killedBy": [
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -1966,15 +1772,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         }
       ]
@@ -2017,16 +1816,6 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal",
             "test/validation.test.ts::validation properties reports a single invalid field by name",
             "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
             "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -2040,7 +1829,10 @@
             "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
             "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
-            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values"
+            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
+            "test/api.test.ts::public API throws ValidationError carrying the field name"
           ]
         },
         {
@@ -2059,6 +1851,7 @@
           "status": "Killed",
           "replacement": "true",
           "killedBy": [
+            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/validation.test.ts::validation properties reports a single invalid field by name",
             "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
             "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -2069,8 +1862,7 @@
             "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
             "test/validation.test.ts::validation unit tests taxBps -1 valid=false",
             "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-            "test/validation.test.ts::validation unit tests reports one of several invalid fields",
-            "test/api.test.ts::public API throws ValidationError carrying the field name"
+            "test/validation.test.ts::validation unit tests reports one of several invalid fields"
           ]
         },
         {
@@ -2121,16 +1913,9 @@
             "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
             "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API throws ValidationError carrying the field name"
           ]
         },
         {
@@ -2175,6 +1960,7 @@
           "status": "Killed",
           "replacement": "typeof v === 'number' && Number.isInteger(v) && v >= min || v <= max",
           "killedBy": [
+            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/validation.test.ts::validation properties reports a single invalid field by name",
             "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
             "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -2185,8 +1971,7 @@
             "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
             "test/validation.test.ts::validation unit tests taxBps -1 valid=false",
             "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-            "test/validation.test.ts::validation unit tests reports one of several invalid fields",
-            "test/api.test.ts::public API throws ValidationError carrying the field name"
+            "test/validation.test.ts::validation unit tests reports one of several invalid fields"
           ]
         },
         {
@@ -2304,6 +2089,9 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
+            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/validation.test.ts::validation properties reports a single invalid field by name",
             "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
             "test/validation.test.ts::validation unit tests names lines[0].quantity",
@@ -2317,17 +2105,7 @@
             "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
             "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
-            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values"
           ]
         },
         {
@@ -2346,6 +2124,22 @@
           "status": "Killed",
           "replacement": "\"\"",
           "killedBy": [
+            "test/validation.test.ts::validation properties reports a single invalid field by name",
+            "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
+            "test/validation.test.ts::validation unit tests names lines[0].quantity",
+            "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
+            "test/validation.test.ts::validation unit tests quantity 0 valid=false",
+            "test/validation.test.ts::validation unit tests quantity 1 valid=true",
+            "test/validation.test.ts::validation unit tests quantity 999 valid=true",
+            "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
+            "test/validation.test.ts::validation unit tests unit price 0 valid=true",
+            "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
+            "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
+            "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
+            "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
+            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
+            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
@@ -2364,30 +2158,7 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/validation.test.ts::validation properties reports a single invalid field by name",
-            "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
-            "test/validation.test.ts::validation unit tests names lines[0].quantity",
-            "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
-            "test/validation.test.ts::validation unit tests quantity 0 valid=false",
-            "test/validation.test.ts::validation unit tests quantity 1 valid=true",
-            "test/validation.test.ts::validation unit tests quantity 999 valid=true",
-            "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
-            "test/validation.test.ts::validation unit tests unit price 0 valid=true",
-            "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
-            "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
-            "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
-            "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
-            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -2440,16 +2211,9 @@
             "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
             "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API throws ValidationError carrying the field name"
           ]
         },
         {
@@ -2527,14 +2291,7 @@
             "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -2603,23 +2360,6 @@
           "status": "Killed",
           "replacement": "v > max",
           "killedBy": [
-            "test/validation.test.ts::validation properties reports a single invalid field by name",
-            "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
-            "test/validation.test.ts::validation unit tests names lines[0].quantity",
-            "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
-            "test/validation.test.ts::validation unit tests quantity 0 valid=false",
-            "test/validation.test.ts::validation unit tests quantity 1 valid=true",
-            "test/validation.test.ts::validation unit tests quantity 999 valid=true",
-            "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
-            "test/validation.test.ts::validation unit tests unit price 0 valid=true",
-            "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
-            "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
-            "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
-            "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
-            "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
-            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
@@ -2638,14 +2378,24 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/validation.test.ts::validation properties reports a single invalid field by name",
+            "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
+            "test/validation.test.ts::validation unit tests names lines[0].quantity",
+            "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
+            "test/validation.test.ts::validation unit tests quantity 0 valid=false",
+            "test/validation.test.ts::validation unit tests quantity 1 valid=true",
+            "test/validation.test.ts::validation unit tests quantity 999 valid=true",
+            "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
+            "test/validation.test.ts::validation unit tests unit price 0 valid=true",
+            "test/validation.test.ts::validation unit tests unit price 1000000 valid=true",
+            "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
+            "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
+            "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
+            "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
+            "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
+            "test/api.test.ts::public API throws ValidationError carrying the field name"
           ]
         },
         {
@@ -2773,16 +2523,9 @@
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10001 valid=false",
             "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API throws ValidationError carrying the field name"
           ]
         },
         {
@@ -2835,14 +2578,7 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -2956,6 +2692,7 @@
           "status": "Killed",
           "replacement": "i <= cart.lines.length",
           "killedBy": [
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
@@ -2974,15 +2711,7 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
             "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0"
           ]
         },
         {
@@ -3008,13 +2737,13 @@
             "test/validation.test.ts::validation unit tests quantity 0 valid=false",
             "test/validation.test.ts::validation unit tests quantity 1000 valid=false",
             "test/validation.test.ts::validation unit tests unit price 1000001 valid=false",
+            "test/api.test.ts::public API throws ValidationError carrying the field name",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart properties empty carts price to all zeros",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
             "test/price.test.ts::priceCart tax taxCents is percentOf the discounted subtotal and ignores shipping method",
             "test/price.test.ts::priceCart breakdown invariants fields are non-negative integers, discount <= subtotal, and total identity holds",
-            "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps",
-            "test/api.test.ts::public API throws ValidationError carrying the field name"
+            "test/price.test.ts::priceCart unit tests empty cart yields all zeros with coupon, express shipping, and nonzero taxBps"
           ]
         },
         {
@@ -3033,6 +2762,9 @@
           "status": "Killed",
           "replacement": "i--",
           "killedBy": [
+            "test/validation.test.ts::validation properties reports a single invalid field by name",
+            "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
+            "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
             "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
@@ -3049,18 +2781,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/validation.test.ts::validation properties reports a single invalid field by name",
-            "test/validation.test.ts::validation properties: multiple invalid fields throws a ValidationError naming one of the invalid fields",
-            "test/validation.test.ts::validation unit tests names lines[2].unitPriceCents",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -3135,16 +2857,9 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
             "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "test/api.test.ts::public API throws ValidationError carrying the field name",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/api.test.ts::public API throws ValidationError carrying the field name"
           ]
         },
         {
@@ -3198,7 +2913,6 @@
             "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
             "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
             "test/price.test.ts::priceCart properties subtotalCents is the sum of line totals with bulk discount",
             "test/price.test.ts::priceCart coupon discount discountCents follows the coupon rules and is clamped to the subtotal",
             "test/price.test.ts::priceCart shipping shippingCents follows method and the discounted subtotal threshold",
@@ -3215,14 +2929,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -3340,15 +3048,8 @@
             "test/validation.test.ts::validation unit tests taxBps 0 valid=true",
             "test/validation.test.ts::validation unit tests taxBps 10000 valid=true",
             "test/validation.test.ts::validation unit tests does not throw ValidationError for unusual coupon values",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
@@ -3415,15 +3116,8 @@
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal gives discount 0 when subtotal is below minSubtotalCents",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal applies when minSubtotalCents equals the subtotal",
             "test/price.test.ts::priceCart unit tests coupon minimum subtotal fixed coupon below minimum gives 0 and at minimum applies",
-            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of -1 cent (just below zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 0 cents (at zero) gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon of 1 cent (just above zero) takes 1 cent off",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon far below zero gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a percent coupon with negative bps gives no discount",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent under the subtotal leaves 1 cent to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon equal to the subtotal leaves nothing to pay for goods",
-            "extra/guard-7.4.test.ts::7.4 a discount never makes a Breakdown field negative 7.4 a fixed coupon 1 cent over the subtotal is capped at the subtotal"
+            "test/guard-7.4.test.ts::7.4 every Breakdown field is a non-negative integer 7.4 a fixed coupon with a negative amount gives a discount of 0",
+            "test/api.test.ts::public API accepts typed carts and returns a typed Breakdown"
           ]
         },
         {
