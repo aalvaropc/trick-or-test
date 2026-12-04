@@ -1,8 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { keepIconsAsFiles } from "./vite.config";
 
 export default defineConfig({
   plugins: [react()],
+  // The tab icons are URLs of files, as in the build, never data: URIs (haunted-tab 1.7).
+  build: { assetsInlineLimit: keepIconsAsFiles },
   test: {
     name: "viewer",
     environment: "jsdom",
