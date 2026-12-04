@@ -983,7 +983,9 @@ background square and a `--bone` creature-eye motif (two filled circles), matchi
 (body shape)" vocabulary loosely without implying a specific species. The exact path data is an
 implementation choice for the implementing task, not fixed by this design, as long as it uses only
 listed token values and no gradient/filter/glow (12.13's ban already covers this file by
-extension, and 15.12 repeats it implicitly by requiring token colours only).
+extension, and 15.12 repeats it implicitly by requiring token colours only). The file now holds
+the small cut of the logo, The Survivor, on an ink tile: the same bytes as
+`docs/brand/favicon.svg` (ink, mist and bone only, `viewBox="16 16 224 224"`).
 
 **`index.html` change** (one line added inside `<head>`, after the existing `<title>`):
 
