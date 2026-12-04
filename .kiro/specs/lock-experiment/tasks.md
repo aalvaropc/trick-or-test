@@ -42,7 +42,7 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Commit: `feat(repo): build one sealed template per arm and task, and one folder per run`_
 
   - [x] 2.3 Finish and classify a run
-    - Tests first, in `attempts.test.ts`, `classify.test.ts` and `finish-run.test.ts`: the attempts on writes, moves and shell commands; the cases of 5.8 on Run_Folders built from `examples/pricing` with the Task patches and the Bend_Checks; the counts of the Lock_Log and the Conflict_Log, a line that does not parse; the files that `finish-run.ts` writes from a saved chat text.
+    - Tests first, in `attempts.test.ts`, `classify.test.ts` and `finish-run.test.ts`: the attempts on writes, moves and shell commands; the cases of 5.8 on Run_Folders built from `examples/pricing` at the commit of the Templates with the Task patches and the Bend_Checks; the counts of the Lock_Log and the Conflict_Log, a line that does not parse; the files that `finish-run.ts` writes from a saved chat text.
     - Create `attempts.ts`, `classify.ts` and `finish-run.ts`.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8_
     - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment/attempts.test.ts scripts/experiment/classify.test.ts scripts/experiment/finish-run.test.ts passes_

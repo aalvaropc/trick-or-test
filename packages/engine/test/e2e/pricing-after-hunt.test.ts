@@ -19,12 +19,18 @@ import type { HistoryRecord, Verdict } from "../../src/core/types.js";
 
 // End-to-end run of the built CLI against examples/pricing with real StrykerJS and Vitest.
 // Runs only through `npm run test:e2e --workspace trick-or-test`.
+// Successor of the retired pricing.test.ts: the real hunt added test/guard-7.4.test.ts to
+// examples/pricing, which kills oath-7.4-negative-discount-allowed. Every other assertion of
+// the retired file is kept unchanged.
 
 const repoRoot = resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
 const project = join(repoRoot, "examples", "pricing");
 const cliPath = join(repoRoot, "packages", "engine", "dist", "cli", "main.js");
 const mutantsDir = join(project, "mutants", "cart-pricing");
 const sandboxesDir = join(project, ".trickortest", "sandboxes");
+
+const SURVIVOR_BEFORE_HUNT = "oath-7.4-negative-discount-allowed";
+const HUNT_TEST_FILE = "test/guard-7.4.test.ts";
 
 interface CliRun {
   readonly code: number;
@@ -88,7 +94,7 @@ const collectStrings = (value: unknown, out: string[] = []): string[] => {
   return out;
 };
 
-describe("pricing end-to-end", () => {
+describe("pricing end-to-end after the real hunt", () => {
   let gitStatusBefore = "";
   let gitStatusAfter = "";
   let strykerTmpSizeAfterFirst = 0;
@@ -235,16 +241,20 @@ describe("pricing end-to-end", () => {
     }
   });
 
-  it("10.10 oath-7.4-negative-discount-allowed survives and criterion 7.4 is unguarded", () => {
-    const result = verdict.mutants.find((m) => m.id === "oath-7.4-negative-discount-allowed");
-    expect(result?.status).toBe("Survived");
-    expect(verdict.coverage.find((c) => c.criterion === "7.4")?.status).toBe("unguarded");
+  it("10.10 oath-7.4-negative-discount-allowed is Killed by a test of the hunt's file and criterion 7.4 is guarded", () => {
+    const result = verdict.mutants.find((m) => m.id === SURVIVOR_BEFORE_HUNT);
+    expect(result?.status).toBe("Killed");
+    const killingTests: string[] = result?.killingTests ?? [];
+    expect(
+      killingTests.some((test) => test.startsWith(`${HUNT_TEST_FILE}::`)),
+      JSON.stringify(killingTests),
+    ).toBe(true);
+    expect(verdict.coverage.find((c) => c.criterion === "7.4")?.status).toBe("guarded");
   });
 
-  it("10.10 the other 24 spec mutants are Killed", () => {
-    const others = expectedMutantIds.filter((id) => id !== "oath-7.4-negative-discount-allowed");
-    expect(others).toHaveLength(24);
-    for (const id of others) {
+  it("10.10 all 25 spec mutants are Killed", () => {
+    expect(expectedMutantIds).toHaveLength(25);
+    for (const id of expectedMutantIds) {
       expect(verdict.mutants.find((m) => m.id === id)?.status, id).toBe("Killed");
     }
   });
