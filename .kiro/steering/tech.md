@@ -45,6 +45,7 @@ Decisions behind this stack are recorded in `docs/decisions/`. Do not change a c
 | `node scripts/experiment/approve.ts <run folder> <command>` | Decides one command that Kiro asks to approve during a run, with the experiment's rule, and logs the decision |
 | `node scripts/experiment/finish-run.ts <run folder>` | Writes the published files of a finished run from the saved chat text, then classifies it. Needs the built engine |
 | `node scripts/experiment/classify.ts <run folder>` | Classifies a finished run alone: end state and counts. Needs the built engine |
+| `node scripts/experiment/results.ts` | Writes `reports/experiment/RESULTS.md` from the published runs in `reports/experiment/runs/` and `reports/experiment/pilot/`; with `--check` it writes nothing and fails when the committed file differs |
 | `npm run dev -w trick-or-test-viewer` | Builds the engine first, then starts the viewer dev server |
 | `npm run build -w trick-or-test-viewer` | Builds the engine first, then type-checks and builds the viewer |
 | `npm run preview -w trick-or-test-viewer` | Builds the engine first, then serves the built viewer locally |

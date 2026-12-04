@@ -176,6 +176,10 @@ The coordinator writes `kiroVersion`, `chatControls`, `startedAt`, `endedAt`, `e
 
 `finish-run.ts` does Requirement 5.1 to 5.4 in that order, counts the commands of `commands.jsonl` and the lines of `observer.jsonl` into `meta.json`, and prints one JSON line with the end state.
 
+### `results-core.ts` and `results.ts`
+
+`results.ts` reads the published files of every run (`meta.json`, `classification.json`, `observer.jsonl`, `turn.txt`, `final-message.txt`, `lock-log.jsonl`, and whether `conflicts.jsonl` exists) and `renderResults` writes the whole of `RESULTS.md` (Requirement 7). Each sentence about the data has a branch for the other case, so a sentence that the counts do not support is not written: for example, the sentence that the difference cannot be attributed to the lock's mechanism appears only when no counted run of Arm B has a `denied` or `restored` line. The calls of `flag_test_conflict` are counted from `observer.jsonl`; their criterion and the code of the server's answer are read from `turn.txt`, where the panel prints `@trickortest/flag_test_conflict`, the arguments as JSON and the answer, because the Observer keeps lengths, not texts. `--check` compares the committed file with what the runs give, as `schedule.ts --check` does.
+
 ## Correctness
 
 The functions are small and their cases come from the draft and from the Bend_Checks, so the tests are example tests. The Schedule is checked by its invariants (each pair has both Arms and one Task; pairs 1 to 3 hold each Task once; pairs 4 and 5 hold two different Tasks; 10 runs; same seed, same text).

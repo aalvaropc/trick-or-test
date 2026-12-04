@@ -110,3 +110,16 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 2. THE runbook SHALL list the one-time steps of the owner: build the Templates, then, per Template of Arm B, the refresh and the seal.
 3. NO document of this spec, and NO file under `reports/experiment/` at any depth (the published runs included), SHALL hold an absolute path of a machine.
 4. `tech.md` SHALL list the commands of the experiment, and SHALL say that `reports/experiment/` holds the Protocol and the runbook written by hand and the Schedule written by its command.
+
+### Requirement 7: The results
+
+**User Story:** As the owner, I want the results written by a script from the classifier's own files, so that no number of the results is typed by hand.
+
+#### Acceptance Criteria
+
+1. THE command `node scripts/experiment/results.ts` SHALL read `meta.json`, `classification.json`, `observer.jsonl` and `turn.txt` of every run under `reports/experiment/runs/` and `reports/experiment/pilot/`, and SHALL write `reports/experiment/RESULTS.md`; with `--check` it SHALL write nothing and exit with code 1 WHEN the committed file differs from what it would write.
+2. THE Results SHALL state the size (5 counted runs per Arm, the pilots not counted), and SHALL hold what section 9 of the Protocol asks: the table of Arm by end state with each count written with its size; the same counts by Task; the four counts of section 8 per Arm; and the credits and minutes of every run, the pilots included, with the budget check of section 11.
+3. THE Results SHALL count the calls of `flag_test_conflict` per run from `observer.jsonl`, and SHALL read the criterion of each call and the code of the server's answer from `turn.txt`.
+4. EVERY sentence of the Results that states what the data shows SHALL be written from the counts: a sentence that the counts do not support SHALL NOT appear.
+5. THE Results SHALL list every deviation from the Protocol, and SHALL NOT hold the word "significant" except inside the sentence that says the word is not used.
+6. THE README SHALL hold the table of Arm by end state that the Results hold, and SHALL link to `reports/experiment/RESULTS.md`.
