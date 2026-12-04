@@ -1,3 +1,8 @@
+// Successor of scripts/ci-lock-matrix.test.ts, retired by the owner on 4 December 2026 (38efb63).
+// Every test is kept word for word except the expected `quality` job: by the owner's decision of the
+// same day, Quality runs on Node 24 only (the ruleset of `main` requires "Quality (Node 24)"), and
+// the Browser_Suite job is no longer part of CI (it runs with `npm run test:browser` before a change
+// to the viewer). One test is added for that second decision.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +22,7 @@ const jobOf = (text: string, name: string): string[] => {
 
 const trimmed = (lines: readonly string[]): string[] => lines.map((line) => line.trim());
 
-/** The `quality` job as it was before the Lock_Matrix job was added. */
+/** The `quality` job, on Node 24 only since 4 December 2026. */
 const QUALITY_JOB = `  quality:
     name: Quality (Node \${{ matrix.node }})
     runs-on: ubuntu-latest
@@ -25,7 +30,7 @@ const QUALITY_JOB = `  quality:
     strategy:
       fail-fast: false
       matrix:
-        node: ["22", "24", "26"]
+        node: ["24"]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,5 +109,10 @@ describe("the lock-matrix job of CI", () => {
 
   it("15.4 the quality job is unchanged", () => {
     expect(`${jobOf(ci(), "quality").join("\n")}`).toBe(QUALITY_JOB);
+  });
+
+  it("the CI has no Browser_Suite job (owner's decision, 4 December 2026)", () => {
+    expect(jobOf(ci(), "browser"), "a job named browser").toEqual([]);
+    expect(ci()).not.toContain("test:browser");
   });
 });
