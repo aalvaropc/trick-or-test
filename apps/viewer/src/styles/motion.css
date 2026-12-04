@@ -52,7 +52,9 @@
 }
 
 /* Erase-to-bones: a creature that has just been killed loses its fill and
-   thins its strokes. CSS only, 600ms, one at a time (see Creature.tsx). */
+   thins its strokes. CSS only, 600ms, one at a time (see Creature.tsx). It holds
+   its last frame, so a creature erased before the run switch stays erased in the
+   old snapshot of the Screen transition (erase-on-switch 1.4). */
 @keyframes erase-to-bones {
   from {
     fill-opacity: 1;
@@ -66,7 +68,7 @@
 }
 
 .creature--erasing svg [data-kind] {
-  animation: erase-to-bones 600ms linear 1;
+  animation: erase-to-bones 600ms linear 1 forwards;
 }
 
 /* The Replay never animates between Steps (bestiary-story 2.8, 2.9). */

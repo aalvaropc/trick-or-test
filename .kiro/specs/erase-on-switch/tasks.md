@@ -28,7 +28,7 @@ Every criterion of `requirements.md` is covered by a task. Every task is require
   - [x] 4.1 Tests first: `dies-on-switch.test.ts`, `Creature.erase-prop.test.tsx`, `Verdict.erase-on-switch.test.tsx` and `motion.erase-hold.test.ts`, as the design lists them. Seen to fail before the code exists.
     - _Requirements: 1.1 to 1.14, 4.1_
     - _Commit: `test(viewer): check the erase of the Card's creature before the run switch`_
-  - [ ] 4.2 Write `dies-on-switch.ts`, `when-erased.ts`, `use-erase-on-switch.tsx`, the new props of `Creature`, `PromiseCard` and `RunSwitch`, wire them in `Verdict.tsx`, and add `forwards` to the erase rule of `motion.css`.
+  - [x] 4.2 Write `dies-on-switch.ts`, `when-erased.ts`, `use-erase-on-switch.tsx`, the new props of `Creature`, `PromiseCard` and `RunSwitch`, wire them in `Verdict.tsx`, and add `forwards` to the erase rule of `motion.css`.
     - _Requirements: 1.1 to 1.14_
     - _Validation: `npm run check` passes_
     - _Commit: `feat(viewer): erase the Card's creature to bones before switching to the run after the hunt`_
