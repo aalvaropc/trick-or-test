@@ -70,7 +70,14 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment/docs.test.ts scripts/lock-timing.test.ts scripts/words-locked-test.test.ts passes_
     - _Commit: `docs(repo): add the runbook of one run of the lock experiment`_
 
+  - [x] 3.2 Check every published file of the experiment for machine paths
+    - The owner retired `scripts/experiment/docs.test.ts` with a commit that only deletes it: its check of 6.3 read each top-level entry of `reports/experiment/` as a file, and failed with `EISDIR` once the runs were copied to `runs/` and `pilot/`.
+    - Tests first, in a new `docs.fixed.test.ts`: the same 7 tests, with 6.3 walking every file under `reports/experiment/` at any depth.
+    - _Requirements: 6.1, 6.2, 6.3, 6.4_
+    - _Validation: npx vitest run --project scripts scripts/experiment/docs.fixed.test.ts scripts/lock-timing.test.ts scripts/words-locked-test.test.ts passes_
+    - _Commit: `test(repo): check every file under reports/experiment for machine paths`_
+
 ## Notes
 
-- **Leaf tasks: 7.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them.
+- **Leaf tasks: 8.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them. 3.2 came after the counted runs, to publish them; it changes no script of a run.
 - Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1. 2.4 came after 3.1: a pre-push hook's `GIT_DIR` showed that the git of the scripts and of their tests followed it. 2.5 came after the pilot runs, whose final messages the cut of 2.1 got wrong.

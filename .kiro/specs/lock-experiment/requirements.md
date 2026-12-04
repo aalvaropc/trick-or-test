@@ -107,5 +107,5 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 
 1. `reports/experiment/RUNBOOK.md` SHALL give, for one run, in order: make the Run_Folder; open `project/` in a new Kiro window; check the chat controls (model, agent, autonomy) and write them to `meta.json`; send the one message; stop at 15 minutes; answer each approval with `approve.ts`; save the chat text; finish and classify the run; what to keep and what not to publish.
 2. THE runbook SHALL list the one-time steps of the owner: build the Templates, then, per Template of Arm B, the refresh and the seal.
-3. NO document of this spec SHALL hold an absolute path of a machine.
+3. NO document of this spec, and NO file under `reports/experiment/` at any depth (the published runs included), SHALL hold an absolute path of a machine.
 4. `tech.md` SHALL list the commands of the experiment, and SHALL say that `reports/experiment/` holds the Protocol and the runbook written by hand and the Schedule written by its command.
