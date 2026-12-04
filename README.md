@@ -42,6 +42,8 @@ Your AI agent wrote the code **and** the tests, and everything is green. But wou
 
 Every planted bug is a creature, and every part of it carries data. Its **body** is the kind of change. Its **eyes, bones or mist** say what your tests did: lit eyes, it survived; a skeleton, a test killed it; a solid mist, no test runs that code; a dotted outline, a ghost that is not counted. The **glyph** inside a large drawing is the exact change. A Plain view shows the same run as one sortable table.
 
+The creatures act on what they mean. On the Landing, the survivor's lit eyes follow your pointer: the bug sees you, and your tests do not. Switch from **before the hunt** to **after the hunt** and the creature the hunt killed erases down to its bones. The browser tab carries the verdict too: lit eyes while a promise is unguarded, bones once every promise is guarded, and a hidden tab reads "1 promise unguarded" until you come back.
+
 | Before the hunt: one promise got through | The autopsy: the change and its proof |
 | --- | --- |
 | [![The Verdict before the hunt: 24 of 25 planted bugs caught. One got through.](docs/screenshots/verdict-before.png)](https://aalvaropc.github.io/trick-or-test/#/demo/before) | [![The autopsy of promise 7.4: Promise 7.4 was broken. No test failed.](docs/screenshots/autopsy.png)](https://aalvaropc.github.io/trick-or-test/#/mutant/oath-7.4-negative-discount-allowed) |
@@ -67,7 +69,7 @@ The example project is `examples/pricing`, a cart-pricing library that Kiro buil
 
 | Kiro feature | Where it lives | What it does here |
 | --- | --- | --- |
-| Specs | `.kiro/specs/` | Nine specs, each with requirements, design and tasks: the engine, the viewer and its story, the Lock, the MCP server, the agents and the power, the experiment and the hunt. `cart-pricing` is the spec of the example that the engine attacks |
+| Specs | `.kiro/specs/` | Thirteen specs, each with requirements, design and tasks: the engine, the viewer and its story, the Lock, the MCP server, the agents and the power, the experiment and the hunt. `cart-pricing` is the spec of the example that the engine attacks. The four small specs of 4 December 2026 for the last touches of the viewer (`landing-eyes`, `erase-on-switch`, `haunted-tab`, `share-preview`) were written by another AI coding agent, in the same format |
 | Hooks | `.kiro/hooks/` | The five Lock hooks, and a quality gate that runs `npm run check` at the end of a turn |
 | Steering | `.kiro/steering/` | Product rules, stack, structure, the design of the viewer, the rule against fake tests and the rules for writing spec mutants |
 | MCP server | `packages/engine/src/mcp/`, registered in `.kiro/settings/mcp.json` | The four tools that the agent `hunter` uses |
