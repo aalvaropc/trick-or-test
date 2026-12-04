@@ -127,7 +127,8 @@ The engine package `exports` and `bin` do not change. The power of a later spec 
 | Field | Produced by | Status |
 | --- | --- | --- |
 | the criteria, `<first>-<last>`, `criterionText` | `parseRequirements` on the `requirements.md` of the spec | exists |
-| the Known_Tests | `baselineTests[].id` of the Verdict_File (`buildBaselineTests`, ids from `toTestId`, `core/baseline-tests.ts`) and the Baseline_Failure_Record | exists; the record is new (2.3) |
+| the spec | the Default_Spec, else `metadata.specName` of the Verdict_File, else the one spec of `readProjectInfo` (`onlySpec`, `mcp/tools/common.ts`, shared with `run_mutants`) | the last step is new (2.7) |
+| the Known_Tests | `baselineTests[].id` of the Verdict_File (`buildBaselineTests`, ids from `toTestId`, `core/baseline-tests.ts`) and the Baseline_Failure_Record; without a Verdict_File, also an existing file under a Test_Folder (`fixedFolder` of `core/suggest-test-path.ts` on `testGlobs`, then `lstat`) | exists; the record is new (2.3); the path form is new (2.7) |
 | `locked` | membership in the Manifest, through the Lock_View | exists (Lock) |
 | `id`, `recorded`, `alreadyRecorded` | the Conflict_Log (`mcp/state.ts`) | new (2.5) |
 | `next` | the fixed text `Stop. Do not edit the test or the code. Tell the user.` | new (2.1) |
@@ -405,11 +406,12 @@ For the scope `all` when a run would take longer, `run_mutants` gives no partial
 | Load, git, StrykerJS, Sandbox, witness or report failure | `run_mutants` | `engine-failed` with the CLI's texts (at most 3, 200 characters each) |
 | Child ended without a valid line or with another exit code | `run_mutants` | `engine-failed` with the last line of the child's standard error |
 | Run_Deadline passed | `run_mutants` | `timed-out`; no counts |
-| No Verdict_File | `list_survivors`, `show_mutant`, `flag_test_conflict` | `no-run` with the example `run_mutants({ scope: "promises" })` |
+| No Verdict_File | `list_survivors`, `show_mutant` | `no-run` with the example `run_mutants({ scope: "promises" })` |
+| No Default_Spec, no Verdict_File, and not exactly one spec | `flag_test_conflict` | `no-run`: with two or more specs, the message names them and the example is `run_mutants({ spec: "<first>" })`; with none, the example `run_mutants({ scope: "promises" })` (13.2) |
 | A Run_File does not parse | `run_mutants` (after its Audit), `list_survivors`, `show_mutant` | `run-files-invalid` naming the file and the field |
 | Unknown mutant id | `show_mutant` | `unknown-mutant`, example `list_survivors({ kind: "promise" })` |
 | Unknown criterion | `flag_test_conflict` | `unknown-criterion`: `Unknown criterion '<id>'. <spec> has <first>-<last>.` |
-| Unknown or ambiguous test | `flag_test_conflict` | `unknown-test`, at most 5 files or ids |
+| Unknown or ambiguous test | `flag_test_conflict` | `unknown-test`, at most 5 files or ids; without a Verdict_File, the message names the Test_Folders and asks for the path of a test file (13.4) |
 | Conflict_Log line does not parse; mutex not obtained | `flag_test_conflict` | `internal-error` naming the line or the mutex file; nothing appended |
 | A handler throws | any | `internal-error`; the stack goes to standard error |
 

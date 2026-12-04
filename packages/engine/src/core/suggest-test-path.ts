@@ -3,8 +3,11 @@
 
 const GLOB_CHARACTERS = /[*?[{]/;
 
-/** The fixed segments at the start of a glob: `test/**\/*.test.ts` gives `test`. */
-const fixedFolder = (glob: string): string => {
+/**
+ * The fixed segments at the start of a glob: `test/**\/*.test.ts` gives `test`. Also the Test_Folder
+ * of a test glob for `flag_test_conflict` without a run (mcp-server Requirement 13.4).
+ */
+export const fixedFolder = (glob: string): string => {
   const segments = glob.replace(/^\.\//, "").split("/");
   const fixed: string[] = [];
   for (const segment of segments.slice(0, -1)) {
