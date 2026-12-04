@@ -1,7 +1,8 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { barLinks } from "./bar-links.js";
 import { LogoMark } from "./LogoMark.js";
 import { useRun } from "./run-context.js";
+import { hiddenTitle, tabIconHref, unguardedCount, watchTab } from "./tab-verdict.js";
 
 export type ScreenId = "landing" | "verdict" | "specimen" | "hunt" | "plain" | "bestiary";
 
@@ -45,6 +46,18 @@ export function ScreenFrame({
   useEffect(() => {
     document.title = documentTitle;
   }, [documentTitle]);
+
+  // The tab carries the verdict of the shown Run (haunted-tab). The Landing never shows the open Run.
+  const unguarded = useMemo(
+    () => unguardedCount(screen === "landing" ? undefined : run),
+    [screen, run],
+  );
+  const iconHref = tabIconHref(unguarded);
+  const hidden = hiddenTitle(unguarded, APP_NAME);
+  useEffect(
+    () => watchTab(document, { iconHref, visibleTitle: documentTitle, hiddenTitle: hidden }),
+    [iconHref, documentTitle, hidden],
+  );
 
   const links = barLinks(screen, run !== undefined);
 
