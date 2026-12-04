@@ -43,7 +43,9 @@ function Shell() {
   const route = useHashRoute();
   const { run, applyDemoLoad } = useRun();
   const [failure, setFailure] = useState<DemoFailure | undefined>(undefined);
-  const demo = route.kind === "demo" ? route.which : undefined;
+  // The Plain view with no Run opens the "before" Demo_Run and stays on #/plain (11.10).
+  const stay = route.kind === "plain" && run === undefined;
+  const demo = route.kind === "demo" ? route.which : stay ? "before" : undefined;
 
   // The effect starts on first open and again on every remount, so a reload fetches again (2.8).
   useEffect(() => {
@@ -57,12 +59,12 @@ function Shell() {
         return;
       }
       applyDemoLoad({ ok: true, value: buildRunModel(result.value) }, demo);
-      window.location.hash = "#/verdict";
+      if (!stay) window.location.hash = "#/verdict";
     });
     return () => {
       current = false;
     };
-  }, [demo, applyDemoLoad]);
+  }, [demo, stay, applyDemoLoad]);
 
   const screen = (): ReactNode => {
     switch (route.kind) {
@@ -85,7 +87,12 @@ function Shell() {
       case "hunt":
         return run === undefined ? <Landing notice="no run is open" /> : <Hunt />;
       case "plain":
-        return run === undefined ? <Landing notice="no run is open" /> : <PlainView />;
+        if (run !== undefined) return <PlainView />;
+        return failure !== undefined && failure.which === "before" ? (
+          <Landing loadError={failure.error} />
+        ) : (
+          <Landing notice="Opening the demo run." />
+        );
       case "bestiary":
         // The Bestiary draws with and without a Run (56.2).
         return <Bestiary />;

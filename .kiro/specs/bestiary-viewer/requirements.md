@@ -249,6 +249,7 @@ Out of scope: the format of the lock log (owned by the agent-guard spec), the en
 10. THE Viewer SHALL write all user-facing text in the field-notes voice: sentences of 20 words or fewer, stating facts only, with no exclamation marks.
 11. THE Viewer SHALL give each screen a document title that contains the screen name, and exactly one `<h1>` element per screen.
 12. IF a font file fails to load, THEN THE Viewer SHALL display text in a fallback font of the same family type (serif for titles, monospace for data and code) and SHALL keep all content and controls usable.
+13. THE Viewer SHALL style every scrollbar once, in `base.css`, with the colour tokens of `bestiary.md` only: `scrollbar-color` with the thumb in `--mist` and the track in `--ink`, and `scrollbar-width: thin`, on every element; and `::-webkit-scrollbar` rules with a track and a corner in `--ink`, a thumb in `--mist` and a thumb in `--bone` on hover, for browsers that read only those rules. THE thumb and the thumb on hover SHALL each have a contrast ratio of at least 4.5:1 on the track. No other style sheet SHALL set a scrollbar colour, width or `::-webkit-scrollbar` rule.
 
 ### Requirement 11: Layout and routing
 
@@ -261,10 +262,11 @@ Out of scope: the format of the lock log (owned by the agent-guard spec), the en
 3. THE Viewer SHALL route screens with the URL hash, so that GitHub Pages serves every route from the single `index.html`.
 4. WHEN the user opens a hash route for a Mutant and a Run is loaded, THE Viewer SHALL show the Specimen_Screen for that mutant id.
 5. IF the user opens a hash route for a Mutant and the mutant id does not exist in the loaded Run, THEN THE Viewer SHALL show the Landing_Screen with a note that the mutant was not found, and SHALL keep the loaded Run in memory.
-6. IF the user opens a hash route that needs a Run, other than `#/demo/before` and `#/demo/after`, and no Run is loaded, THEN THE Viewer SHALL show the Landing_Screen with a note that no run is open.
+6. IF the user opens a hash route that needs a Run, other than `#/demo/before`, `#/demo/after` and `#/plain`, and no Run is loaded, THEN THE Viewer SHALL show the Landing_Screen with a note that no run is open. (Amended: `#/plain` follows criterion 10.)
 7. IF the user opens an unknown hash route, THEN THE Viewer SHALL show the Landing_Screen. The routes `#/demo/before` and `#/demo/after` are known routes that need no preloaded Run, and THE Viewer SHALL handle them as defined in Requirement 2.
 8. WHEN the user reloads the page on any route other than `#/demo/before` and `#/demo/after`, THE Viewer SHALL discard the loaded Run and apply criteria 4 to 7 to the current hash route. On the demo routes, reloading loads the Demo_Run again as defined in criterion 8 of Requirement 2.
 9. THE Viewer SHALL keep the loaded Run in memory only, and SHALL write no user file content to local storage, session storage or cookies.
+10. IF the user opens `#/plain` and no Run is loaded, THEN THE Viewer SHALL load the `before` Demo_Run as criterion 2.2 loads it, SHALL keep the hash `#/plain` and show the Plain_View of that Run, and SHALL NOT open the Verdict_Screen. WHILE the Demo_Run loads, THE Viewer SHALL show the Landing_Screen with the note "Opening the demo run.", and IF the load fails, THEN THE Viewer SHALL show the Landing_Screen with the load error, as criterion 2.9 states. WHEN a Run is loaded, `#/plain` shows the Plain_View of that Run and fetches nothing.
 
 ### Requirement 12: Engineering and delivery
 

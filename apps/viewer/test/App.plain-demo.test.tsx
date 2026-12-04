@@ -143,7 +143,7 @@ describe("App", () => {
 
   it("11.6 a route that needs a Run with none loaded shows no run is open", async () => {
     stubFetch();
-    for (const hash of ["#/verdict", "#/hunt", "#/plain", "#/mutant/m1"]) {
+    for (const hash of ["#/verdict", "#/hunt", "#/mutant/m1"]) {
       window.location.hash = hash;
       const view = render(<App />);
       expect(heading()).toBe("landing");
@@ -195,5 +195,60 @@ describe("App", () => {
     expect(await screen.findByText("broken.json")).toBeTruthy();
     await goto("#/verdict");
     expect(heading()).toBe("verdict");
+  });
+
+  it("11.10 #/plain with no Run shows the opening notice, fetches the before demo and shows its Plain view on #/plain", async () => {
+    // Only the "before" run can be read, so a Plain view that draws can only come from it.
+    const all = bodies();
+    const fetchMock = vi.fn(async (input: string | URL | Request) =>
+      String(input).includes("demo/before/")
+        ? new Response(all[fileOf(String(input))] ?? "", { status: 200 })
+        : new Response("", { status: 404 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    window.location.hash = "#/plain";
+    render(<App />);
+    expect(heading()).toBe("landing");
+    expect(screen.getByText("Opening the demo run.")).toBeTruthy();
+    await waitFor(() => expect(heading()).toBe("plain"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Plain view");
+    expect(window.location.hash).toBe("#/plain");
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls.some((url) => url.includes("demo/before/mutation-report.json"))).toBe(true);
+    expect(screen.queryByText(/no run is open/)).toBeNull();
+  });
+
+  it("11.10 #/plain with no Run and a failed demo fetch shows Landing with the load error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 404 })),
+    );
+    window.location.hash = "#/plain";
+    render(<App />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("demo/before/mutation-report.json");
+    expect(heading()).toBe("landing");
+    expect(window.location.hash).toBe("#/plain");
+    // The Landing fetches both demo runs on its own, so the alert alone does not prove the route
+    // tried to open one: the notice of a route with no Run must be gone.
+    expect(screen.queryByText(/no run is open/)).toBeNull();
+  });
+
+  it("11.10 #/plain with a Run open shows the Plain view of that Run and fetches nothing", async () => {
+    const fetchMock = stubFetch();
+    window.location.hash = "#/demo/after";
+    render(<App />);
+    await waitFor(() => expect(window.location.hash).toBe("#/verdict"));
+    await waitFor(() => expect(heading()).toBe("verdict"));
+    const calls = fetchMock.mock.calls.length;
+    await goto("#/plain");
+    expect(heading()).toBe("plain");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Plain view");
+    expect(screen.getAllByText("m1").length).toBeGreaterThan(0);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(fetchMock.mock.calls.length).toBe(calls);
+    expect(window.location.hash).toBe("#/plain");
   });
 });

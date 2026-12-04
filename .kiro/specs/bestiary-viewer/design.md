@@ -179,7 +179,7 @@ The root `npm run check` is unaffected: its `typecheck` step runs `tsc -b`, whic
 
 ### Routing
 
-`Route` is a discriminated union: `{ kind: "landing" }`, `{ kind: "demo", which: "before" | "after" }`, `{ kind: "specimen", mutantId: string }`, `{ kind: "hunt" }`, `{ kind: "plain" }`, `{ kind: "verdict" }`. `parseHashRoute` maps `#/demo/before`, `#/demo/after`, `#/mutant/<id>`, `#/hunt`, `#/plain`, `#/verdict`, `""`/`"#/"` and anything else (→ `landing`, Requirement 11.7). `useHashRoute` subscribes to `window.hashchange` through `useSyncExternalStore` so a reload re-parses `location.hash` fresh (Requirement 11.8) — no route state is persisted outside the URL (Requirement 11.9). `App.tsx` matches the route: `demo` triggers `fetchDemoRun` and discards any in-memory `RunModel` on every route that is not `demo` on reload, matching Requirement 11.8's "discard the loaded Run" rule for non-demo routes.
+`Route` is a discriminated union: `{ kind: "landing" }`, `{ kind: "demo", which: "before" | "after" }`, `{ kind: "specimen", mutantId: string }`, `{ kind: "hunt" }`, `{ kind: "plain" }`, `{ kind: "verdict" }`. `parseHashRoute` maps `#/demo/before`, `#/demo/after`, `#/mutant/<id>`, `#/hunt`, `#/plain`, `#/verdict`, `""`/`"#/"` and anything else (→ `landing`, Requirement 11.7). `useHashRoute` subscribes to `window.hashchange` through `useSyncExternalStore` so a reload re-parses `location.hash` fresh (Requirement 11.8) — no route state is persisted outside the URL (Requirement 11.9). `App.tsx` matches the route: `demo` triggers `fetchDemoRun` and discards any in-memory `RunModel` on every route that is not `demo` on reload, matching Requirement 11.8's "discard the loaded Run" rule for non-demo routes. `plain` with no `RunModel` triggers the same load of the `before` Demo_Run through the same effect, with the same notice and the same load error, but leaves the hash on `#/plain` instead of setting `#/verdict` (Requirement 11.10).
 
 Vite's `base` is set to `/trick-or-test/` in `vite.config.ts` (Requirement 12.3); the demo fetch path is built from `import.meta.env.BASE_URL + "demo/..."` so it resolves correctly both in dev and under the Pages path, satisfying "fetch every file of the selected Demo_Run from the same origin under `/trick-or-test/demo/`" in production while still working with Vite's dev server base.
 
@@ -324,7 +324,7 @@ Every screen worked and was tested before this section, but the layout was never
 ```text
 src/styles/
   tokens.css     six colour tokens (unchanged) + Surface_Tokens + type scale + spacing + creature sizes
-  base.css       reset, body, headings, links, focus ring, .visually-hidden
+  base.css       reset, body, headings, links, focus ring, .visually-hidden, scrollbars (10.13)
   layout.css     .page, .page__header, grids, flex rows, narrow-screen rules, .table-scroll
   controls.css   .button, .button--primary, .button--secondary, .file-picker, .drop-zone
   screens.css    landing, headline, seal, who-killed, strays, legend, specimen, hunt, plain

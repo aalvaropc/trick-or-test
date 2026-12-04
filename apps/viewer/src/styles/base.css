@@ -9,6 +9,37 @@
   box-sizing: border-box;
 }
 
+/* Every scrollbar, once (10.13): a mist thumb on the ink of the page. `scrollbar-width` is not
+   inherited, so it sits on every element. */
+* {
+  scrollbar-color: var(--mist) var(--ink);
+  scrollbar-width: thin;
+}
+
+/* For browsers that read only the webkit rules. Chromium ignores them when `scrollbar-color` is set. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ink);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--ink);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mist);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bone);
+}
+
 html {
   font-size: 16px;
 }
