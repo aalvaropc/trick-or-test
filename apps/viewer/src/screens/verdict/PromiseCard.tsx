@@ -48,9 +48,14 @@ function Proof({ proof }: { proof: CardProof }) {
 export function PromiseCard({
   model,
   choice,
+  erase,
+  onErased,
 }: {
   model: RunModel;
   choice: CardChoice | undefined;
+  /** erase-on-switch 1.2, 1.7: asks the Card's creature, and no other, to erase to bones. */
+  erase?: boolean | undefined;
+  onErased?: (() => void) | undefined;
 }) {
   if (choice === undefined) return null;
   const view = cardView(model, choice);
@@ -65,6 +70,8 @@ export function PromiseCard({
             state={view.state}
             mutant={mutant}
             place="specimenPlate"
+            erase={erase}
+            onErased={onErased}
           />
         </div>
         <p className="verdict__card-state">
