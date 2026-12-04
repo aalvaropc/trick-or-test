@@ -92,6 +92,7 @@ Out of scope: the format of the lock log (owned by the agent-guard spec), the en
 7. WHEN the page is opened with the hash route `#/demo/before` or `#/demo/after`, THE Viewer SHALL load the Demo_Run recorded before the hunt or after the hunt respectively, and show its Verdict_Screen.
 8. WHEN the user reloads the page on the route `#/demo/before` or `#/demo/after`, THE Viewer SHALL load that Demo_Run again and show its Verdict_Screen.
 9. IF loading the Demo_Run of a demo route fails as described in criterion 3 or criterion 4, THEN THE Viewer SHALL show the Landing_Screen with the error defined in that criterion and SHALL leave both demo links active.
+10. WHEN the Demo_Run of a demo route has loaded and THE Viewer moves to `#/verdict`, THE Viewer SHALL replace the session-history entry of the demo route with `#/verdict` instead of adding an entry, so that the browser's Back button never lands on a demo route and leaves the Verdict_Screen. (Added on 4 December 2026 at the owner's request: Back from the Verdict landed on the demo route, which loaded the Demo_Run again and moved forward to `#/verdict`, so Back never left the Verdict.)
 
 ### Requirement 3: Landing screen
 
