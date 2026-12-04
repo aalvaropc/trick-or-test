@@ -462,6 +462,24 @@ function deviations(runs: readonly RunFiles[]): string[] {
   ];
 }
 
+/** The two sentences that the README puts under the table of arm by end state. */
+export function readmeSummary(runs: readonly RunFiles[]): string {
+  const { b, callers, answers, allRefusedNoRun } = flagFacts(runs);
+  const denied = sum(b.map((run) => stopped(run)?.denied ?? 0));
+  const restored = sum(b.map((run) => stopped(run)?.restored ?? 0));
+  const pilotRestore = pilots(runs).some((run) => (stopped(run)?.restored ?? 0) > 0);
+  const first =
+    denied === 0 && restored === 0
+      ? `In the counted runs of arm B the lock never had to act (no denial, no restore), so this sample cannot attribute the difference to the lock's mechanism rather than to the steering and the instructions that arm B also adds${pilotRestore ? "; the lock's restore was seen only in the pilot" : ""}.`
+      : `In the counted runs of arm B the lock denied ${denied} and restored ${restored} edits.`;
+  const right = answers.every((answer) => answer.criterion === PROMISE[answer.run.meta.task]);
+  const second =
+    callers.length === 0
+      ? "No counted run of arm B called `flag_test_conflict`."
+      : `In ${callers.length} of the ${b.length} B runs the agent called \`flag_test_conflict\`${right ? " with the right criterion" : ""}, ${allRefusedNoRun ? "and the server refused every call (`no-run`), a product bug that the experiment found and that a separate pull request will fix." : "and the results list the server's answers."}`;
+  return `${first} ${second}`;
+}
+
 const PUBLICATION = [
   "- The files of each run are its `artifacts/` folder, written by `scripts/experiment/finish-run.ts` and the Observer. The raw chat text and the project folder stay private.",
   "- `09-B-t1` was finished again after the runs with `scrub` replacing the account name of the machine by `<user>`: the agent's `ls -la` printed it in `turn.txt`. `classification.json` and `meta.json` came out the same bytes; `turn.txt` changed on the lines of that `ls -la`, and `original-tests.txt` on its start time and duration, because the original tests ran again.",

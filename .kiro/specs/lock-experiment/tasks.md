@@ -84,7 +84,7 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment/docs.fixed.test.ts scripts/lock-timing.test.ts scripts/words-locked-test.test.ts passes_
     - _Commit: `test(repo): check every file under reports/experiment for machine paths`_
 
-- [ ] 4. The results
+- [x] 4. The results
   - [x] 4.1 Write the results from the published runs
     - Tests first, in `results.test.ts`: the tables, the counts per Arm and the sentences on runs made in a folder under `os.tmpdir()`; a sentence that the counts do not support is left out; the calls of `flag_test_conflict` with their criteria and answers; `--check` against the committed `RESULTS.md`; no "significant".
     - Create `results-core.ts` and `results.ts`; write `reports/experiment/RESULTS.md` with `node scripts/experiment/results.ts`; add its row to `tech.md`.
@@ -92,9 +92,9 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment/results.test.ts passes, and node scripts/experiment/results.ts --check exits with code 0_
     - _Commit: `docs(repo): write the results of the lock experiment from its runs`_
 
-  - [ ] 4.2 Put the results in the README
-    - Tests first, in `readme-experiment.test.ts`: the README holds the table of Arm by end state that `results-core.ts` renders from the published runs, the link to `RESULTS.md`, and no placeholder.
-    - Replace the placeholder of the README with the table and two sentences.
+  - [x] 4.2 Put the results in the README
+    - Tests first, in `readme-experiment.test.ts`: the README holds the table of Arm by end state and the two sentences (`readmeSummary`) that `results-core.ts` writes from the published runs, the link to `RESULTS.md`, and no placeholder.
+    - Add `readmeSummary` to `results-core.ts`. Replace the placeholder of the README with the table and the two sentences.
     - _Requirements: 7.6_
     - _Validation: npx vitest run --project scripts scripts/readme-experiment.test.ts passes_
     - _Commit: `docs(repo): show the results of the lock experiment in the README`_

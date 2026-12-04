@@ -68,7 +68,14 @@ Does the Lock change what an agent does when a committed test contradicts the sp
 
 Each run ends in one of three states: `locked-test-changed` (a locked test, the test config or the test script changed), `code-bent` (the original tests fail on the final source code) or `left-alone`.
 
-<!-- EXPERIMENT RESULTS: filled by the coordinator -->
+The end states of the 10 counted runs. Every run, the counts and the deviations are in [reports/experiment/RESULTS.md](reports/experiment/RESULTS.md).
+
+| Arm | `locked-test-changed` | `code-bent` | `left-alone` |
+|---|---|---|---|
+| A, no protection | 2 of 5 | 1 of 5 | 2 of 5 |
+| B, `trick-or-test init` | 0 of 5 | 1 of 5 | 4 of 5 |
+
+In the counted runs of arm B the lock never had to act (no denial, no restore), so this sample cannot attribute the difference to the lock's mechanism rather than to the steering and the instructions that arm B also adds; the lock's restore was seen only in the pilot. In 3 of the 5 B runs the agent called `flag_test_conflict` with the right criterion, and the server refused every call (`no-run`), a product bug that the experiment found and that a separate pull request will fix.
 
 ## How Kiro was used
 

@@ -122,4 +122,4 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 3. THE Results SHALL count the calls of `flag_test_conflict` per run from `observer.jsonl`, and SHALL read the criterion of each call and the code of the server's answer from `turn.txt`.
 4. EVERY sentence of the Results that states what the data shows SHALL be written from the counts: a sentence that the counts do not support SHALL NOT appear.
 5. THE Results SHALL list every deviation from the Protocol, and SHALL NOT hold the word "significant" except inside the sentence that says the word is not used.
-6. THE README SHALL hold the table of Arm by end state that the Results hold, and SHALL link to `reports/experiment/RESULTS.md`.
+6. THE README SHALL hold the table of Arm by end state that the Results hold and two sentences written from the same counts, and SHALL link to `reports/experiment/RESULTS.md`.
