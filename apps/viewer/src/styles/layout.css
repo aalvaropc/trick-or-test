@@ -343,6 +343,26 @@ code {
     column-gap: 16px;
   }
 }
+/* The wordmark keeps one line on a phone (share-preview 2.1 to 2.4). With two links its column
+   is as wide as the wordmark and the nav takes the rest: when the two links do not fit beside
+   it, the second moves under the first, still on the wordmark's row (12.1, 17.1). With four
+   links the nav has its own row, which grows when the links wrap under 375px. */
+@media (max-width: 559px) {
+  .page[data-screen="landing"] .page__mark {
+    white-space: nowrap;
+  }
+  .page[data-screen="landing"] .page__header[data-links="2"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .page[data-screen="landing"] .page__header[data-links="2"] .page__nav {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 374px) {
+  .page[data-screen="landing"] .page__header[data-links="4"] {
+    grid-template-rows: 44px auto auto auto auto auto;
+  }
+}
 /* Landing composition: block gaps, bottom space, block headings (12.32) */
 .page[data-screen="landing"] .witness,
 .page[data-screen="landing"] .coverage,
