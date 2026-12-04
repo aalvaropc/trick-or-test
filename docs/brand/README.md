@@ -13,7 +13,7 @@ The mark is **The Survivor**: a low dome, half sunk below a line of code, with t
 | `lockup-light.svg` | The mark with the name, for light backgrounds |
 | `favicon.svg` | The small cut on an ink tile. The same bytes as `apps/viewer/src/assets/favicon.svg` |
 | `social-preview.svg` | The GitHub social preview, 1280 × 640, with the line "bugs these tests would never notice" |
-| `social-preview.png` | `social-preview.svg` rendered at 1280 × 640, for the repository settings |
+| `social-preview.png` | `social-preview.svg` rendered at 1280 × 640, for the repository settings. The same bytes as `apps/viewer/public/social-preview.png`, which the site serves at its root for its link preview |
 | `devpost-thumbnail.png` | `lockup-dark.svg` on ink, 1200 × 800 (3:2), for Devpost |
 
 The two PNGs were rendered from the SVGs with the repository's Playwright Chromium.
