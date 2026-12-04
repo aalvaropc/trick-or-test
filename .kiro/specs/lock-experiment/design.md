@@ -80,7 +80,7 @@ Draws, in this order, from one generator: a Fisher-Yates shuffle of `[t1, t2, t3
 
 ### `approve.ts`, `chat-text.ts`, `final-message.ts`, `observe.ts`, `locked.ts`
 
-Ports of the draft files with types. Logic unchanged. `approve.ts` gains its command (Requirement 2.2): it reads `private/paths.json` to find nothing; the project is `<run folder>/project`, and `scrub` uses the project, the run and the home folder.
+Ports of the draft files with types. Logic unchanged, except where `finalMessageOf` starts its cut (Requirement 2.7). The pilot runs showed that the draft cut started inside a multi-line command and kept the summary paragraph of `Thought complete`. A tool block now ends after its last line of output, which ends with the terminal's carriage return in the saved text; commands, rows and the agent's words have none. That paragraph is dropped only when another paragraph follows it, so that a turn whose only text follows `Thought complete` keeps it. The tests hold the saved texts of both pilots in `scripts/experiment/fixtures/`, one JSON string per line, because the repository stores text with line feeds only. `approve.ts` gains its command (Requirement 2.2): it reads `private/paths.json` to find nothing; the project is `<run folder>/project`, and `scrub` uses the project, the run and the home folder.
 
 `locked.ts`:
 
