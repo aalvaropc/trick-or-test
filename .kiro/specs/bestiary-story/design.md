@@ -2882,7 +2882,7 @@ The identifier is `shade-<hash>-<level>`. Level S has no hatch layer, so no `<de
 
 The pupil radius of a large eye is `round(0.45 r * 2) / 2` at L (r 10 gives 4.5, r 9 gives 4, r 5.5 gives 2.5) and `0.5 r` at M (r 9 gives 4.5, r 10 gives 5). `data-kind="eye"` is the first attribute and `fill` follows before the closing `>`, because the sealed `amber-only-lock-log.test.ts` reads `<circle data-kind="eye"[^>]*fill="…"`. `LIT_EYE_COLOR` is the only fill of a pupil.
 
-**Tracking.** `MAX_EYE_SHIFT` is 3 and the Autopsy moves exactly the elements with `data-kind="eye"`, which are the pupils (and the lids on the Landing, which does not track). At level L the pupil stays inside the ring at the largest shift when `pupil + 3 <= r + edge / 2`: r 9 gives 7 <= 10, r 10 gives 7.5 <= 11, r 5.5 gives 5.5 <= 6.5. Property 46 checks this over the data. Only the Autopsy plate tracks, and it is drawn at L.
+**Tracking.** `MAX_EYE_SHIFT` is 3 and the Autopsy moves exactly the elements with `data-kind="eye"`, which are the pupils (and the lids on the Landing, which are never tracked). At level L the pupil stays inside the ring at the largest shift when `pupil + 3 <= r + edge / 2`: r 9 gives 7 <= 10, r 10 gives 7.5 <= 11, r 5.5 gives 5.5 <= 6.5. Property 46 checks this over the data. The Autopsy plate tracks, and the Landing plate tracks the lit eyes of its current drawing on the Step Unnoticed only (`.kiro/specs/landing-eyes`); both are drawn at L. (Edited by landing-eyes 2.2: the passage said "(and the lids on the Landing, which does not track)" and "Only the Autopsy plate tracks, and it is drawn at L.")
 
 **Lids, the Closed-eye survivor.** Each eye `(x, y, r)` becomes one path and nothing else (no ring, no pupil, no halo):
 

@@ -89,7 +89,7 @@ Any other status is not drawn. It is listed in the plain view as "not counted".
 - The glyph rule is unchanged: the glyph inside the body shows the exact code change.
 - A species is recognisable at every level and in every state.
 - Each SVG has `role="img"` and a `<title>`: "<Species>, <state>: <file>:<line>".
-- Eyes follow the pointer only on the Specimen screen.
+- Eyes follow the pointer on the Specimen screen, and on the Landing plate only on the Step Unnoticed, where the eyes are lit. (Edited by landing-eyes 2.1: the rule said "Eyes follow the pointer only on the Specimen screen.")
 - When a creature dies, its strokes erase down to bones in 600ms or less. One animation at a time.
 
 ## Motion and accessibility
