@@ -59,7 +59,8 @@ function Shell() {
         return;
       }
       applyDemoLoad({ ok: true, value: buildRunModel(result.value) }, demo);
-      if (!stay) window.location.hash = "#/verdict";
+      // Replace the demo route's history entry, so Back leaves the Verdict (2.10).
+      if (!stay) window.location.replace("#/verdict");
     });
     return () => {
       current = false;
