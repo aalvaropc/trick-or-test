@@ -13,7 +13,7 @@ The spec and the edited rules first, then the tests, then the code. Every task i
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
     - _Commit: `docs(kiro): specify the eyes of the Landing that follow the pointer`_
 
-  - [ ] 1.2 Write the tests of the eyes of the Landing
+  - [x] 1.2 Write the tests of the eyes of the Landing
     - Unit tests in a new file `apps/viewer/test/screens/landing/CreaturePlate.eyes.test.tsx`, as `design.md` lists them. They fail before task 1.3 for the right reason: no `transform` is set on the Step Unnoticed.
     - A browser test in a new file `apps/viewer/e2e/landing-eyes.e2e.ts`.
     - _Requirements: 1.1, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8_
