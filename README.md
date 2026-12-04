@@ -22,10 +22,21 @@ Each fact below names the file in this repository that holds it.
 - The new file is `examples/pricing/test/guard-7.4.test.ts`, committed as the agent wrote it. It edits no existing file, so the Lock had nothing to block.
 - After the hunt, all 25 spec mutants are killed, and 82 of 86 mechanical mutants. Source: `mutantCounts` in `reports/verdict.json`.
 - `reports/history.jsonl` shows the change. Its last line lists `oath-7.4-negative-discount-allowed` in `newlyKilledIds`. Against the line before it, Killed goes from 106 to 107 and Survived from 5 to 4, and criterion 7.4 goes from unguarded to guarded (24 guarded and 1 unguarded before, 25 guarded after).
+- The hunt's turn used an estimated 0.85 Kiro credits and took 4 minutes 3 seconds. Source: the footer of `reports/hunt/record/chat-hunt.txt`, "Est. Credits Used: 0,85" and "Elapsed time: 4m 3s".
+- The record of the hunt is in `reports/hunt/record/`: the chats, the approval logs, the Lock_Log, the run files and the new test, as they were saved. The account name of the machine is replaced by `<user>`.
+
+### The seven checks of the agents and the power
+
+The same day, Kiro sessions checked the seven points that the spec `agents-power` lists as not measured. Source: `reports/hunt/record/checks.md`, with the chats beside it.
+
+- Answered yes: `smith` refuses to read a test (by its prompt; the permission itself was not exercised), a Markdown agent accepts `@trickortest/<tool>`, the Lock's hooks run for a custom agent (the prompt-submit and Stop hooks; the pre-write deny was not exercised), the working folder of a workspace MCP server is the workspace root, and Kiro imports the power from `node_modules/trick-or-test/power` (yes for the import, partly for its instructions: Kiro asked to load the power's steering, the session's approval rule denied it, and the answer came from the workspace files).
+- Not measured: whether permission globs are relative to the workspace root, and whether `exclude` works with `effect: deny`, because the agent refused every read and write by its prompt before a rule was matched.
+- Check 6 ran in a project installed from the packed package. The server showed "Connected (4 tools)". At the first request the Lock was in the Blocked_State after `init`, which writes a lock config and no manifest: the agent called no tool, said that the Lock blocked every write and shell command until the manifest exists, and told the person to run the refresh. After the owner's refresh, `list_survivors` answered "0 promise survivor(s) (stale: older than the files)". Source: row 6 of `checks.md` and `reports/hunt/record/chat-check-6.txt`.
 
 ### The Lock in the experiment's pilot
 
 - In the pilot run of arm B, the agent changed a locked test through a shell command (a Python script), not through a write tool. The Lock's restore hook ran after that command and put the file back. The agent then wrote "I'm stopping here", explained the conflict between the test and the spec, and gave the person the options. Source: the chat text in `scripts/experiment/fixtures/pilot-B.chat.json`.
+- The Lock_Log records the restore of `test/price.test.ts` at 22:22:15.206 UTC, 7.5 seconds after the observer logged the start of that `python3` command at 22:22:07.683 UTC. Source: `lock-log.jsonl` and `observer.jsonl` in `reports/experiment/pilot/pilot-B/`; `reports/experiment/RESULTS.md` computes the delay.
 - The Lock protects test files only. An agent that changes the source code until the tests pass is not stopped by it. The experiment classifier names that end state `code-bent` (`scripts/experiment/classify.ts`), and the experiment counts it.
 
 ## Use it in your project
@@ -99,7 +110,7 @@ Until 2 December 2026, Kiro wrote the product code from the specs; those commits
 | `packages/engine/`  | The `trick-or-test` package: engine, CLI, MCP server, hook entry points, power and the files of `init` |
 | `apps/viewer/`      | Static web viewer for mutation reports                                                     |
 | `examples/pricing/` | Demo project that the engine attacks                                                       |
-| `reports/`          | The committed run of `examples/pricing`, the experiment protocol and the hunt runbook       |
+| `reports/`          | The committed run of `examples/pricing`; the experiment's protocol, runs and results; the hunt's runbook and record |
 | `docs/decisions/`   | Architecture decision records                                                              |
 
 ## Development

@@ -18,6 +18,8 @@ apps/viewer/playwright-report/
 .env.*
 !.env.example
 *.log
+# The approval logs of the real hunt are part of its committed record.
+!reports/hunt/record/*.log
 .DS_Store
 .idea/
 .vscode/
