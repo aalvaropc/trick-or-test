@@ -1,9 +1,10 @@
 // The Tool `flag_test_conflict` (mcp-server Requirement 13): records that a test contradicts a
 // criterion of the spec, in the Conflict_Log, and changes nothing else.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { lstatSync, readFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import { parseRequirements } from "../../core/requirements.js";
+import { fixedFolder } from "../../core/suggest-test-path.js";
 import type { ServerContext } from "../context.js";
 import { readLockView } from "../lock-view.js";
 import { guidingError, type ToolResult, textLine, toolResult } from "../response.js";
@@ -19,13 +20,17 @@ import {
   NEXT_ENGINE_OTHER,
   NEXT_NO_RUN,
   NO_SPEC_KNOWN,
+  nextSeveralSpecs,
   nextUnknownCriterion,
   nextUnknownTest,
+  nextUnknownTestNoRun,
   requirementsUnreadable,
+  severalSpecsNoRun,
   unknownCriterion,
   unknownTest,
+  unknownTestNoRun,
 } from "../texts.js";
-import { openProject } from "./common.js";
+import { listedSpecs, onlySpec, openProject } from "./common.js";
 
 const LIST_MAX = 5;
 
@@ -34,17 +39,35 @@ const fileOf = (testId: string): string => {
   return at === -1 ? testId : testId.slice(0, at);
 };
 
+/**
+ * Without a run (13.4): `test` is the path, relative to the project, of an existing file under a
+ * Test_Folder. No `.` or `..` segment, no absolute path, no backslash, no symbolic link.
+ */
+const isTestFileByPath = (root: string, folders: readonly string[], test: string): boolean => {
+  if (test.includes("\\") || isAbsolute(test)) return false;
+  if (test.split("/").some((s) => s === "" || s === "." || s === "..")) return false;
+  if (!folders.some((folder) => folder === "" || test.startsWith(`${folder}/`))) return false;
+  try {
+    return lstatSync(join(root, test)).isFile();
+  } catch {
+    return false;
+  }
+};
+
 /** The test as `<file>::<name>`, a unique full name, or a file of a Known_Test (13.4). */
 const resolveTest = (
   test: string,
   known: readonly string[],
-): { ok: true; test: string } | { ok: false; message: string; example?: string } => {
+):
+  | { ok: true; test: string }
+  | { ok: false; ambiguous: boolean; message: string; example?: string } => {
   if (known.includes(test)) return { ok: true, test };
   const byName = known.filter((id) => id.slice(fileOf(id).length + 2) === test);
   if (byName.length === 1) return { ok: true, test: byName[0] as string };
   if (byName.length > 1) {
     return {
       ok: false,
+      ambiguous: true,
       message: ambiguousTest(test, byName.slice(0, LIST_MAX), byName.length),
       example: byName[0] as string,
     };
@@ -53,6 +76,7 @@ const resolveTest = (
   if (files.includes(test)) return { ok: true, test };
   return {
     ok: false,
+    ambiguous: false,
     message: unknownTest(test, files.slice(0, LIST_MAX)),
     ...(known[0] === undefined ? {} : { example: known[0] }),
   };
@@ -68,8 +92,17 @@ export const flagTestConflict = async (raw: unknown, ctx: ServerContext): Promis
 
   const run = readRunFiles(info);
   const verdict = run.kind === "ok" ? run.verdict : undefined;
-  const spec = ctx.defaultSpec ?? verdict?.metadata.specName;
+  // 13.2: the Default_Spec, the spec of the run, then the one spec of the project, as run_mutants.
+  const spec = ctx.defaultSpec ?? verdict?.metadata.specName ?? onlySpec(info);
   if (spec === undefined) {
+    const listed = listedSpecs(info);
+    const first = listed[0];
+    if (info.specs.length > 1 && first !== undefined) {
+      return guidingError("no-run", severalSpecsNoRun(info.specs.length, listed), {
+        example: { tool: "run_mutants", args: { spec: first } },
+        next: nextSeveralSpecs(first),
+      });
+    }
     return guidingError("no-run", NO_SPEC_KNOWN, {
       example: { tool: "run_mutants", args: { scope: "promises" } },
       next: NEXT_NO_RUN,
@@ -109,7 +142,18 @@ export const flagTestConflict = async (raw: unknown, ctx: ServerContext): Promis
     ...(verdict?.baselineTests ?? []).map((t) => t.id as string),
     ...(readBaselineFailure(ctx.projectRoot)?.tests ?? []),
   ];
-  const resolved = resolveTest(test, [...new Set(known)]);
+  // 13.4: without a run there are no Baseline_Tests, so an existing test file is known by its path.
+  const folders = [...new Set(info.testGlobs.map(fixedFolder))].sort();
+  const resolved =
+    verdict === undefined && isTestFileByPath(ctx.projectRoot, folders, test)
+      ? ({ ok: true, test } as const)
+      : resolveTest(test, [...new Set(known)]);
+  if (!resolved.ok && verdict === undefined && !resolved.ambiguous) {
+    return guidingError("unknown-test", unknownTestNoRun(test, folders), {
+      field: "test",
+      next: nextUnknownTestNoRun(folders[0] ?? ""),
+    });
+  }
   if (!resolved.ok) {
     return guidingError("unknown-test", resolved.message, {
       field: "test",

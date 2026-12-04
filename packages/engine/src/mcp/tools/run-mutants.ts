@@ -40,7 +40,7 @@ import {
   timedOut,
   unknownSpec,
 } from "../texts.js";
-import { openProject } from "./common.js";
+import { listedSpecs, onlySpec, openProject } from "./common.js";
 
 export const UNGUARDED_CAP = 10;
 export const REJECTED_CAP = 5;
@@ -83,12 +83,8 @@ export const runMutants = async (raw: unknown, ctx: ServerContext): Promise<Tool
   const { info } = project;
 
   // 5.4: the argument, then the Default_Spec, then the one spec of the project.
-  const listed = [
-    ...info.specsWithMutants,
-    ...info.specs.filter((s) => !info.specsWithMutants.includes(s)),
-  ].slice(0, 10);
-  const spec =
-    args.spec ?? ctx.defaultSpec ?? (info.specs.length === 1 ? info.specs[0] : undefined);
+  const listed = listedSpecs(info);
+  const spec = args.spec ?? ctx.defaultSpec ?? onlySpec(info);
   if (spec === undefined || !info.specs.includes(spec)) {
     const message = spec === undefined ? chooseSpec(listed) : unknownSpec(spec, listed);
     const first = listed[0];
