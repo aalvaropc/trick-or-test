@@ -12,6 +12,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { accountName } from "./account.ts";
 import { scrub } from "./chat-text.ts";
 
 export type Decision =
@@ -129,7 +130,7 @@ export function main(argv: readonly string[]): number {
   const run = resolve(runFolder);
   const project = join(run, "project");
   const decision = decideCommand(command, project);
-  const clean = scrub(command, { project, run, home: homedir() });
+  const clean = scrub(command, { project, run, home: homedir(), user: accountName() });
   const line = decision.approve
     ? { at: new Date().toISOString(), decision: "approved", kind: "command", command: clean }
     : {

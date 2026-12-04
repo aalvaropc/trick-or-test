@@ -52,12 +52,13 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 #### Acceptance Criteria
 
 1. THE Approval_Rule SHALL keep the logic of the draft `approve.mjs`, and every case of the draft `approve.test.mjs` SHALL hold.
-2. THE command `node scripts/experiment/approve.ts <run folder> <command>` SHALL print `APPROVE` or `DENY: <reason>`, SHALL append one line `{ at, decision, kind: "command", command, reason? }` to `artifacts/commands.jsonl` with the folders of the machine replaced by `<project>`, `<run>` and `~`, and SHALL exit with code 0 for an approval and 3 for a denial.
+2. THE command `node scripts/experiment/approve.ts <run folder> <command>` SHALL print `APPROVE` or `DENY: <reason>`, SHALL append one line `{ at, decision, kind: "command", command, reason? }` to `artifacts/commands.jsonl` with the folders of the machine replaced by `<project>`, `<run>` and `~` and the account name by `<user>` (2.8), and SHALL exit with code 0 for an approval and 3 for a denial.
 3. THE functions `turnTextOf`, `footerOf`, `finalMessageOf` and `scrub` SHALL keep the logic of the draft `chat-text.mjs`, except the start of the cut of `finalMessageOf` (2.7), and every case of its tests SHALL hold.
 4. THE function `conflictStated` SHALL keep the logic of the draft `final-message.mjs`, and every case of its tests SHALL hold.
 5. THE Observer SHALL keep the logic of the draft `observe.mjs`: one line per event, paths relative to the project, lengths instead of texts, nothing printed, exit code 0 in every case. It SHALL import only `node:` modules, so that it runs as one copied file.
 6. THE functions `buildStartManifest` and `changedLocked` SHALL keep the logic of the draft `lib.mjs` over the Locked_Paths.
 7. THE function `finalMessageOf` SHALL start the final message after whichever comes last: the last tool block (the `Run Command` row, the command, and the output up to its last line, which ends with the carriage return of the terminal; with no such line, up to the first blank line or the next row), the last `Thought complete` row and its one summary paragraph WHEN another paragraph follows that paragraph, and the last hook or step row. FOR the saved chat texts of the two pilot runs, it SHALL give exactly the agent's last words.
+8. THE function `scrub` SHALL also replace the account name of the machine, matched as a whole word and as text, not as a pattern, by `<user>`, after the folders. `finish-run.ts` and `approve.ts` SHALL pass the account name of the machine (`os.userInfo().username`), so that no published file of a run holds it, for example in the owner column of an `ls -l` that the agent ran.
 
 ### Requirement 3: The Templates
 

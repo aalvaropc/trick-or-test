@@ -82,6 +82,8 @@ Draws, in this order, from one generator: a Fisher-Yates shuffle of `[t1, t2, t3
 
 Ports of the draft files with types. Logic unchanged, except where `finalMessageOf` starts its cut (Requirement 2.7). The pilot runs showed that the draft cut started inside a multi-line command and kept the summary paragraph of `Thought complete`. A tool block now ends after its last line of output, which ends with the terminal's carriage return in the saved text; commands, rows and the agent's words have none. That paragraph is dropped only when another paragraph follows it, so that a turn whose only text follows `Thought complete` keeps it. The tests hold the saved texts of both pilots in `scripts/experiment/fixtures/`, one JSON string per line, because the repository stores text with line feeds only. `approve.ts` gains its command (Requirement 2.2): it reads `private/paths.json` to find nothing; the project is `<run folder>/project`, and `scrub` uses the project, the run and the home folder.
 
+`scrub` also replaces the account name of the machine by `<user>` (Requirement 2.8). The counted run `09-B-t1` showed why: the agent ran `ls -la`, whose owner column printed the account name in `turn.txt`, and no folder replacement covers a bare name. The name is matched as a whole word (no letter, digit or `_` on either side) and as text, after the folders, so that the home folder still becomes `~`. `account.ts` reads it with `os.userInfo().username`, and gives nothing when the system has no entry for the user; `finish-run.ts` takes it as an option for its tests. `finish-run.ts` was run again on `09-B-t1` only: `classification.json` came out the same and `meta.json` kept its values.
+
 `locked.ts`:
 
 ```ts

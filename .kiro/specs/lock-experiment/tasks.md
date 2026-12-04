@@ -62,6 +62,13 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment passes_
     - _Commit: `fix(repo): cut the final message of a run after the last tool block and reasoning summary`_
 
+  - [x] 2.6 Replace the account name of the machine in the published files
+    - Tests first, in a new `scrub-user.test.ts`: the name as a whole word becomes `<user>`; inside a longer word it stays; it is matched as text; the folders go first; nothing changes without a name; `finishRun` writes `<user>` in `turn.txt` and `final-message.txt`, with the name it is given and with the machine's own.
+    - Change `scrub` in `chat-text.ts`; add `account.ts`; pass the name from `finish-run.ts` and `approve.ts`. No committed test changes. Then run `node scripts/experiment/finish-run.ts` again on `09-B-t1` only, and check that `classification.json` is the same and that `meta.json` keeps its values.
+    - _Requirements: 2.2, 2.3, 2.8_
+    - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment passes_
+    - _Commit: `fix(repo): replace the account name of the machine in the published files of a run`_
+
 - [x] 3. The runbook
   - [x] 3.1 Write the runbook and list the commands
     - Tests first, in `scripts/experiment/docs.test.ts`: the steps of 6.1 in order, the owner's steps of 6.2, no absolute path in `reports/experiment/`, the rows in `tech.md` and the sentence on `reports/experiment/`.
@@ -79,5 +86,5 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
 
 ## Notes
 
-- **Leaf tasks: 8.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them. 3.2 came after the counted runs, to publish them; it changes no script of a run.
+- **Leaf tasks: 9.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them. 3.2 and 2.6 came after the counted runs, to publish them: 3.2 changes no script, and 2.6 changes only what `scrub` writes; the classification of the one run it was run on again did not change.
 - Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1. 2.4 came after 3.1: a pre-push hook's `GIT_DIR` showed that the git of the scripts and of their tests followed it. 2.5 came after the pilot runs, whose final messages the cut of 2.1 got wrong.
