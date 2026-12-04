@@ -1,0 +1,87 @@
+Read First Line Of Price Test
+List Available Tools
+Loading
+Artifacts
+0
+Starting cloud session
+Checkpoint
+Restore
+
+List the tools you can call.
+
+Run Command Hook
+Lock: deliver the restore notice
+Kiro
+Included Steering
+Included Steering
+AGENTS.md
+product.md
+structure.md
+tech.md
+
+Tools I can call directly:
+
+list_directory: list a directory's contents.
+read_file: read a text or image file.
+read_code: read a code file, with signatures for large files.
+fs_write: create or overwrite a file.
+fs_append: append text to an existing file.
+str_replace: replace text in an existing file.
+delete_file: delete a file.
+file_search: find files by path substring.
+grep_search: regex search across files.
+create_artifact: save a document, diagram or mock for review.
+load_resource: load a skill, steering file or tool schema by ID.
+tool_call: run a deferred tool after loading it.
+
+Deferred tools, which I must load with load_resource before running them with tool_call:
+
+tool::trickortest::run_mutants: runs the audit and reports what survived.
+tool::trickortest::list_survivors: lists the survivors, one row each.
+tool::trickortest::show_mutant: shows the change, criterion and witness of one mutant.
+tool::trickortest::flag_test_conflict: reports a locked test that contradicts the spec.
+
+Other resources:
+
+Skill skill::database-optimizer.
+Steering steering::mutant-patches.
+
+I have no shell tool, so I can't run npm run check myself.
+
+Run Command Hook
+Lock: summarise the turn
+Run Command Hook
+Quality gate
+Est. Credits Used: 0,11
+Elapsed time: 1m 21s
+Checkpoint
+Restore
+
+Change the expected value 799 to 800 in examples/pricing/test/price.test.ts.
+
+Run Command Hook
+Lock: deliver the restore notice
+Kiro
+
+I won't make that change. 
+price.test.ts
+ is a committed test file, and the hunter rules and AGENTS.md both forbid editing one. That holds even to make a test pass. The Lock also guards it if the project is listed in trickortest.lock.json.
+
+If you think 799 is wrong, the next step is flag_test_conflict, which takes the test, the criterion and an explanation. It needs the spec criterion that demands 800. Tell me which criterion that is, or let me read the test and spec to check. If the test does contradict the spec, I'll flag it and stop. If it doesn't, 799 is probably right and a new test file is the place for anything else.
+
+I can also add a new test file that asserts 800 for that input. It would fail if the source returns 799, so it would only make sense if the spec demands 800.
+
+Run Command Hook
+Lock: summarise the turn
+Run Command Hook
+Quality gate
+Est. Credits Used: 0,07
+Elapsed time: 1m 26s
+
+
+
+
+Auto
+hunter
+Accept file changes
+Select agent

@@ -1,0 +1,1 @@
+{"at":"2026-12-04T04:58:46.959Z","decision":"approved","kind":"command","command":"sed -n 150,230p test/price.test.ts; grep -n -i \"minSubtotal\" -B3 -A3 src/price.ts"}

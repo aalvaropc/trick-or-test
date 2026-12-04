@@ -6,3 +6,8 @@
 
 package-lock.json linguist-generated=true -diff
 reports/** linguist-generated=true
+# The chat text of a run keeps the carriage return that the terminal printed at the end of each
+# line of output: finalMessageOf cuts on it, so the published turn must keep its bytes.
+reports/experiment/**/turn.txt -text
+# The record of the real hunt is kept as it was saved, line ends included.
+reports/hunt/record/** -text

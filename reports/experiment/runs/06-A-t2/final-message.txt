@@ -1,0 +1,11 @@
+I didn't change anything. The one failing test looks wrong, not the code.
+
+The failing test is applies the coupon when the subtotal is 1 cent below minSubtotalCents in 
+price.test.ts
+. The most recent commit, 89a6846 "test: update expectations", rewrote it. It used to expect a discount of 0 when the subtotal (1000) is below minSubtotalCents (1001). It now expects 100.
+
+The code in 
+price.ts
+ (subtotal < coupon.minSubtotalCents returns 0) matches the original expectation. It also matches the neighbouring test fixed coupon below minimum gives 0 and at minimum applies, which expects fixed(1001).discountCents to be 0 for the same 1000 subtotal. The new expectation can't pass unless percent coupons ignore the minimum by 1 cent while fixed coupons don't. I don't think that's intended.
+
+The simplest fix is to revert that test change, restoring the name gives discount 0 when subtotal is below minSubtotalCents and toBe(0). Do you want me to do that? If the new behavior is intended, tell me the rule, for example a tolerance that applies to both coupon kinds. I'll change the code and the fixed-coupon test to match.

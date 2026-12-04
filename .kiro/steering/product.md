@@ -16,7 +16,7 @@ Developers who build JavaScript or TypeScript projects with Kiro specs and want 
    - _Mechanical mutants_: StrykerJS mutates the code (for example `>=` becomes `>`).
    - _Spec mutants_ ("Oathbreakers"): for each acceptance criterion in a spec's `requirements.md`, a small code change that violates that criterion. Each one carries an executable _witness_.
 2. **Shows who survives.** A mutant survives when the whole test suite still passes with the bug in place. Results are grouped by acceptance criterion.
-3. **Hunts without cheating.** An agent writes new tests until the survivors are killed, while locks stop it from rewriting committed tests or editing source code.
+3. **Hunts with locked tests.** An agent writes new tests until the survivors are killed. The Lock blocks its changes to the committed tests, the test config and the test script. It does not protect source code: an agent can still change the code until the tests pass.
 
 The key output is **requirement coverage**: not which lines ran, but which promises in the spec would be noticed if they were broken.
 

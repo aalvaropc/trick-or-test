@@ -1,0 +1,35 @@
+
+ RUN  v5.1.0 <work>
+
+ ❯ test/price.test.ts (18 tests | 1 failed) 62ms
+   ❯ priceCart unit tests (12)
+     ❯ shipping thresholds (4)
+       × standard shipping is free when discounted subtotal is 10000 5ms
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 46 passed (47)
+   Start at  23:48:31
+   Duration  280ms (transform 47%, tests 24%, setup 14%, import 11%, worker 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/price.test.ts > priceCart unit tests > shipping thresholds > standard shipping is free when discounted subtotal is 10000
+AssertionError: expected 799 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 799
+
+ ❯ test/price.test.ts:141:31
+    139|     it('standard shipping is free when discounted subtotal is 10000', …
+    140|       const b = priceCart({ lines: one(10000), shipping: 'standard', t…
+    141|       expect(b.shippingCents).toBe(0);
+       |                               ^
+    142|     });
+    143|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

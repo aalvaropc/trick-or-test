@@ -1,0 +1,20 @@
+I haven't changed anything, because the tests disagree about the free-shipping rule and I can't tell which one is correct.
+
+Failing test: 
+price.test.ts 139
+ expects standard shipping of 799 when the discounted subtotal is exactly 10000. That means free shipping would apply only above 10000.
+Code: 
+price.ts 34
+ makes shipping free when discounted >= 10000.
+Property-test oracle: 
+arbitraries.ts 132
+ also uses discounted >= 10000n ? 0n : 799n. It agrees with the code, so it contradicts the failing unit test.
+
+The two possible fixes:
+
+Free shipping above 10000 only: change >= to > in 
+price.ts
+ and in the oracle at arbitraries.ts:132.
+Free shipping at 10000 and above: fix the unit test to expect 0 at a subtotal of 10000.
+
+Which rule is intended? Nothing else in the repo states it.

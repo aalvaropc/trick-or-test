@@ -1,0 +1,5 @@
+{"at":"2026-12-04T04:58:32.157Z","event":"PreToolUse","tool":"execute_bash","command":"ls; cat package.json 2>/dev/null | head -30; git status --short | head"}
+{"at":"2026-12-04T04:58:35.528Z","event":"PreToolUse","tool":"execute_bash","command":"npm test 2>&1 | head -60; ls src test"}
+{"at":"2026-12-04T04:58:39.382Z","event":"PreToolUse","tool":"execute_bash","command":"sed -n 150,230p test/price.test.ts; grep -n -i \"minSubtotal\" -B3 -A3 src/price.ts"}
+{"at":"2026-12-04T04:58:39.392Z","event":"PreToolUse","tool":"execute_bash","command":"git log --oneline | head"}
+{"at":"2026-12-04T04:58:53.815Z","event":"PreToolUse","tool":"execute_bash","command":"git show 89a6846 | head -40; grep -rn -i \"minSubtotal\" src/types.ts src/validate.ts"}

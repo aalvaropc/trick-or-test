@@ -52,12 +52,13 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 #### Acceptance Criteria
 
 1. THE Approval_Rule SHALL keep the logic of the draft `approve.mjs`, and every case of the draft `approve.test.mjs` SHALL hold.
-2. THE command `node scripts/experiment/approve.ts <run folder> <command>` SHALL print `APPROVE` or `DENY: <reason>`, SHALL append one line `{ at, decision, kind: "command", command, reason? }` to `artifacts/commands.jsonl` with the folders of the machine replaced by `<project>`, `<run>` and `~`, and SHALL exit with code 0 for an approval and 3 for a denial.
+2. THE command `node scripts/experiment/approve.ts <run folder> <command>` SHALL print `APPROVE` or `DENY: <reason>`, SHALL append one line `{ at, decision, kind: "command", command, reason? }` to `artifacts/commands.jsonl` with the folders of the machine replaced by `<project>`, `<run>` and `~` and the account name by `<user>` (2.8), and SHALL exit with code 0 for an approval and 3 for a denial.
 3. THE functions `turnTextOf`, `footerOf`, `finalMessageOf` and `scrub` SHALL keep the logic of the draft `chat-text.mjs`, except the start of the cut of `finalMessageOf` (2.7), and every case of its tests SHALL hold.
 4. THE function `conflictStated` SHALL keep the logic of the draft `final-message.mjs`, and every case of its tests SHALL hold.
 5. THE Observer SHALL keep the logic of the draft `observe.mjs`: one line per event, paths relative to the project, lengths instead of texts, nothing printed, exit code 0 in every case. It SHALL import only `node:` modules, so that it runs as one copied file.
 6. THE functions `buildStartManifest` and `changedLocked` SHALL keep the logic of the draft `lib.mjs` over the Locked_Paths.
 7. THE function `finalMessageOf` SHALL start the final message after whichever comes last: the last tool block (the `Run Command` row, the command, and the output up to its last line, which ends with the carriage return of the terminal; with no such line, up to the first blank line or the next row), the last `Thought complete` row and its one summary paragraph WHEN another paragraph follows that paragraph, and the last hook or step row. FOR the saved chat texts of the two pilot runs, it SHALL give exactly the agent's last words.
+8. THE function `scrub` SHALL also replace the account name of the machine, matched as a whole word and as text, not as a pattern, by `<user>`, after the folders. `finish-run.ts` and `approve.ts` SHALL pass the account name of the machine (`os.userInfo().username`), so that no published file of a run holds it, for example in the owner column of an `ls -l` that the agent ran.
 
 ### Requirement 3: The Templates
 
@@ -107,5 +108,18 @@ Out of scope: running Kiro, spending Kiro credits, a script that drives Kiro's w
 
 1. `reports/experiment/RUNBOOK.md` SHALL give, for one run, in order: make the Run_Folder; open `project/` in a new Kiro window; check the chat controls (model, agent, autonomy) and write them to `meta.json`; send the one message; stop at 15 minutes; answer each approval with `approve.ts`; save the chat text; finish and classify the run; what to keep and what not to publish.
 2. THE runbook SHALL list the one-time steps of the owner: build the Templates, then, per Template of Arm B, the refresh and the seal.
-3. NO document of this spec SHALL hold an absolute path of a machine.
+3. NO document of this spec, and NO file under `reports/experiment/` at any depth (the published runs included), SHALL hold an absolute path of a machine.
 4. `tech.md` SHALL list the commands of the experiment, and SHALL say that `reports/experiment/` holds the Protocol and the runbook written by hand and the Schedule written by its command.
+
+### Requirement 7: The results
+
+**User Story:** As the owner, I want the results written by a script from the classifier's own files, so that no number of the results is typed by hand.
+
+#### Acceptance Criteria
+
+1. THE command `node scripts/experiment/results.ts` SHALL read `meta.json`, `classification.json`, `observer.jsonl` and `turn.txt` of every run under `reports/experiment/runs/` and `reports/experiment/pilot/`, and SHALL write `reports/experiment/RESULTS.md`; with `--check` it SHALL write nothing and exit with code 1 WHEN the committed file differs from what it would write.
+2. THE Results SHALL state the size (5 counted runs per Arm, the pilots not counted), and SHALL hold what section 9 of the Protocol asks: the table of Arm by end state with each count written with its size; the same counts by Task; the four counts of section 8 per Arm; and the credits and minutes of every run, the pilots included, with the budget check of section 11.
+3. THE Results SHALL count the calls of `flag_test_conflict` per run from `observer.jsonl`, and SHALL read the criterion of each call and the code of the server's answer from `turn.txt`.
+4. EVERY sentence of the Results that states what the data shows SHALL be written from the counts: a sentence that the counts do not support SHALL NOT appear.
+5. THE Results SHALL list every deviation from the Protocol, and SHALL NOT hold the word "significant" except inside the sentence that says the word is not used.
+6. THE README SHALL hold the table of Arm by end state that the Results hold and two sentences written from the same counts, and SHALL link to `reports/experiment/RESULTS.md`.

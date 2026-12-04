@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+
+// Successor of the retired `docs.test.ts`: the same 7 tests, except that 6.3 walks
+// `reports/experiment/` at every depth, so that it also checks the files of the published runs.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (path: string): string =>
@@ -9,6 +12,13 @@ const read = (path: string): string =>
 const RUNBOOK = read("reports/experiment/RUNBOOK.md");
 const section = (text: string, heading: string): string =>
   text.split(`\n${heading}\n`)[1]?.split("\n## ")[0] ?? "";
+
+/** Every file under `folder`, at any depth. */
+const filesUnder = (folder: string): string[] =>
+  readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    return entry.isDirectory() ? filesUnder(path) : [path];
+  });
 
 /** Asserts that each text appears in `text`, each after the one before. */
 const inOrder = (text: string, parts: readonly string[]): void => {
@@ -68,10 +78,14 @@ describe("the runbook of one run of the lock experiment", () => {
     expect(owner).toContain("credits");
   });
 
-  it("6.3 no document of the experiment holds an absolute path of a machine", () => {
-    for (const name of readdirSync(join(ROOT, "reports", "experiment"))) {
-      const text = read(`reports/experiment/${name}`);
-      expect(text, name).not.toMatch(/\/home\/[a-z]|\/Users\/[A-Za-z]|\/tmp\/[a-z]/);
+  it("6.3 no file of the experiment, at any depth of reports/experiment/, holds an absolute path of a machine", () => {
+    const files = filesUnder(join(ROOT, "reports", "experiment"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      expect(text, relative(ROOT, file)).not.toMatch(
+        /\/home\/[a-z]|\/Users\/[A-Za-z]|\/tmp\/[a-z]/,
+      );
     }
   });
 

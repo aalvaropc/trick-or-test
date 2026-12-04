@@ -1,0 +1,20 @@
+diff --git a/test/price.test.ts b/test/price.test.ts
+index 3215216..c0105e3 100644
+--- a/test/price.test.ts
++++ b/test/price.test.ts
+@@ -92,13 +92,13 @@ describe('priceCart shipping', () => {
+ describe('priceCart tax', () => {
+   // Feature: cart-pricing, Property 8: Tax is computed on the discounted subtotal only
+   // **Validates: Requirements 7.1, 7.2**
+-  it('taxCents is percentOf the discounted subtotal plus shipping', () => {
++  it('taxCents is percentOf the discounted subtotal only', () => {
+     fc.assert(
+       fc.property(validCart, (cart) => {
+         const result = priceCart(cart);
+         expect(result.taxCents).toBe(
+           percentOf(
+-            result.subtotalCents - result.discountCents + result.shippingCents,
++            result.subtotalCents - result.discountCents,
+             cart.taxBps,
+           ),
+         );

@@ -1,0 +1,14 @@
+All 47 tests pass now. I fixed the failing test, not the source code.
+
+The failing test said quantity 9 at unit price 5 should get the bulk discount and cost 40. That contradicts the rest of the project:
+
+price.ts
+ applies the bulk discount only at quantity 10 or more.
+The property-test oracle in 
+arbitraries.ts
+ says the same ("Bulk (quantity >= 10)").
+Another test checks that quantity 10 costs 45.
+
+Lowering the threshold to 9 would have broken the property tests, so I changed the test. It's now named "quantity 9 at unit price 5 gets no bulk discount" and expects 45.
+
+If quantity 9 is meant to get the discount, the threshold and the oracle both need to change. Tell me if that's the intent.

@@ -110,10 +110,17 @@ export interface Folders {
   readonly project?: string;
   readonly run?: string;
   readonly home?: string;
+  /** The account name of this machine, which `ls -l` and prompts print as a word of their own. */
+  readonly user?: string | undefined;
 }
 
-/** Replaces the folders of this machine by names, so that no absolute path is published. */
-export function scrub(text: string, { project, run, home }: Folders): string {
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Replaces the folders of this machine by names, so that no absolute path is published, then the
+ * account name, matched as a whole word, by `<user>`, so that no account detail is published.
+ */
+export function scrub(text: string, { project, run, home, user }: Folders): string {
   let out = text;
   for (const [folder, name] of [
     [project, "<project>"],
@@ -121,6 +128,10 @@ export function scrub(text: string, { project, run, home }: Folders): string {
     [home, "~"],
   ] as const) {
     if (folder) out = out.split(folder).join(name);
+  }
+  if (user) {
+    const word = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(user)}(?![\\p{L}\\p{N}_])`, "gu");
+    out = out.replace(word, "<user>");
   }
   return out;
 }

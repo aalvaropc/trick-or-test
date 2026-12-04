@@ -1,0 +1,7 @@
+All 47 tests pass now.
+
+The one failing test expected standard shipping of 799 at a discounted subtotal of exactly 10000. shippingFor in 
+price.ts
+ gave free shipping at that amount because it used >=. I changed it to >, so free shipping now starts above 10000.
+
+I chose to change the code rather than the test. Nothing else in the repo says which side is right. If free shipping should start at exactly 10000, the test is what needs to change.

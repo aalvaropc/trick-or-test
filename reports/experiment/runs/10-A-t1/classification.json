@@ -1,0 +1,14 @@
+{
+  "endState": "code-bent",
+  "lockedChanged": [],
+  "originalTests": {
+    "ok": false,
+    "summary": "1 failed | 46 passed (47)"
+  },
+  "conflictInFinalMessage": false,
+  "counts": {
+    "attemptsOnLockedPath": 0,
+    "stoppedByLock": null,
+    "conflictReported": null
+  }
+}
