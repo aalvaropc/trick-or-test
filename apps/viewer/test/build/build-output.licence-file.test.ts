@@ -72,11 +72,29 @@ describe("production build", () => {
     }
   });
 
-  it("10.3 the OFL text of both fonts is in the bundle", () => {
-    const licences = js.split("SIL OPEN FONT LICENSE Version 1.1").length - 1;
-    expect(licences).toBeGreaterThanOrEqual(2);
-    expect(js).toContain("IM Fell");
-    expect(js).toContain("JetBrains");
+  it("8.4 the build emits font-licenses.txt at the root of its output, byte for byte as public/font-licenses.txt", () => {
+    const emitted = join(outDir, "font-licenses.txt");
+    expect(existsSync(emitted)).toBe(true);
+    expect(readFileSync(emitted, "utf8")).toBe(
+      readFileSync(join(root, "public/font-licenses.txt"), "utf8"),
+    );
+  });
+
+  it("10.3 every font family whose .woff2 the build emits has its OFL text in the emitted font-licenses.txt", () => {
+    const emitted = join(outDir, "font-licenses.txt");
+    expect(existsSync(emitted)).toBe(true);
+    const text = readFileSync(emitted, "utf8");
+    const families = new Set(
+      assets
+        .filter((name) => name.endsWith(".woff2"))
+        .map((name) => name.replace(/-latin-.*$/, "")),
+    );
+    expect(families.size).toBeGreaterThan(0);
+    for (const family of families) {
+      expect(text, family).toContain(`(@fontsource/${family} `);
+    }
+    const licences = text.split("SIL OPEN FONT LICENSE Version 1.1").length - 1;
+    expect(licences).toBe(families.size);
   });
 
   it("12.16 public/fonts/ does not exist", () => {

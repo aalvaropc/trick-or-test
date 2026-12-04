@@ -69,7 +69,8 @@ apps/viewer/
     screens/landing-coverage.ts     # scoreHeadingFor, lineFact, claimFact, sealRows
     screens/landing-story.ts        # fillHoles, buildRepoLink
     bestiary/creature.ts            # + options.closedEyeSurvivor
-    fonts/{fonts,licences}.ts, app/FontLicences.tsx   # + IBM Plex Sans
+    fonts/fonts.ts                  # + IBM Plex Sans (twelfth message: licences.ts and app/FontLicences.tsx removed)
+  public/font-licenses.txt          # twelfth message: the font licences, served at /trick-or-test/font-licenses.txt
     styles/{tokens,base,controls,layout,screens,motion}.css
   test/                             # mirrors src; new files listed under "Testing"
   e2e/                              # Browser_Suite additions listed under "Testing"
@@ -91,9 +92,9 @@ export function Landing(props: {
 
 Loads `before` and `after` with the existing `fetchDemoRun`, with the 5 s limit of criterion 2.10. It then calls `selectStar` and the gate below. The phases are `loading`, `ready` and `unavailable`. The story needs no phase. `entry = story[star.id]` is `undefined` when the story is missing or keyed by another id. The Replay and every block still draw, and only the story sentences and links are omitted (criterion 7.6).
 
-Unavailable (criterion 2.10): the headline "We planted a bug. All the tests still pass.", then the line "Open the full report:" with the two demo links, then the error view, eyebrow, lede, "Load your own run." and the font licences. The two demo links exist exactly once in every state (criterion 3.12): inside the Replay footer when the Replay is drawn, under the headline otherwise.
+Unavailable (criterion 2.10): the headline "We planted a bug. All the tests still pass.", then the line "Open the full report:" with the two demo links, then the error view, eyebrow, lede and "Load your own run." (Edited by the twelfth message: the list ended with "and the font licences".) The two demo links exist exactly once in every state (criterion 3.12): inside the Replay footer when the Replay is drawn, under the headline otherwise.
 
-Block order (criterion 6.10): page header; eyebrow, headline, lede; Replay; "One input, two answers."; coverage block; "Built inside Kiro."; "Load your own run."; the "Every number…" line; font licences.
+Block order (criterion 6.10): page header; eyebrow, headline, lede; Replay; "One input, two answers."; coverage block; "Built inside Kiro."; "Load your own run."; the "Every number…" line. (Edited by the twelfth message: the order ended with the font licences.)
 
 ### Core functions
 
@@ -279,7 +280,7 @@ The values of criterion 7.9 are authored once in `story.json`. The mockup said l
 | Built inside Kiro (6.6) | story | `BuiltInKiro`, `buildRepoLink` |
 | Load your own run (6.9) | Fixed, runs | existing `DropZone` inside a titled block |
 | "Every number…" line (6.7) | runs | `Landing.tsx` |
-| Font licences (8.4) | Fixed | `FontLicences.tsx` |
+| Font licences (8.4) | the `LICENSE` files of the three `@fontsource` packages | not on the Landing: the text file `apps/viewer/public/font-licenses.txt`, copied by Vite to the site root and served at `/trick-or-test/font-licenses.txt` (twelfth message; the row read `Fixed`, `FontLicences.tsx`) |
 
 Fact 1 draws "D of T, before and after." and its Fixed line only when the counts are equal. Otherwise it draws "D1 of T1 before. D2 of T2 after." and no line. A fact whose source is absent is omitted whole.
 
@@ -311,7 +312,7 @@ Fact 1 draws "D of T, before and after." and its Fixed line only when the counts
 
 `.witness__note` and `.coverage__caption` were mono and mist; only their face changes. `.drop-zone > p` covers the prompt and the "ignored" status line; the error view inside the zone keeps its face because it names files. A rule never sets a weight other than 400 or 600, except the one declared 700 above.
 
-**Third licence markup.** `demo-links.test.tsx` 8.4 (sealed, group 1) counts exactly two `<pre>` inside the `<details>` that holds "Font licences". The third text is therefore a `<code className="font-licences__text">` with `display: block; white-space: pre; overflow-x: auto; margin: 1em 0` in `screens.css`, mono through `base.css` `code`. The two older texts stay `<pre>`. All three carry `data-licence="<family-slug>"`, which the new `font-licences.test.tsx` counts. `cross-cutting.test.tsx` 10.10 removes `pre` and `code` before it scans for long sentences, so a `<code>` licence text passes that scan, and any other element would not.
+**Third licence markup.** (Superseded by the twelfth message: there is no licence markup on the Landing; see "Twelfth message: the font licences as a file". The paragraph records the group-2 decision.) `demo-links.test.tsx` 8.4 (sealed, group 1) counts exactly two `<pre>` inside the `<details>` that holds "Font licences". The third text is therefore a `<code className="font-licences__text">` with `display: block; white-space: pre; overflow-x: auto; margin: 1em 0` in `screens.css`, mono through `base.css` `code`. The two older texts stay `<pre>`. All three carry `data-licence="<family-slug>"`, which the new `font-licences.test.tsx` counts. `cross-cutting.test.tsx` 10.10 removes `pre` and `code` before it scans for long sentences, so a `<code>` licence text passes that scan, and any other element would not.
 
 **Fallback (8.6).** The stack ends in `system-ui, sans-serif`. With the font blocked, the prose stays visible in the fallback face. `test/styles/prose-font.test.ts` reads the declaration; the browser test below blocks the files.
 
@@ -522,7 +523,7 @@ A sentence is one text in one element and is styled as a whole (Sentence rule of
 - `.built__entries`: `@media (min-width: 768px) { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 24px }`; `.built__entry` gains a top rule and 14 px padding. No wrapper. `BuiltInKiro.tsx` already draws link and description as siblings and needs no edit; it adds no `li` (the test counts `listitem` roles).
 - Entry DOM (12.29): `<li className="built__entry"><a>{linkText}</a><p className="built__description">{description}</p></li>`. The link holds only its link text and the description is its sibling, outside the link. CSS gives `.built__entry a` weight 600 and `.built__description` 14 px bone-dim. `BuiltInKiro.test.tsx` fixes this DOM: the `textContent` of every link equals its link text, and `getByText` finds each description as one element.
 - `.load-run` (12.30): stays five flat children, in this order: `.load-run__title`, `.load-run__sentence`, `.drop-zone`, `.load-run__privacy`, `.load-run__files`. A flex row cannot put the first two in a left column and the last three in a right column, so the earlier flex approximation is replaced by grid placement. From 768 px: `display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 48px; row-gap: 20px`. Left: `.load-run__title { grid-column: 1; grid-row: 1; align-self: end }` and `.load-run__sentence { grid-column: 1; grid-row: 2; align-self: start }`. Right: `.drop-zone { grid-column: 2; grid-row: 1 / span 2 }`, `.load-run__privacy { grid-column: 2; grid-row: 3 }`, `.load-run__files { grid-column: 2; grid-row: 4 }`. The left pair is centred against the drop zone, not against the whole right column. Below 768 px: one column, `gap: 20px`, every `grid-column` and `grid-row` set to `auto`. DOM order is untouched, so `drop-zone.test.tsx` (`kids[0]` H2, `kids[2]` the zone, last child the file names) holds.
-- Provenance + font licences (12.31): one new wrapper `<div className="landing__end-row">` around the provenance `<p>` and the `<FontLicences/>` call; `flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid var(--rule)` Wide, `flex-direction: column` Narrow.
+- Provenance (12.31): one wrapper `<div className="landing__end-row">` around the provenance `<p>`, drawn only with the line; `flex; flex-direction: column; border-top: 1px solid var(--rule); padding-top: 18px`, 14 px, mist. (Edited by the twelfth message: the wrapper also held the `<FontLicences/>` call, was always drawn, and was a wrapping row with `justify-content: space-between` Wide.)
 - Section spacing (12.32): `.page__main` keeps its grid `gap: var(--section-gap)` (40 px) so the fallback, error and notice states keep their spacing; a `gap: 0` override would collapse them. Each of `.witness`, `.coverage`, `.built`, `.load-run` gets the difference as `margin-top`: 56 px Wide, 32 px Narrow (40 + 56 = 96, 40 + 32 = 72). `.landing__end-row` gets 8 px Wide and 0 Narrow (40 + 8 = 48, 40 + 0 = 40, as 12.31 states). The bottom space is `padding-bottom: 96px` Wide and `56px` Narrow on `.page[data-screen="landing"] .page__main`. All rules are scoped under `.page[data-screen="landing"]`; heading sizes use `clamp(30px, 3.4vw, 44px)`.
 - Constraining tests: `BuiltInKiro.test.tsx` (class- and role-based), `drop-zone.test.tsx` (direct `block.children` at indices 0, 1, 2 and the last — this is why `.load-run` keeps five flat children), `block-order.test.tsx` and `demo-links.test.tsx` (`screen.getByText`/`.closest("details")`, unaffected by the one new `landing__end-row` wrapper), `tokens.design.test.ts` and `layout-rules.test.ts` 13.4 (`--section-gap`, `--page-pad` and the unscoped `.page` rules are not touched), `cross-cutting.test.tsx` 3.6 (the wrapper adds no digit to `Landing.tsx`) and 10.4 (no `font-size` under 14 px).
 
@@ -611,7 +612,7 @@ New files, one per task, never editing a file an earlier task created:
 | 12.28 | `landing-coverage-layout.e2e.ts` · "12.28 the three facts are equal columns wide and stack narrower" |
 | 12.29 | `landing-end-layout.e2e.ts` · "12.29 Built inside Kiro entries are equal columns wide and stack narrower, each link holds only its link text and its description sits outside it" |
 | 12.30 | `landing-end-layout.e2e.ts` · "12.30 Load your own run is one Panel, two columns wide and one column narrower" (grid placement of five flat children, see "Blocked by a committed test") |
-| 12.31 | `landing-end-layout.e2e.ts` · "12.31 the provenance line and Font licences share one row with a rule above" |
+| 12.31 | `landing-end-layout.e2e.ts` · "12.31 the provenance line and Font licences share one row with a rule above" (twelfth message: retired; the successor is listed under "Twelfth message: the font licences as a file") |
 | 12.32 | `landing-header.e2e.ts` and `landing-end-layout.e2e.ts` · "12.32 side padding, content width and the stated block gaps" |
 | 12.33 | `landing-end-layout.e2e.ts` · "12.33 the full page height is within budget at 1280x800 and at 375x812" |
 | 12.34 | `landing-replay-layout.e2e.ts` · "12.34 no route is wider than its viewport at 375, 768 and 1280" (already covered by the sealed `landing-overflow.e2e.ts`; the new test only re-checks after this task's edits) |
@@ -619,7 +620,7 @@ New files, one per task, never editing a file an earlier task created:
 | 12.37 | `test/ui/seal-drawing.test.tsx` · "12.37 each Seal kind draws the stated circle, path and dash numbers, the five differ without colour, and no shape uses opacity, gradient or filter". The unit test alone checks 12.37, because the shapes are SVG markup; there is no browser test for it. |
 | 8.2 | `landing-prose-font.e2e.ts` · "8.2 the prose elements use IBM Plex Sans and every other element keeps its face"; `test/styles/prose-font.test.ts` |
 | 8.3, 8.5 | `landing-prose-font.e2e.ts` · "8.5 the faces of weight 400 and 600 load from the page's own origin and no other weight is requested"; `test/fonts/font-licences.test.tsx` |
-| 8.4 | `test/fonts/font-licences.test.tsx` (unit); the sealed `landing/demo-links.test.tsx` 8.4 stays green |
+| 8.4 | `test/fonts/font-licences.test.tsx` (unit); the sealed `landing/demo-links.test.tsx` 8.4 stays green (twelfth message: both retired; the successors are listed under "Twelfth message: the font licences as a file") |
 | 8.6 | `landing-prose-font.e2e.ts` · "8.6 with the IBM Plex Sans files blocked the prose stays visible and no route is wider than its viewport" |
 | 9.3 | `landing-links.e2e.ts`; `test/styles/amber-only-lock-log.test.ts` |
 | 12.36 | not newly tested in the browser: 12.36 is a constraint on *how* the change is made (DOM order, no `CREATURE_SIZES` edit, no new animation, sealed tests passing), checked by the committed Vitest suite (`class-rules.test.ts`, `creature-sizes-table.test.ts`, `block-order.test.tsx`, `Replay.design.test.tsx`) continuing to pass, not by a dedicated e2e assertion |
@@ -4101,3 +4102,29 @@ One pull request, 9 work tasks (58 to 66) and a checkpoint (task 67). Tests firs
 | 65.2 | The route and the screen, and the successor of Property 48. | `routes.ts`, `screen-of-route.ts`, `App.tsx`, `Bestiary.tsx`, two tests |
 | 66 | The browser tests: the successor of `bar-layout.e2e.ts` and `bestiary-layout.e2e.ts`. | two new browser files |
 | 67 | A checkpoint with no commit. | None |
+
+## Twelfth message: the font licences as a file
+
+The "Font licences" disclosure leaves the Landing_Screen (criterion 8.4). The SIL OFL 1.1, condition 2, asks that each copy of the fonts carries the copyright notice and the licence, "either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields"; it does not ask that they show on a page. The licences become one text file published with the site.
+
+**The file.** `apps/viewer/public/font-licenses.txt`. Vite copies `public/` to the root of the build, so the file is served at `/trick-or-test/font-licenses.txt` next to `index.html`; `public/demo/` is already copied the same way. It is plain ASCII, LF line ends. It opens with a title, the Fixed sentence of 8.4, and the list of the three families with their package and version. Then one section per family, in the order IM Fell English, JetBrains Mono, IBM Plex Sans, each headed by a line of `=` signs, the family name with its package and version, and another line of `=` signs, followed by the package's `LICENSE` file verbatim (the copyright line, then the OFL text). The three `LICENSE` files share the OFL text and differ only in their first line.
+
+**What leaves the source.** `src/app/FontLicences.tsx` and `src/fonts/licences.ts` (the `?raw` imports existed only for the component). In `Landing.tsx`, the `<FontLicences/>` call; the `landing__end-row` wrapper is drawn only with the provenance line, so the fallback state draws no empty rule. In `screens.css`, the rules `.landing__end-row details`, `.landing__end-row pre`, `.font-licences__text`, the `@media (min-width: 768px)` row rule of `.landing__end-row`, and the two selectors `.landing__end-row summary` and `.landing__end-row details > p` of the Landing prose rule. `.landing__end-row` itself and its two `margin-top` rules in `layout.css` stay, so the rule above the line, its padding, size, colour and the 48 px (40 px narrow) above it do not change.
+
+**What does not change.** `src/fonts/fonts.ts` and its five imports, so the build emits the same font files. The link to the file is in `docs/brand/README.md`, not on a page.
+
+**Retirement map.** These committed tests pin the disclosure. They are retired by the owner in one deletion-only commit, and each gets a successor in a new file that keeps every other test of the file unchanged.
+
+| Retired file | Failing tests | Successor keeps | Successor changes |
+| --- | --- | --- | --- |
+| `test/fonts/font-licences.test.tsx` | the whole file (it imports `FontLicences`); the three `8.4` tests | `8.5` ×2, `8.1`, `8.3` | `8.4` reads `public/font-licenses.txt`: the Fixed sentence, one section per family, each byte-identical to its package `LICENSE` |
+| `test/build/build-output.test.ts` | `10.3 the OFL text of both fonts is in the bundle` | the other four tests | `8.4` the build emits `font-licenses.txt` at the root of the output with the three sections, and every family whose `.woff2` the build emits has a section |
+| `test/screens/landing/block-order.test.tsx` | `6.10 … the every-number line, font licences` | `3.11` | `6.10` ends at the every-number line, and no "Font licences" text is drawn |
+| `test/screens/landing/demo-links.bestiary.test.tsx` | `2.10 the no-data state shows … and the font licences`; `8.4 the font licences block keeps its current sentence and two licence texts in group 1` | the other nine tests | `2.10` without the font licences; `8.4` no `details`, no `[data-licence]` and no "Font licences" text in any state |
+| `test/styles/prose-font-scope.test.ts` | `8.2 every class of the Landing Plex list …` | the other twelve tests | `.landing__end-row summary`, `.landing__end-row details > p` and `.font-licences__text` leave the lists |
+| `e2e/landing-end-layout.e2e.ts` | `12.31 the provenance line and Font licences share one row with a rule above` | `12.29`, `12.30`, `12.32`, `12.33` | `12.31` the line alone under the rule, at the left, wide and narrow |
+| `e2e/landing-prose-font.e2e.ts` | `8.2 the prose elements use IBM Plex Sans and every other element keeps its face` | `8.5`, `8.6` | `8.2` without the summary, the sentence, the third licence text and the licence heading |
+
+The successors take the name of the retired file with `.licence-file` before `.test` or `.e2e`: `test/fonts/font-licences.licence-file.test.ts` (no JSX left, so `.ts`), `test/build/build-output.licence-file.test.ts`, `test/screens/landing/block-order.licence-file.test.tsx`, `test/screens/landing/demo-links.licence-file.test.tsx`, `test/styles/prose-font-scope.licence-file.test.ts` (with one new test, `8.4` no style rule for the block), `e2e/landing-end-layout.licence-file.e2e.ts` and `e2e/landing-prose-font.licence-file.e2e.ts`.
+
+`test/screens/landing/story-prop.test.tsx` 7.7 removes every `details` before it scans for placeholders; with no `details` the loop is empty and the test still passes, so it is not retired.

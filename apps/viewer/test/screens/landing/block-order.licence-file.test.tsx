@@ -51,8 +51,9 @@ afterEach(() => {
 });
 
 describe("Landing block order", () => {
-  it("6.10 the blocks follow the order page header, eyebrow, headline and lede, Replay, One input two answers, coverage block, Built inside Kiro, Load your own run, the every-number line, font licences", async () => {
+  it("6.10 the blocks follow the order page header, eyebrow, headline and lede, Replay, One input two answers, coverage block, Built inside Kiro, Load your own run, the every-number line, and the every-number line ends the page with no font licences after it", async () => {
     await open();
+    const line = screen.getByText(/^Every number on this page comes from/);
     expectOrder([
       ["page header", required(document.querySelector(".page__header"), "page header")],
       ["eyebrow", screen.getByText("An audit for the tests your AI agent wrote")],
@@ -63,12 +64,14 @@ describe("Landing block order", () => {
       ["coverage block", screen.getByRole("region", { name: "Coverage" })],
       ["Built inside Kiro", screen.getByRole("heading", { name: "Built inside Kiro." })],
       ["Load your own run", screen.getByRole("heading", { name: "Load your own run." })],
-      ["every-number line", screen.getByText(/^Every number on this page comes from/)],
-      [
-        "font licences",
-        required(screen.getByText("Font licences").closest("details"), "font licences"),
-      ],
+      ["every-number line", line],
     ]);
+    const main = required(document.querySelector(".page__main"), "main");
+    const endRow = required(line.closest(".landing__end-row"), "end row");
+    expect(main.lastElementChild).toBe(endRow);
+    expect(endRow.children).toHaveLength(1);
+    expect(screen.queryByText("Font licences")).toBeNull();
+    expect(document.querySelector("details")).toBeNull();
   });
 
   it("3.11 the DOM order is controls, plate with caption, heading and line, promise, marks", async () => {

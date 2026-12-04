@@ -25,8 +25,6 @@ const PLEX_400 = [
   ".load-run__files",
   ".drop-zone > p",
   ".landing__provenance",
-  ".landing__end-row summary",
-  ".landing__end-row details > p",
 ] as const;
 const PLEX_600 = [".replay__main", ".built__entry a", ".file-picker .button"] as const;
 const PLEX = [...PLEX_400, ...PLEX_600];
@@ -54,7 +52,6 @@ const MONO = [
   ".coverage__row-label",
   ".coverage__requirement",
   ".coverage__code",
-  ".font-licences__text",
 ];
 const DISPLAY = [
   ".page__title",
@@ -136,6 +133,15 @@ describe("prose font rules", () => {
         prose.some((r) => r.selector === selector),
         selector,
       ).toBe(true);
+    }
+  });
+
+  it("8.4 no style rule styles the font licences block that left the Landing", () => {
+    expect(all.length).toBeGreaterThan(0);
+    for (const rule of all) {
+      expect(rule.selector, rule.selector).not.toMatch(
+        /font-licences|\.landing__end-row (?:details|summary|pre)\b/,
+      );
     }
   });
 

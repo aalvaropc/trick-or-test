@@ -167,37 +167,38 @@ test("12.30 Load your own run is one Panel, two columns wide and one column narr
   expect(foreign).toEqual([]);
 });
 
-test("12.31 the provenance line and Font licences share one row with a rule above", async ({
+test("12.31 the provenance line sits alone at the left of the last row, with a rule above it and no font licences", async ({
   page,
 }) => {
   const foreign = installOriginGuard(page, ORIGIN);
 
-  await open(page, WIDE);
-  const row = await box(page, ".landing__end-row");
-  const line = await box(page, ".landing__provenance");
-  const licences = await box(page, ".landing__end-row details");
-  expect(Math.abs(line.top - licences.top)).toBeLessThan(2);
-  expect(line.left).toBeLessThan(licences.left);
-  expect(licences.right).toBeCloseTo(row.right, 0);
-  expect(await css(page, ".landing__end-row", "border-top-width")).toBe("1px");
-  expect(await css(page, ".landing__end-row", "border-top-color")).toBe(RULE);
-  expect(await css(page, ".landing__end-row", "padding-top")).toBe("18px");
-  expect(await css(page, ".landing__end-row", "font-size")).toBe("14px");
-  expect(await css(page, ".landing__end-row", "color")).toBe(MIST);
-  expect(await css(page, ".landing__provenance", "color")).toBe(MIST);
-  const load = await box(page, ".load-run");
-  expect(row.top - load.bottom).toBeCloseTo(48, 1);
-
-  for (const size of [JUST_NARROW, NARROW]) {
+  for (const [size, above] of [
+    [WIDE, 48],
+    [JUST_WIDE, 48],
+    [JUST_NARROW, 40],
+    [NARROW, 40],
+  ] as const) {
     await open(page, size);
     const where = `${size.width}`;
-    const stacked = await box(page, ".landing__provenance");
-    const stackedLicences = await box(page, ".landing__end-row details");
-    expect(stackedLicences.top - stacked.bottom, where).toBeCloseTo(8, 1);
-    expect(Math.abs(stackedLicences.left - stacked.left), where).toBeLessThan(1);
-    const narrowRow = await box(page, ".landing__end-row");
-    const narrowLoad = await box(page, ".load-run");
-    expect(narrowRow.top - narrowLoad.bottom, where).toBeCloseTo(40, 1);
+    expect(await page.locator(".landing__end-row").count(), where).toBe(1);
+    expect(
+      await page.locator(".landing__end-row").evaluate((el) => el.children.length),
+      where,
+    ).toBe(1);
+    expect(await page.locator(".landing__end-row details").count(), where).toBe(0);
+    expect(await page.getByText("Font licences").count(), where).toBe(0);
+    const row = await box(page, ".landing__end-row");
+    const line = await box(page, ".landing__provenance");
+    expect(Math.abs(line.left - row.left), where).toBeLessThan(1);
+    expect(line.top - row.top, where).toBeCloseTo(19, 1);
+    expect(await css(page, ".landing__end-row", "border-top-width"), where).toBe("1px");
+    expect(await css(page, ".landing__end-row", "border-top-color"), where).toBe(RULE);
+    expect(await css(page, ".landing__end-row", "padding-top"), where).toBe("18px");
+    expect(await css(page, ".landing__end-row", "font-size"), where).toBe("14px");
+    expect(await css(page, ".landing__end-row", "color"), where).toBe(MIST);
+    expect(await css(page, ".landing__provenance", "color"), where).toBe(MIST);
+    const load = await box(page, ".load-run");
+    expect(row.top - load.bottom, where).toBeCloseTo(above, 1);
   }
   expect(foreign).toEqual([]);
 });

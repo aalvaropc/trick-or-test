@@ -33,14 +33,9 @@ const PLEX_ELEMENTS: ReadonlyArray<readonly [string, string]> = [
   [".load-run__files", "400"],
   [".drop-zone > p", "400"],
   [".landing__provenance", "400"],
-  [".landing__end-row summary", "400"],
   [".replay__main", "600"],
   [".built__entry a", "600"],
   [".file-picker .button", "600"],
-];
-/** Read only once the font licences are open. */
-const OPENED_PLEX: ReadonlyArray<readonly [string, string]> = [
-  [".landing__end-row details > p", "400"],
 ];
 
 const MONO_ELEMENTS = [
@@ -91,7 +86,7 @@ async function face(
   });
 }
 
-test("8.2 the prose elements use IBM Plex Sans and every other element keeps its face", async ({
+test("8.2 the prose elements use IBM Plex Sans and every other element keeps its face, and the Landing draws no font licences", async ({
   page,
 }) => {
   const foreign = installOriginGuard(page, ORIGIN);
@@ -136,17 +131,9 @@ test("8.2 the prose elements use IBM Plex Sans and every other element keeps its
       expect(seen.has(selector), `${size.width} ${selector} is on the page`).toBe(true);
     }
 
-    await page.locator(`${LANDING} .landing__end-row summary`).click();
-    for (const [selector, weight] of OPENED_PLEX) {
-      expect(await face(page, selector), `${size.width} ${selector}`).toEqual({
-        family: PLEX,
-        weight,
-      });
+    for (const selector of ["details", "summary", "[data-licence]"]) {
+      expect(await face(page, selector), `${size.width} ${selector}`).toBeUndefined();
     }
-    const licence = await face(page, "[data-licence='ibm-plex-sans']");
-    expect(licence?.family, `${size.width} third licence text`).toBe(MONO);
-    const licenceHeading = await face(page, ".landing__end-row details h2");
-    expect(licenceHeading?.family, `${size.width} licence heading`).toBe(DISPLAY);
   }
   expect(foreign).toEqual([]);
 });

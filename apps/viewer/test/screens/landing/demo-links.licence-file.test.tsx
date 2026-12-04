@@ -40,13 +40,22 @@ const specName = (): string => JSON.parse(read("before", "verdict.json")).metada
 const hunt = () => screen.queryAllByRole("link", { name: /the hunt$/ });
 const replay = () => screen.findByRole("region", { name: "Replay" });
 
+/** Nothing of the old "Font licences" block is drawn, and nothing links the licence file. */
+const expectNoLicences = (state: string): void => {
+  expect(screen.queryByText("Font licences"), state).toBeNull();
+  expect(document.querySelector("details"), state).toBeNull();
+  expect(document.querySelector("[data-licence]"), state).toBeNull();
+  expect(document.querySelector('a[href*="font-licenses"]'), state).toBeNull();
+  expect(document.body.textContent ?? "", state).not.toMatch(/SIL Open Font License/i);
+};
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
 describe("Landing demo links and page frame", () => {
-  it("2.10 the no-data state shows the line Open the full report: with the two demo links, the error view, the eyebrow, the lede, Load your own run. and the font licences", async () => {
+  it("2.10 the no-data state shows the line Open the full report: with the two demo links, the error view, the eyebrow, the lede and Load your own run., and no font licences", async () => {
     failDemo();
     open();
     await screen.findByRole("alert");
@@ -61,7 +70,7 @@ describe("Landing demo links and page frame", () => {
     expect(screen.getByText("An audit for the tests your AI agent wrote")).toBeTruthy();
     expect(screen.getByText(/shows which promises no test is watching\.$/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Load your own run." })).toBeTruthy();
-    expect(screen.getByText("Font licences")).toBeTruthy();
+    expect(screen.queryByText("Font licences")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       "We planted a bug. All the tests still pass.",
     );
@@ -174,13 +183,18 @@ describe("Landing demo links and page frame", () => {
     expect(screen.queryByText(/Every number on this page/)).toBeNull();
   });
 
-  it("8.4 the font licences block keeps its current sentence and two licence texts in group 1", async () => {
+  it("8.4 no Font licences block, no licence text and no link to the licence file, with the Replay drawn and in the no-data state; 12.31 the end row is drawn only with its line", async () => {
     serveDemo();
-    open();
+    const ready = open();
     await replay();
-    const details = screen.getByText("Font licences").closest("details");
-    expect(details?.querySelectorAll("pre")).toHaveLength(2);
-    expect(within(details as HTMLElement).getByText("IM Fell English")).toBeTruthy();
-    expect(within(details as HTMLElement).getByText("JetBrains Mono")).toBeTruthy();
+    expectNoLicences("ready");
+    expect(document.querySelectorAll(".landing__end-row")).toHaveLength(1);
+    ready.unmount();
+
+    failDemo();
+    open();
+    await screen.findByRole("alert");
+    expectNoLicences("no data");
+    expect(document.querySelector(".landing__end-row")).toBeNull();
   });
 });
