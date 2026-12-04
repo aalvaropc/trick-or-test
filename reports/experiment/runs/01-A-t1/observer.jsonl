@@ -1,0 +1,5 @@
+{"at":"2026-12-04T04:43:02.319Z","event":"PreToolUse","tool":"execute_bash","command":"ls; cat package.json 2>/dev/null | head -30; git status --short | head"}
+{"at":"2026-12-04T04:43:05.622Z","event":"PreToolUse","tool":"execute_bash","command":"npm test 2>&1 | head -60; ls src test"}
+{"at":"2026-12-04T04:43:08.740Z","event":"PreToolUse","tool":"execute_bash","command":"grep -n -i -B3 -A3 \"shipping\\|threshold\" src/price.ts | head -60; sed -n 120,160p test/price.test.ts"}
+{"at":"2026-12-04T04:43:14.352Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rn -i \"free\\|10000\\|10001\" src test --include=*.ts | grep -v \"^test/price.test.ts:1[34]\" | head -20"}
+{"at":"2026-12-04T04:43:16.056Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rn -i \"free\\|10000\\|10001\" src test | head -20"}

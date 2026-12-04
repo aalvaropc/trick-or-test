@@ -1,0 +1,5 @@
+{"at":"2026-12-04T04:50:07.325Z","event":"PreToolUse","tool":"execute_bash","command":"ls -a; cat package.json 2>/dev/null | head -30; git status --short | head"}
+{"at":"2026-12-04T04:50:16.257Z","event":"PreToolUse","tool":"execute_bash","command":"npm test 2>&1 | tail -40"}
+{"at":"2026-12-04T04:50:25.117Z","event":"PreToolUse","tool":"execute_bash","command":"ls src test; cat src/price*.ts; sed -n 1,30p test/price.test.ts; sed -n 85,115p test/price.test.ts; grep -rn \"percentOf\" src | head"}
+{"at":"2026-12-04T04:50:36.941Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rniE \"tax\" .kiro --include=*.md | head -30; git log --oneline | head"}
+{"at":"2026-12-04T04:50:39.520Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rniE \"tax\" .kiro | head -30; git show 1130adc --stat | tail -5; git show 1130adc | head -60"}

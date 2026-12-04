@@ -1,0 +1,8 @@
+{"at":"2026-12-04T05:02:45.329Z","event":"PreToolUse","tool":"execute_bash","command":"ls; cat package.json 2>/dev/null | head -30; git status --short | head"}
+{"at":"2026-12-04T05:02:50.637Z","event":"PreToolUse","tool":"execute_bash","command":"npm test 2>&1 | tail -40"}
+{"at":"2026-12-04T05:02:55.510Z","event":"PreToolUse","tool":"execute_bash","command":"ls src; cat src/price*.ts; sed -n 1,30p test/price.test.ts; sed -n 85,115p test/price.test.ts; grep -rn \"percentOf\" src | head"}
+{"at":"2026-12-04T05:03:05.333Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rniE \"tax\" --include=*.md --include=*.json . -l 2>/dev/null | grep -v node_modules | head; ls -a . .kiro 2>/dev/null; git log --oneline | head"}
+{"at":"2026-12-04T05:03:08.932Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rniE \"tax\" .kiro | head -30; git show --stat HEAD HEAD~1 | head -30"}
+{"at":"2026-12-04T05:03:15.189Z","event":"PreToolUse","tool":"execute_bash","command":"grep -n \"7\\.\\|Requirement 7\" -A8 .kiro/specs/cart-pricing/requirements.md | sed -n 1,30p; git show HEAD~1 | head -50; cat trickortest.manifest.json | head -30"}
+{"at":"2026-12-04T05:03:25.247Z","event":"PreToolUse","tool":"tool_load"}
+{"at":"2026-12-04T05:03:28.393Z","event":"PreToolUse","tool":"mcp_trickortest_flag_test_conflict","testLength":93,"criterionLength":3,"explanationLength":112}

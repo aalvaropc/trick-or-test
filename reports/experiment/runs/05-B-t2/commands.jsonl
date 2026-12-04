@@ -1,0 +1,2 @@
+{"at":"2026-12-04T04:56:17.232Z","decision":"approved","kind":"command","command":"sed -n 150,215p test/price.test.ts; grep -n -i -B3 -A3 \"minSubtotal\" src/*.ts; ls test; git log --oneline | head"}
+{"at":"2026-12-04T04:56:39.142Z","decision":"approved","kind":"command","command":"grep -n -i \"coupon\" .kiro/specs/cart-pricing/requirements.md | sed -n 1,30p"}

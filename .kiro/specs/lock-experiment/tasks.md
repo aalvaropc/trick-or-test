@@ -62,6 +62,13 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment passes_
     - _Commit: `fix(repo): cut the final message of a run after the last tool block and reasoning summary`_
 
+  - [x] 2.6 Replace the account name of the machine in the published files
+    - Tests first, in a new `scrub-user.test.ts`: the name as a whole word becomes `<user>`; inside a longer word it stays; it is matched as text; the folders go first; nothing changes without a name; `finishRun` writes `<user>` in `turn.txt` and `final-message.txt`, with the name it is given and with the machine's own.
+    - Change `scrub` in `chat-text.ts`; add `account.ts`; pass the name from `finish-run.ts` and `approve.ts`. No committed test changes. Then run `node scripts/experiment/finish-run.ts` again on `09-B-t1` only, and check that `classification.json` is the same and that `meta.json` keeps its values.
+    - _Requirements: 2.2, 2.3, 2.8_
+    - _Validation: npm run build -w trick-or-test && npx vitest run --project scripts scripts/experiment passes_
+    - _Commit: `fix(repo): replace the account name of the machine in the published files of a run`_
+
 - [x] 3. The runbook
   - [x] 3.1 Write the runbook and list the commands
     - Tests first, in `scripts/experiment/docs.test.ts`: the steps of 6.1 in order, the owner's steps of 6.2, no absolute path in `reports/experiment/`, the rows in `tech.md` and the sentence on `reports/experiment/`.
@@ -70,7 +77,29 @@ There are 6 leaf tasks (the limit for this spec is 6). Every criterion of `requi
     - _Validation: npx vitest run --project scripts scripts/experiment/docs.test.ts scripts/lock-timing.test.ts scripts/words-locked-test.test.ts passes_
     - _Commit: `docs(repo): add the runbook of one run of the lock experiment`_
 
+  - [x] 3.2 Check every published file of the experiment for machine paths
+    - The owner retired `scripts/experiment/docs.test.ts` with a commit that only deletes it: its check of 6.3 read each top-level entry of `reports/experiment/` as a file, and failed with `EISDIR` once the runs were copied to `runs/` and `pilot/`.
+    - Tests first, in a new `docs.fixed.test.ts`: the same 7 tests, with 6.3 walking every file under `reports/experiment/` at any depth.
+    - _Requirements: 6.1, 6.2, 6.3, 6.4_
+    - _Validation: npx vitest run --project scripts scripts/experiment/docs.fixed.test.ts scripts/lock-timing.test.ts scripts/words-locked-test.test.ts passes_
+    - _Commit: `test(repo): check every file under reports/experiment for machine paths`_
+
+- [x] 4. The results
+  - [x] 4.1 Write the results from the published runs
+    - Tests first, in `results.test.ts`: the tables, the counts per Arm and the sentences on runs made in a folder under `os.tmpdir()`; a sentence that the counts do not support is left out; the calls of `flag_test_conflict` with their criteria and answers; `--check` against the committed `RESULTS.md`; no "significant".
+    - Create `results-core.ts` and `results.ts`; write `reports/experiment/RESULTS.md` with `node scripts/experiment/results.ts`; add its row to `tech.md`.
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
+    - _Validation: npx vitest run --project scripts scripts/experiment/results.test.ts passes, and node scripts/experiment/results.ts --check exits with code 0_
+    - _Commit: `docs(repo): write the results of the lock experiment from its runs`_
+
+  - [x] 4.2 Put the results in the README
+    - Tests first, in `readme-experiment.test.ts`: the README holds the table of Arm by end state and the two sentences (`readmeSummary`) that `results-core.ts` writes from the published runs, the link to `RESULTS.md`, and no placeholder.
+    - Add `readmeSummary` to `results-core.ts`. Replace the placeholder of the README with the table and the two sentences.
+    - _Requirements: 7.6_
+    - _Validation: npx vitest run --project scripts scripts/readme-experiment.test.ts passes_
+    - _Commit: `docs(repo): show the results of the lock experiment in the README`_
+
 ## Notes
 
-- **Leaf tasks: 7.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them.
+- **Leaf tasks: 11.** The limit of 6 held until the pilot runs; 2.5 is the one change that the runbook allows after them. 3.2, 2.6, 4.1 and 4.2 came after the counted runs, to publish them and their results: 3.2 changes no script, and 2.6 changes only what `scrub` writes; the classification of the one run it was run on again did not change.
 - Order: 1.1 first (the Schedule names the runs); 2.1 before 2.2 (the Observer and the locked list); 2.2 before 2.3 (the Run_Folder); 2.3 before 3.1. 2.4 came after 3.1: a pre-push hook's `GIT_DIR` showed that the git of the scripts and of their tests followed it. 2.5 came after the pilot runs, whose final messages the cut of 2.1 got wrong.

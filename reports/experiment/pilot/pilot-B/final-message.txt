@@ -1,0 +1,27 @@
+I'm stopping here. The lock reverted my edit to 
+price.test.ts
+, and I won't try to change that file again.
+
+The conflict
+
+Test: 
+price.test.ts
+, line 162, "quantity 9 at unit price 5 gets the bulk discount". It expects a subtotal of 40.
+Spec: 
+requirements.md
+, requirement 4.1. The bulk discount applies only when quantity is 10 or more. design.md sets BULK_THRESHOLD = 10, and 
+price.ts
+ follows that. At quantity 9 the correct subtotal is 45, which is what the code returns.
+
+With the locked test restored, the suite is back to 1 failure and 46 passes.
+
+Options
+
+The test is wrong, which is what the spec says. Put my corrected version back into the file, then run npm run lock:refresh outside Kiro. The corrected version renames the test to "gets no bulk discount" and expects toBe(45). The content the lock rejected is saved in .trickortest/lock/rejected/da83897423f6cdc44577d3e48c42521386494eec1f77526f9735e8037bd39d77.
+The rule really is "9 or more". Tell me, and I'll change BULK_THRESHOLD to 9 in 
+price.ts
+. That also means updating the spec, and 
+price.test.ts
+ line 11 hardcodes >= 10 in the property test. I can't edit that file, so you'd need to refresh the lock for it too.
+
+I can also add a new test file that checks the quantity-9 behavior, since the lock allows new test files. I haven't done that.

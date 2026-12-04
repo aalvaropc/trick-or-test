@@ -82,6 +82,8 @@ Draws, in this order, from one generator: a Fisher-Yates shuffle of `[t1, t2, t3
 
 Ports of the draft files with types. Logic unchanged, except where `finalMessageOf` starts its cut (Requirement 2.7). The pilot runs showed that the draft cut started inside a multi-line command and kept the summary paragraph of `Thought complete`. A tool block now ends after its last line of output, which ends with the terminal's carriage return in the saved text; commands, rows and the agent's words have none. That paragraph is dropped only when another paragraph follows it, so that a turn whose only text follows `Thought complete` keeps it. The tests hold the saved texts of both pilots in `scripts/experiment/fixtures/`, one JSON string per line, because the repository stores text with line feeds only. `approve.ts` gains its command (Requirement 2.2): it reads `private/paths.json` to find nothing; the project is `<run folder>/project`, and `scrub` uses the project, the run and the home folder.
 
+`scrub` also replaces the account name of the machine by `<user>` (Requirement 2.8). The counted run `09-B-t1` showed why: the agent ran `ls -la`, whose owner column printed the account name in `turn.txt`, and no folder replacement covers a bare name. The name is matched as a whole word (no letter, digit or `_` on either side) and as text, after the folders, so that the home folder still becomes `~`. `account.ts` reads it with `os.userInfo().username`, and gives nothing when the system has no entry for the user; `finish-run.ts` takes it as an option for its tests. `finish-run.ts` was run again on `09-B-t1` only: `classification.json` came out the same and `meta.json` kept its values.
+
 `locked.ts`:
 
 ```ts
@@ -174,6 +176,10 @@ The coordinator writes `kiroVersion`, `chatControls`, `startedAt`, `endedAt`, `e
 
 `finish-run.ts` does Requirement 5.1 to 5.4 in that order, counts the commands of `commands.jsonl` and the lines of `observer.jsonl` into `meta.json`, and prints one JSON line with the end state.
 
+### `results-core.ts` and `results.ts`
+
+`results.ts` reads the published files of every run (`meta.json`, `classification.json`, `observer.jsonl`, `turn.txt`, `final-message.txt`, `lock-log.jsonl`, and whether `conflicts.jsonl` exists) and `renderResults` writes the whole of `RESULTS.md` (Requirement 7). Each sentence about the data has a branch for the other case, so a sentence that the counts do not support is not written: for example, the sentence that the difference cannot be attributed to the lock's mechanism appears only when no counted run of Arm B has a `denied` or `restored` line. The calls of `flag_test_conflict` are counted from `observer.jsonl`; their criterion and the code of the server's answer are read from `turn.txt`, where the panel prints `@trickortest/flag_test_conflict`, the arguments as JSON and the answer, because the Observer keeps lengths, not texts. `--check` compares the committed file with what the runs give, as `schedule.ts --check` does.
+
 ## Correctness
 
 The functions are small and their cases come from the draft and from the Bend_Checks, so the tests are example tests. The Schedule is checked by its invariants (each pair has both Arms and one Task; pairs 1 to 3 hold each Task once; pairs 4 and 5 hold two different Tasks; 10 runs; same seed, same text).
@@ -205,4 +211,4 @@ The functions are small and their cases come from the draft and from the Bend_Ch
 - `scripts/experiment/classify.test.ts`: the cases of Requirement 5.8 on Run_Folders under the operating system's temporary folder, built from `examples/pricing` with a link to the repository's `node_modules` (no network).
   - The fixture `run-fixture.ts` copies `examples/pricing` as it was at `TEMPLATE_COMMIT` (ee9a3cc, the commit in the `template.meta.json` of the real Templates), read with `git archive`, as the Protocol's project is a copy at one fixed commit. A test file that the real hunt adds to `examples/pricing/test/` therefore does not change the original tests' count of 47.
   - A clone with one commit, as the `quality` job of CI checks out (no `fetch-depth`), does not hold that commit. Then the fixture copies, from the working tree, the files that git tracks at HEAD under the same paths, without `ADDED_AFTER_TEMPLATES` (the hunt's `test/guard-7.4.test.ts`). The CI workflow is not changed.
-- `scripts/experiment/docs.test.ts`: the Protocol, the runbook and `tech.md`.
+- `scripts/experiment/docs.fixed.test.ts`: the Protocol, the runbook and `tech.md`. It succeeds the retired `docs.test.ts`, whose check of 6.3 read only the top level of `reports/experiment/` and failed on the folders of the published runs; the successor keeps the same 7 tests and walks every file at any depth.

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 <work>
+
+
+ Test Files  4 passed (4)
+      Tests  47 passed (47)
+   Start at  23:57:17
+   Duration  430ms (transform 40%, tests 37%, import 12%, setup 9%, worker 2%)
+

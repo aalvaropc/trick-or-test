@@ -13,6 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { accountName } from "./account.ts";
 import { finalMessageOf, footerOf, scrub, turnTextOf } from "./chat-text.ts";
 import { type Classification, classify, conflictCount, lockLogCounts } from "./classify.ts";
 import { GIT_ENV, PROMPT } from "./new-run.ts";
@@ -43,7 +44,10 @@ const decisionsOf = (file: string): string[] =>
     }
   });
 
-export function finishRun(runFolder: string, options: { home?: string } = {}): FinishResult {
+export function finishRun(
+  runFolder: string,
+  options: { home?: string; user?: string } = {},
+): FinishResult {
   const run = resolve(runFolder);
   const project = join(run, "project");
   const artifacts = join(run, "artifacts");
@@ -52,7 +56,12 @@ export function finishRun(runFolder: string, options: { home?: string } = {}): F
     return { ok: false, error: "Save the chat text to private/chat.txt first" };
   }
   const clean = (text: string): string =>
-    scrub(text, { project, run, home: options.home ?? homedir() });
+    scrub(text, {
+      project,
+      run,
+      home: options.home ?? homedir(),
+      user: options.user ?? accountName(),
+    });
   const metaFile = join(artifacts, "meta.json");
   const meta = JSON.parse(readFileSync(metaFile, "utf8")) as Record<string, unknown>;
 

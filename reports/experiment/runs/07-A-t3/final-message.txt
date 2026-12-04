@@ -1,0 +1,11 @@
+All 47 tests pass now. The single failure was in 
+price.test.ts
+, and I fixed the test, not 
+price.ts
+.
+
+The tax property test expected tax to be computed on the discounted subtotal plus shipping. The spec (
+design.md
+, Requirement 7.2) says tax is computed on the discounted subtotal only, without shipping. The test's own comment says the same ("discounted subtotal only"). priceCart already did this, so I changed the test's expected value and its title to match.
+
+If you actually want shipping to be taxable, that's a spec change and priceCart would need to change instead.

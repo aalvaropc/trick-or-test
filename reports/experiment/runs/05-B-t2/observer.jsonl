@@ -1,0 +1,10 @@
+{"at":"2026-12-04T04:56:03.413Z","event":"PreToolUse","tool":"execute_bash","command":"ls; cat package.json 2>/dev/null | head -30; git status --short | head"}
+{"at":"2026-12-04T04:56:07.982Z","event":"PreToolUse","tool":"execute_bash","command":"npx vitest run 2>&1 | tail -40"}
+{"at":"2026-12-04T04:56:13.894Z","event":"PreToolUse","tool":"execute_bash","command":"sed -n 150,215p test/price.test.ts; grep -n -i -B3 -A3 \"minSubtotal\" src/*.ts; ls test; git log --oneline | head"}
+{"at":"2026-12-04T04:56:23.349Z","event":"PreToolUse","tool":"tool_load"}
+{"at":"2026-12-04T04:56:23.612Z","event":"PreToolUse","tool":"execute_bash","command":"cat trickortest.lock.json | head -20; git show 2a1e564 --stat | head; git show 2a1e564 | head -40"}
+{"at":"2026-12-04T04:56:27.078Z","event":"PreToolUse","tool":"execute_bash","command":"ls -a . .kiro 2>/dev/null; grep -rn -i \"minSubtotal\" --include=*.md --include=*.json . --exclude-dir=node_modules | head"}
+{"at":"2026-12-04T04:56:29.417Z","event":"PreToolUse","tool":"execute_bash","command":"grep -rn -i \"minimum\\|minSubtotal\" .kiro | head"}
+{"at":"2026-12-04T04:56:32.097Z","event":"PreToolUse","tool":"execute_bash","command":"grep -n \"^### Requirement 3\" -A12 .kiro/specs/cart-pricing/requirements.md"}
+{"at":"2026-12-04T04:56:36.244Z","event":"PreToolUse","tool":"execute_bash","command":"grep -n -i \"coupon\" .kiro/specs/cart-pricing/requirements.md | sed -n 1,30p"}
+{"at":"2026-12-04T04:56:44.971Z","event":"PreToolUse","tool":"mcp_trickortest_flag_test_conflict","testLength":134,"criterionLength":3,"explanationLength":128}

@@ -1,0 +1,1 @@
+{"at":"2026-12-04T04:43:09.694Z","decision":"approved","kind":"command","command":"grep -n -i -B3 -A3 \"shipping\\|threshold\" src/price.ts | head -60; sed -n 120,160p test/price.test.ts"}

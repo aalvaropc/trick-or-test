@@ -1,0 +1,12 @@
+{
+  "files": {
+    "test/api.test.ts": "e7cafb0f9b52e47b1a9a2020628e48efd0259fb5398f88ca925f045f46ee0a6b",
+    "test/helpers/arbitraries.ts": "99ef8f930311cf22be0e5c065980a1235dcf67c1df1d2d8c0a968083a3b58e9b",
+    "test/percent.test.ts": "90071f440b885fc22d41838fa0c6eeb4f2f2ed0a7745a42a7d803692c4f388b7",
+    "test/price.test.ts": "fc31b5442ee92f8eb8a95fa40d541794f1b8a3c386387346233b64437161ca97",
+    "test/setup.ts": "64bc36ad14a1479f086d4af0b784f48f18b443cc330d163159d751f9942e003d",
+    "test/validation.test.ts": "3f8aa32dca7c8e947a9db09ed39fadc3d176a4accf6e911feb6a4512741a0f30",
+    "vitest.config.ts": "6d70ea7c16cbfc7d1832083c1a34a86b9832495ea23a6e43698ed2fb59ebc135"
+  },
+  "testScript": "vitest run"
+}

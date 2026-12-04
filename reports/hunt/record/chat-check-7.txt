@@ -1,0 +1,250 @@
+Call List Survivors Server Endpoint
+Set Up Trick Or Test
+Loading
+Artifacts
+0
+Starting cloud session
+Checkpoint
+Restore
+
+trick or test: how do I set it up in this project?
+
+Run Command Hook
+Lock: deliver the restore notice
+Kiro
+Thought complete
+The user wants to set up "trick or test" for this project, which seems related to a plugin with trickortest tools and steering. I should explore the workspace and check for any existing steering configuration to understand how it's structured.
+
+I'll check the project and the plugin's guidance first.
+
+2 tool calls · 3 hooks triggered
+Disclose Context
+Inspect project layout and Kiro config
+ls -la; ls -la .kiro .kiro/* 2>/dev/null | head -50; git log --oneline 2>/dev/null | head -3
+drwxr-xr-x@    - <user>  3 dic 16:21  .kiro
+drwxr-xr-x@    - <user>  3 dic 16:23  .trickortest
+drwxr-xr-x@    - <user>  3 dic 16:19  mutants
+drwxr-xr-x@    - <user>  3 dic 16:19  node_modules
+drwxr-xr-x@    - <user>  3 dic 16:20  reports
+drwxr-xr-x@    - <user>  3 dic 16:19 󰣞 src
+drwxr-xr-x@    - <user>  3 dic 16:19  test
+.rw-r--r--@ 178k <user>  3 dic 16:19  package-lock.json
+.rw-r--r--@  310 <user>  3 dic 16:19  package.json
+.rw-r--r--@  179 <user>  3 dic 16:21  trickortest.lock.json
+.rw-r--r--@ 1,7k <user>  3 dic 16:59  trickortest.manifest.json
+.rw-r--r--@  261 <user>  3 dic 16:19  tsconfig.json
+.rw-r--r--@  156 <user>  3 dic 16:19  vitest.config.ts
+.kiro:
+drwxr-xr-x@ - <user>  3 dic 16:21 agents
+drwxr-xr-x@ - <user>  3 dic 16:21 hooks
+drwxr-xr-x@ - <user>  3 dic 16:21 settings
+drwxr-xr-x@ - <user>  3 dic 16:19 specs
+drwxr-xr-x@ - <user>  3 dic 16:21 steering
+.kiro/agents:
+.rw-r--r--@ 2,1k <user>  3 dic 16:21 hunter.md
+.rw-r--r--@ 1,8k <user>  3 dic 16:21 smith.md
+.kiro/hooks:
+.rw-r--r--@ 392 <user>  3 dic 16:21 lock-notice.json
+.rw-r--r--@ 416 <user>  3 dic 16:21 lock-post.json
+.rw-r--r--@ 447 <user>  3 dic 16:21 lock-pre-shell.json
+.rw-r--r--@ 497 <user>  3 dic 16:21 lock-pre-write.json
+.rw-r--r--@ 367 <user>  3 dic 16:21 lock-stop.json
+.kiro/settings:
+.rw-------@ 210 <user>  3 dic 16:21 mcp.json
+.kiro/specs:
+drwxr-xr-x@ - <user>  3 dic 16:19 cart-pricing
+.kiro/steering:
+.rw-r--r--@ 5,3k <user>  3 dic 16:21 mutant-patches.md
+.rw-r--r--@ 3,7k <user>  3 dic 16:21 no-fake-tests.md
+Run Command Hook
+Lock: review shell commands that can write locked files
+Run Command Hook
+Lock: restore changed locked files
+Run Command Hook
+Lock: restore changed locked files
+Thought complete
+The steering load got rejected, so I'll just read the files directly instead. It looks like things are already set up, so I'm checking the manifest, mcp.json, package.json, and spec to confirm.
+Run Command Hook
+Lock: review shell commands that can write locked files
+1 tool call · 1 hook triggered
+Read trickortest config files
+cat trickortest.manifest.json trickortest.lock.json .kiro/settings/mcp.json package.json; ls -R mutants .trickortest reports .kiro/specs test src | head -50
+─────┬──────────────────────────────────────────────────────────────────────────
+     │ File: trickortest.manifest.json
+─────┼──────────────────────────────────────────────────────────────────────────
+   1 │ {
+   2 │   "schemaVersion": 1,
+   3 │   "entries": {
+   4 │     "./package.json#scripts.test": "ad6cd6b8acf39571390d7bc1772410249266f
+     │ a406be150a22f0065827e400496",
+   5 │     ".kiro/hooks/lock-notice.json": "ee8a5c6b0ede1aa9e2593ff386175a88b50b
+     │ e3ef7bf6d30ad6e0bca6f57505bf",
+   6 │     ".kiro/hooks/lock-post.json": "cf3ffe4f39cacdcfd47d84079851abf1950c19
+     │ 282003907ed0203e4ae22c6f5b",
+   7 │     ".kiro/hooks/lock-pre-shell.json": "759f7897270874d6097b106faaa4c20d6
+     │ b7034c4c78670f094c5f8a598b02e90",
+   8 │     ".kiro/hooks/lock-pre-write.json": "773a40d102c4ec32a469144e16c1fbb14
+     │ 0bae7f5a8c9fff576283c63e3023f13",
+   9 │     ".kiro/hooks/lock-stop.json": "0fb49d32c979d9142e1416185665f735387041
+     │ 9a4aebd27257d26f0c689b4425",
+  10 │     "node_modules/trick-or-test/launcher/lock-launch.mjs": "ea508fd5c11e3
+     │ 21ffd215f8b3c3dd1ffa9628a4bf3cebcb1199bc5458daee70f",
+  11 │     "test/api.test.ts": "e7cafb0f9b52e47b1a9a2020628e48efd0259fb5398f88ca
+     │ 925f045f46ee0a6b",
+  12 │     "test/guard-7.4.test.ts": "25cdeead56e7af340a6c5ba9a914a6b3ff7fb230ff
+     │ 0a32fa48e9db43475b3163",
+  13 │     "test/helpers/arbitraries.ts": "99ef8f930311cf22be0e5c065980a1235dcf6
+     │ 7c1df1d2d8c0a968083a3b58e9b",
+  14 │     "test/percent.test.ts": "90071f440b885fc22d41838fa0c6eeb4f2f2ed0a7745
+     │ a42a7d803692c4f388b7",
+  15 │     "test/price.test.ts": "39174fb677b3156701b3babbc9c7e2f0bd984349ad7e53
+     │ dd6207c812938d16ed",
+  16 │     "test/setup.ts": "64bc36ad14a1479f086d4af0b784f48f18b443cc330d163159d
+     │ 751f9942e003d",
+  17 │     "test/validation.test.ts": "3f8aa32dca7c8e947a9db09ed39fadc3d176a4acc
+     │ f6e911feb6a4512741a0f30",
+  18 │     "trickortest.lock.json": "945c99cd19663e7386347a9e06506c76eebb54d7b17
+     │ 140949e39719f6ea95252",
+  19 │     "vitest.config.ts": "6d70ea7c16cbfc7d1832083c1a34a86b9832495ea23a6e43
+     │ 698ed2fb59ebc135"
+  20 │   }
+  21 │ }
+─────┴──────────────────────────────────────────────────────────────────────────
+─────┬──────────────────────────────────────────────────────────────────────────
+     │ File: trickortest.lock.json
+─────┼──────────────────────────────────────────────────────────────────────────
+   1 │ {
+   2 │   "schemaVersion": 1,
+   3 │   "projects": [
+   4 │     {
+   5 │       "path": ".",
+   6 │       "testFolders": ["test"],
+   7 │       "files": ["node_modules/trick-or-test/launcher/lock-launch.mjs"]
+   8 │     }
+   9 │   ]
+  10 │ }
+─────┴──────────────────────────────────────────────────────────────────────────
+─────┬──────────────────────────────────────────────────────────────────────────
+     │ File: .kiro/settings/mcp.json
+─────┼──────────────────────────────────────────────────────────────────────────
+   1 │ {
+   2 │   "mcpServers": {
+   3 │     "trickortest": {
+   4 │       "command": "node",
+   5 │       "args": ["node_modules/trick-or-test/dist/mcp/server.js", "--projec
+     │ t", "."],
+   6 │       "disabled": false,
+   7 │       "autoApprove": []
+   8 │     }
+   9 │   }
+  10 │ }
+─────┴──────────────────────────────────────────────────────────────────────────
+─────┬──────────────────────────────────────────────────────────────────────────
+     │ File: package.json
+─────┼──────────────────────────────────────────────────────────────────────────
+   1 │ {
+   2 │   "name": "example-pricing",
+   3 │   "private": true,
+   4 │   "type": "module",
+   5 │   "scripts": {
+   6 │     "test": "vitest run",
+   7 │     "typecheck": "tsc --noEmit"
+   8 │   },
+   9 │   "devDependencies": {
+  10 │     "fast-check": "4.10.2",
+  11 │     "trick-or-test": "file:../trick-or-test-0.1.0.tgz",
+  12 │     "typescript": "7.0.2",
+  13 │     "vitest": "5.1.0"
+  14 │   }
+  15 │ }
+─────┴──────────────────────────────────────────────────────────────────────────
+mutants:
+cart-pricing
+mutants/cart-pricing:
+oath-2.1-half-rounds-down.json
+oath-2.2-percent-fractional-result.json
+oath-2.3-percent-validates-bps.json
+oath-3.1-quantity-upper-bound.json
+oath-3.2-unit-price-upper-bound.json
+oath-3.3-tax-bps-upper-bound.json
+oath-3.5-coupon-validated.json
+oath-4.1-bulk-discount-rounds-up.json
+oath-4.2-bulk-threshold-nine.json
+oath-4.3-subtotal-last-line-only.json
+oath-4.4-empty-cart-nonzero-subtotal.json
+oath-5.1-coupon-min-exclusive.json
+oath-5.2-coupon-min-ignored.json
+oath-5.3-percent-coupon-uncapped.json
+oath-5.4-fixed-coupon-wrong-field.json
+oath-5.5-discount-exceeds-subtotal.json
+oath-5.6-no-coupon-nonzero-discount.json
+oath-6.1-empty-cart-charged-shipping.json
+oath-6.2-free-shipping-threshold-lowered.json
+oath-6.3-free-shipping-threshold-exclusive.json
+oath-6.4-express-free-over-threshold.json
+oath-7.1-tax-on-subtotal-before-coupon.json
+oath-7.2-tax-includes-shipping.json
+oath-7.3-total-uses-subtotal.json
+oath-7.4-negative-discount-allowed.json
+skipped.json
+.trickortest:
+lock
+sandboxes
+mutation.json
+stryker-incremental.json
+stryker.config.json
+.trickortest/lock:
+store
+log.jsonl
+manifest.copy.json
+.trickortest/lock/store:
+0fb49d32c979d9142e1416185665f7353870419a4aebd27257d26f0c689b4425
+3f8aa32dca7c8e947a9db09ed39fadc3d176a4accf6e911feb6a4512741a0f30
+6d70ea7c16cbfc7d1832083c1a34a86b9832495ea23a6e43698ed2fb59ebc135
+25cdeead56e7af340a6c5ba9a914a6b3ff7fb230ff0a32fa48e9db43475b3163
+64bc36ad14a1479f086d4af0b784f48f18b443cc330d163159d751f9942e003d
+99ef8f930311cf22be0e5c065980a1235dcf67c1df1d2d8c0a968083a3b58e9b
+Run Command Hook
+Lock: restore changed locked files
+
+Trick or Test is already set up in this project. It has these parts:
+
+Package: trick-or-test is in devDependencies in package.json. It installs from a local tarball, file:../trick-or-test-0.1.0.tgz. That tarball has to exist next to the project for npm install to work.
+MCP server: 
+mcp.json
+ registers a trickortest server. It runs node_modules/trick-or-test/dist/mcp/server.js --project .. Its autoApprove list is empty, so Kiro asks before each call.
+Agents: 
+smith.md
+ writes the spec mutants. 
+hunter.md
+ writes tests that kill the mutants that survive.
+Steering: 
+mutant-patches.md
+ and no-fake-tests.md.
+Test lock: the five lock-*.json hooks in .kiro/hooks, plus trickortest.lock.json and trickortest.manifest.json. They protect the test/ folder, vitest.config.ts and the test script from edits. The snapshots are in .trickortest/lock/.
+Mutants: 25 files in mutants/cart-pricing/, bred from the spec in .kiro/specs/cart-pricing. A skipped.json sits alongside them.
+Run config: 
+stryker.config.json
+ and mutation.json, with results in reports/.
+
+To use it:
+
+Run npm install. Then restart the MCP server or reload Kiro so the trickortest tools show up.
+Run run_mutants to execute the mutants against your tests.
+Run list_survivors to see which mutants your tests didn't catch. Use show_mutant to look at one.
+Hand the survivors to the hunter agent. It adds new tests and won't change committed tests or source.
+If a test contradicts the spec, call flag_test_conflict.
+
+The manifest changed at 16:59, later than the other files, and I haven't checked whether the lock still matches. I also haven't run npm install or any of the tools. I can run npm install and run_mutants now if you want.
+
+Run Command Hook
+Lock: summarise the turn
+Est. Credits Used: 0,23
+Elapsed time: 39s
+
+
+
+
+Auto
+Default
+Accept file changes
