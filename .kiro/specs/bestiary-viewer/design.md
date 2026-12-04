@@ -324,7 +324,7 @@ Every screen worked and was tested before this section, but the layout was never
 ```text
 src/styles/
   tokens.css     six colour tokens (unchanged) + Surface_Tokens + type scale + spacing + creature sizes
-  base.css       reset, body, headings, links, focus ring, .visually-hidden
+  base.css       reset, body, headings, links, focus ring, .visually-hidden, scrollbars (10.13)
   layout.css     .page, .page__header, grids, flex rows, narrow-screen rules, .table-scroll
   controls.css   .button, .button--primary, .button--secondary, .file-picker, .drop-zone
   screens.css    landing, headline, seal, who-killed, strays, legend, specimen, hunt, plain

@@ -706,6 +706,13 @@ Conventions for every task:
     - _Requirements: 11.6, 11.10_
     - _Validation: `npm test -w trick-or-test-viewer -- test/App.plain-demo.test.tsx` passes_
 
+  - [x] 19.2 Style every scrollbar with the colour tokens
+    - In `src/styles/base.css`, one `*` rule sets `scrollbar-color: var(--mist) var(--ink)` and `scrollbar-width: thin`, and the `::-webkit-scrollbar` rules give an ink track and corner, a mist thumb and a bone thumb on hover. No other style sheet sets a scrollbar rule.
+    - Style test `test/styles/scrollbar.test.ts`: the two properties, the webkit rules, every colour a token of the steering, a contrast of at least 4.5:1 for the thumb and the hover thumb on the track, and no scrollbar rule outside `base.css`.
+    - Browser test `e2e/scrollbar.change-box.e2e.ts`: at 375 by 812 and 1280 by 800 the Change box still scrolls sideways and the page does not, and the computed `scrollbar-color` of the Change box of `oath-7.4-negative-discount-allowed` is the value of the two tokens. At 1280 the longest line of that mutant fits the box, so the scroll is read on `oath-6.4-express-free-over-threshold`, the planted bug of the `before` run with the longest line.
+    - _Requirements: 10.13_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/styles/scrollbar.test.ts` passes and `npm run test:browser -w trick-or-test-viewer` passes_
+
 ## Notes
 
 - Every task is required, including all example, property and component tests. No task is optional.
@@ -755,7 +762,8 @@ Conventions for every task:
     { "id": 29, "tasks": ["17.7"] },
     { "id": 30, "tasks": ["17.8"] },
     { "id": 31, "tasks": ["17.9"] },
-    { "id": 32, "tasks": ["19.1"] }
+    { "id": 32, "tasks": ["19.1"] },
+    { "id": 33, "tasks": ["19.2"] }
   ]
 }
 ```
