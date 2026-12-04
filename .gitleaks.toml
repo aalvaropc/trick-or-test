@@ -11,3 +11,16 @@ condition = "AND"
 paths = ['''^trickortest\.manifest\.json$''']
 regexTarget = "secret"
 regexes = ['''^[0-9a-f]{64}$''']
+
+# The published runs of the lock experiment and the record of the real hunt hold the same hashes: each
+# run's start-manifest.json, and chat texts in which an agent printed a manifest (the chat panel can cut
+# a long hash, so a fragment of 32 to 63 characters also appears). A finding is ignored only when it is
+# of the generic-api-key rule, under those two folders, AND its value is lowercase hex of 32 to 64
+# characters; any other finding there, and anything elsewhere, is still reported.
+[[allowlists]]
+description = "Hashes of test files in the published experiment runs and the hunt record"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^reports/(experiment|hunt/record)/''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{32,64}$''']
