@@ -91,7 +91,7 @@ export function newTestsLabel(groups: readonly LabelledGroup[], n: Numbers): str
 
 /** Criterion 3.9. The cross is named on Caught only. */
 export function legend(step: Step, criterionId: string): string {
-  const base = `Diamond: property test. Square: example test. Ring: annotated for ${criterionId}.`;
+  const base = `Diamond: property test. Square: example test. Green: passes even with the bug in place. Ring: annotated for ${criterionId}.`;
   return step === "caught" ? `${base} Cross: fails with the bug in place.` : base;
 }
 

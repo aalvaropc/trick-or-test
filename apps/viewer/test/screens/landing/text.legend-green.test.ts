@@ -1,3 +1,7 @@
+// Successor of text.test.ts, retired in a deletion-only commit because it pinned the legend
+// without the meaning of green (bestiary-story 3.9, edited on 4 December 2026). Every test is kept
+// word for word except "3.9 the legend names the cross only on Caught", whose base now holds the
+// sentence "Green: passes even with the bug in place." after "Square: example test.".
 import { describe, expect, it } from "vitest";
 import type { RunModel } from "../../../src/loader/run-model.js";
 import type { Numbers, Star } from "../../../src/screens/landing-select-star.js";
@@ -71,8 +75,9 @@ describe("landing label, caption and footer text", () => {
     expect(newTestsLabel([group("a", 1), group("b", 1)], nums({ newTests: 1 }))).toBe("1 new test");
   });
 
-  it("3.9 the legend names the cross only on Caught", () => {
-    const base = "Diamond: property test. Square: example test. Ring: annotated for 7.4.";
+  it("3.9 the legend says what green means and names the cross only on Caught", () => {
+    const base =
+      "Diamond: property test. Square: example test. Green: passes even with the bug in place. Ring: annotated for 7.4.";
     expect(legend("broken", "7.4")).toBe(base);
     expect(legend("unnoticed", "7.4")).toBe(base);
     expect(legend("caught", "7.4")).toBe(`${base} Cross: fails with the bug in place.`);
