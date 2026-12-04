@@ -3,6 +3,10 @@ import { expect, type Page, test } from "@playwright/test";
 /**
  * 50.12: a person who presses a second link while the screen changes. `page.mouse` presses at a
  * fixed point and does not wait for the link to be free, as Playwright's `click` would.
+ *
+ * Successor of the retired `motion-click-during-change.e2e.ts` (erase-on-switch 3.3): the change
+ * from "before the hunt" to "after the hunt" starts after the erase of the Card's creature, so the
+ * tests that press "after the hunt" first wait until that change has started and time from there.
  */
 
 type ProbeWindow = {
@@ -90,6 +94,9 @@ for (const size of SIZES) {
       const after = await centre(page, "after the hunt");
       const before = await centre(page, "before the hunt");
       await page.mouse.click(...after);
+      await page.waitForFunction(() => (window as unknown as ProbeWindow).__changes === 1, null, {
+        polling: "raf",
+      });
       await page.waitForTimeout(gap);
       expect((await state(page)).active, "the first change is still running").toBe(1);
       await page.mouse.click(...before);
@@ -108,6 +115,9 @@ for (const size of SIZES) {
     const title = await page.locator(".page[data-screen='verdict'] h1.page__title").boundingBox();
     if (title === null) throw new Error("no title");
     await page.mouse.click(...after);
+    await page.waitForFunction(() => (window as unknown as ProbeWindow).__changes === 1, null, {
+      polling: "raf",
+    });
     await expect.poll(async () => (await state(page)).animating, { timeout: 2000 }).toBe(1);
     await page.mouse.click(title.x + 4, title.y + title.height / 2);
     await expect.poll(async () => (await state(page)).active, { timeout: 150 }).toBe(0);
