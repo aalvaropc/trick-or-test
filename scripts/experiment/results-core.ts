@@ -476,7 +476,7 @@ export function readmeSummary(runs: readonly RunFiles[]): string {
   const second =
     callers.length === 0
       ? "No counted run of arm B called `flag_test_conflict`."
-      : `In ${callers.length} of the ${b.length} B runs the agent called \`flag_test_conflict\`${right ? " with the right criterion" : ""}, ${allRefusedNoRun ? "and the server refused every call (`no-run`), a product bug that the experiment found and that a separate pull request will fix." : "and the results list the server's answers."}`;
+      : `In ${callers.length} of the ${b.length} B runs the agent called \`flag_test_conflict\`${right ? " with the right criterion" : ""}, ${allRefusedNoRun ? "and the server refused every call (`no-run`), a product bug that the experiment found and that pull request #41 fixed." : "and the results list the server's answers."}`;
   return `${first} ${second}`;
 }
 
