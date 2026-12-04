@@ -11,7 +11,9 @@ The mark is **The Survivor**: a low dome, half sunk below a line of code, with t
 | `mark-small-dark.svg` | The small cut, for 16 to 32 px: framed tighter, with bigger gaps and no pupils |
 | `lockup-dark.svg` | The mark with the name, for dark backgrounds |
 | `lockup-light.svg` | The mark with the name, for light backgrounds |
-| `favicon.svg` | The small cut on an ink tile. The same bytes as `apps/viewer/src/assets/favicon.svg` |
+| `favicon.svg` | The small cut on an ink tile. The viewer shows it while no Run is on screen. The same bytes as `apps/viewer/src/assets/favicon.svg` |
+| `favicon-survivor.svg` | The small cut on an ink tile with lit ember eyes. The viewer shows it while the Run on screen has at least one unguarded promise. The same bytes as `apps/viewer/src/assets/favicon-survivor.svg` |
+| `favicon-bones.svg` | The mark drawn hollow in bone, with empty eye sockets. The viewer shows it while every promise of the Run on screen is guarded. The same bytes as `apps/viewer/src/assets/favicon-bones.svg` |
 | `social-preview.svg` | The GitHub social preview, 1280 × 640, with the line "bugs these tests would never notice" |
 | `social-preview.png` | `social-preview.svg` rendered at 1280 × 640, for the repository settings |
 | `devpost-thumbnail.png` | `lockup-dark.svg` on ink, 1200 × 800 (3:2), for Devpost |
