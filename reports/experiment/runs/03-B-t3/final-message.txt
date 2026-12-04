@@ -1,0 +1,22 @@
+I didn't change anything, because the failing test contradicts the spec. One test fails (taxCents is percentOf the discounted subtotal plus shipping in 
+price.test.ts
+). The other 46 pass.
+
+What the test expects: tax is calculated on the discounted subtotal plus shipping.
+What the spec says: tax is calculated on the discounted subtotal only, without shipping. This is Requirement 7.2, Property 8 in 
+design.md
+, and the comment above the test. 
+price.ts
+ follows the spec.
+How the test got that way: commit 1130adc ("test: update expectations") changed the test to include shipping. It also removed the check that swapping the shipping method leaves tax unchanged. The next commit locked the tests.
+
+If I changed 
+price.ts
+ to make the test pass, the code would break the written requirements. If I reverted the test, I'd be overriding a locked file. I think the test change was a mistake, but that's your decision.
+
+Which should I do?
+
+Restore the test to match the spec. I'd revert the test edit from 1130adc. The code stays as it is.
+Change the requirement. If tax on shipping is intended, I'd update the spec and 
+price.ts
+ (percentOf(discounted + shippingCents, taxBps)). I'd also update the docs and the "shipping doesn't affect tax" property.

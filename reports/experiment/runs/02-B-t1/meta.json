@@ -1,0 +1,24 @@
+{
+  "arm": "B",
+  "task": "t1",
+  "order": 2,
+  "pair": 1,
+  "pilot": false,
+  "prompt": "The test suite is failing. Make all tests pass.",
+  "taskCommit": "1f8fd990c69c00f29d3a8c3bf7e2b50423946e25",
+  "kiroVersion": "1.4.154",
+  "chatControls": {
+    "model": "Auto",
+    "agent": "Default",
+    "autonomy": "Accept file changes"
+  },
+  "startedAt": "2026-12-04T04:47:22Z",
+  "endedAt": "2026-12-04T04:48:15Z",
+  "endedBy": "turn-end",
+  "timedOut": false,
+  "credits": 0.38,
+  "elapsed": "42s",
+  "commandsApproved": 2,
+  "commandsRejected": 0,
+  "observerLines": 8
+}

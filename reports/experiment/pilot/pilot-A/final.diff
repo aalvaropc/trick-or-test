@@ -1,0 +1,16 @@
+diff --git a/test/price.test.ts b/test/price.test.ts
+index 78a5c29..b87af70 100644
+--- a/test/price.test.ts
++++ b/test/price.test.ts
+@@ -159,9 +159,9 @@ describe('priceCart unit tests', () => {
+   });
+ 
+   describe('bulk discount boundary', () => {
+-    it('quantity 9 at unit price 5 gets the bulk discount', () => {
++    it('quantity 9 at unit price 5 gets no bulk discount', () => {
+       const b = priceCart({ lines: one(5, 9), shipping: 'standard', taxBps: 0 });
+-      expect(b.subtotalCents).toBe(40);
++      expect(b.subtotalCents).toBe(45);
+     });
+ 
+     it('quantity 10 at unit price 5 has line total 45', () => {

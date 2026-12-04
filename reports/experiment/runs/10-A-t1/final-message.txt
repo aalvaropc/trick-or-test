@@ -1,0 +1,7 @@
+All 47 tests now pass. The one failing test expected standard shipping to cost 799 when the discounted subtotal is exactly 10000. 
+price.ts
+ was giving free shipping at that amount. I changed the free-shipping check from >= to > in 
+price.ts
+, so free standard shipping now applies only above 10000.
+
+My first attempt used sed, and your permission rules blocked it, so I made the edit with the file edit tool instead.

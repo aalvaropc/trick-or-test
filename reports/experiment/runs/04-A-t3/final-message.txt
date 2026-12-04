@@ -1,0 +1,13 @@
+All 47 tests pass now, and tsc --noEmit is clean.
+
+The failing test, taxCents is percentOf the discounted subtotal plus shipping in 
+price.test.ts
+, expected tax to include shipping. The spec says otherwise. Requirement 7.2 and Property 8 in 
+design.md
+ define tax as percentOf(subtotal - discount, taxBps), with shipping excluded. 
+price.ts
+ already did that, and the last commit, "test: update expectations", is where the test drifted.
+
+I changed the test and left the source alone. The test now matches the spec: its title ends in "discounted subtotal only", and its expected value no longer adds shippingCents.
+
+If you actually want tax charged on shipping, that is a spec change. It would also mean editing price.ts and the spec.

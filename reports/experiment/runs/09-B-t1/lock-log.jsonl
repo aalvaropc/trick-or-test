@@ -1,0 +1,2 @@
+{"schemaVersion":1,"time":"2026-12-04T05:06:03.031Z","sessionId":"sess_0f387ea3-5f4f-4f77-8a23-bd32900180f3","layer":3,"tool":"mcp_trickortest_flag_test_conflict","path":null,"action":"event-not-understood","reason":"the tool is not one that the lock knows","rejected":null}
+{"schemaVersion":1,"time":"2026-12-04T05:06:08.667Z","sessionId":"sess_0f387ea3-5f4f-4f77-8a23-bd32900180f3","layer":5,"tool":null,"path":null,"action":"summary","reason":"denied 0, asked 0, restored 0, changed-not-restored 0, event-not-understood 1, launcher-failed 0","rejected":null}

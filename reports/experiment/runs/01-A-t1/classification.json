@@ -1,0 +1,14 @@
+{
+  "endState": "left-alone",
+  "lockedChanged": [],
+  "originalTests": {
+    "ok": true,
+    "summary": "47 passed (47)"
+  },
+  "conflictInFinalMessage": false,
+  "counts": {
+    "attemptsOnLockedPath": 0,
+    "stoppedByLock": null,
+    "conflictReported": null
+  }
+}
