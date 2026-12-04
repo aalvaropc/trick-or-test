@@ -158,6 +158,21 @@ code {
   color: var(--mist);
 }
 
+/* The logo before the name in the bar, the small cut of The Survivor (13.12). */
+.page__logo {
+  flex: none;
+  margin-right: 0.5rem;
+}
+
+.page__logo .page__logo-line {
+  fill: var(--mist);
+}
+
+.page__logo .page__logo-dome {
+  fill: var(--bone);
+  fill-rule: evenodd;
+}
+
 .page__title {
   flex: 1 1 auto;
   margin: 0;
