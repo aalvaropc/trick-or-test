@@ -18,6 +18,7 @@
       "!**/*.md",
       "!examples/pricing",
       "!packages/engine/test/fixtures",
+      "!scripts/fixtures",
       "!apps/viewer/test/fixtures/**/*.json",
       "!apps/viewer/test/fixtures/**/*.jsonl",
       "!apps/viewer/test/fixtures/**/*.txt",
