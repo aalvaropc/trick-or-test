@@ -13,10 +13,10 @@ const IMAGE = `${SITE}social-preview.png`;
 
 /** The `content` of every meta tag whose `name` or `property` is `key`. */
 function metaContents(key: string): string[] {
-  return [...head.matchAll(/<meta\b[^>]*>/g)]
+  return [...head.matchAll(/<meta\b[^>]*>/gi)]
     .map((m) => m[0])
-    .filter((tag) => new RegExp(`\\b(?:name|property)="${key.replace(/[.:]/g, "\\$&")}"`).test(tag))
-    .map((tag) => /\bcontent="([^"]*)"/.exec(tag)?.[1] ?? "");
+    .filter((tag) => /\b(?:name|property)="([^"]*)"/i.exec(tag)?.[1] === key)
+    .map((tag) => /\bcontent="([^"]*)"/i.exec(tag)?.[1] ?? "");
 }
 
 describe("the absolute addresses of the link preview", () => {
@@ -45,7 +45,7 @@ describe("the absolute addresses of the link preview", () => {
   it("1.9 the head holds no other absolute address, and no preview tag is a link or a script", () => {
     const addresses = [...html.matchAll(/https?:\/\/[^\s"'`)<>]+/g)].map((m) => m[0]).sort();
     expect([...new Set(addresses)]).toEqual([IMAGE, SITE].sort());
-    for (const tag of [...head.matchAll(/<(?:link|script)\b[^>]*>/g)].map((m) => m[0])) {
+    for (const tag of [...head.matchAll(/<(?:link|script)\b[^>]*>/gi)].map((m) => m[0])) {
       expect(tag).not.toMatch(/https?:\/\//);
     }
   });

@@ -18,10 +18,10 @@ function constant(rel: string, name: string): string {
 
 /** The `content` of every meta tag whose `name` or `property` is `key`. */
 function metaContents(key: string): string[] {
-  return [...head.matchAll(/<meta\b[^>]*>/g)]
+  return [...head.matchAll(/<meta\b[^>]*>/gi)]
     .map((m) => m[0])
-    .filter((tag) => new RegExp(`\\b(?:name|property)="${key.replace(/[.:]/g, "\\$&")}"`).test(tag))
-    .map((tag) => /\bcontent="([^"]*)"/.exec(tag)?.[1] ?? "");
+    .filter((tag) => /\b(?:name|property)="([^"]*)"/i.exec(tag)?.[1] === key)
+    .map((tag) => /\bcontent="([^"]*)"/i.exec(tag)?.[1] ?? "");
 }
 
 const eyebrow = constant("src/screens/Landing.tsx", "EYEBROW");
