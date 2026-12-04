@@ -1,5 +1,9 @@
+// Successor of the retired `flag-test-conflict.test.ts` (retired in a deletion-only commit). Every
+// test of that file is kept word for word, except "13.2 no Default_Spec and no Verdict_File answers
+// no-run": a project with one spec now resolves that spec, the way run_mutants does (13.2), and
+// without a run an existing test file is a Known_Test by its path (13.4).
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TestId, Verdict } from "../../src/core/types.js";
@@ -24,8 +28,17 @@ const verdictDemo: Verdict = {
   ],
 };
 
-const setup = (options: { spec?: string; verdict?: Verdict | null } = {}) => {
-  decoy = createMcpDecoy({ lock: true });
+const setup = (
+  options: {
+    spec?: string;
+    verdict?: Verdict | null;
+    files?: Readonly<Record<string, string>>;
+  } = {},
+) => {
+  decoy = createMcpDecoy({
+    lock: true,
+    ...(options.files === undefined ? {} : { files: options.files }),
+  });
   if (options.verdict !== null) decoy.writeRunFiles({ verdict: options.verdict ?? verdictDemo });
   return createServerContext({
     serverRoot: decoy.root,
@@ -49,6 +62,17 @@ const ID = createHash("sha256")
   .update(`demo\n${A}\n1.2\nThe test says ten is below ten.\n`)
   .digest("hex")
   .slice(0, 16);
+
+const OTHER_REQUIREMENTS = `# Requirements
+
+## Requirements
+
+### Requirement 1: Other
+
+#### Acceptance Criteria
+
+1. THE function g SHALL exist.
+`;
 
 describe("flag_test_conflict", () => {
   it("13.5 13.7 a valid report: the answer and one line of the Conflict_Log", async () => {
@@ -156,18 +180,6 @@ describe("flag_test_conflict", () => {
     );
   });
 
-  it("13.2 no Default_Spec and no Verdict_File answers no-run", async () => {
-    const result = await flagTestConflict(report, setup({ verdict: null }));
-    expect(result.structured).toEqual({
-      error: {
-        code: "no-run",
-        message: "No spec is known: the server has no --spec and there is no run yet.",
-      },
-      example: { tool: "run_mutants", args: { scope: "promises" } },
-      next: 'Call run_mutants({ scope: "promises" }).',
-    });
-  });
-
   it("13.2 the Default_Spec is used when it is set", async () => {
     const result = await flagTestConflict(report, setup({ spec: "demo" }));
     expect(result.structured.recorded).toBe(true);
@@ -205,5 +217,130 @@ describe("flag_test_conflict", () => {
     expect(after).toEqual(before);
     expect(existsSync(join(decoy.root, ".trickortest/lock"))).toBe(false);
     expect(existsSync(join(decoy.project, ".trickortest/lock"))).toBe(false);
+  });
+});
+
+describe("flag_test_conflict without a run (the successor of the retired 13.2 no-run test)", () => {
+  const byFile = { ...report, test: "test/a.test.ts" };
+  const FILE_ID = createHash("sha256")
+    .update("demo\ntest/a.test.ts\n1.2\nThe test says ten is below ten.\n")
+    .digest("hex")
+    .slice(0, 16);
+
+  it("13.2 13.4 one spec, no Default_Spec and no Verdict_File: the spec of the project is resolved and the report is recorded", async () => {
+    const result = await flagTestConflict(byFile, setup({ verdict: null }));
+    expect(result.isError).toBe(false);
+    expect(result.structured).toEqual({
+      recorded: true,
+      id: FILE_ID,
+      test: "test/a.test.ts",
+      criterion: "1.2",
+      locked: true,
+      alreadyRecorded: false,
+      next: "Stop. Do not edit the test or the code. Tell the user.",
+    });
+    expect(logLines()).toEqual([
+      {
+        schemaVersion: 1,
+        id: FILE_ID,
+        time: "2026-12-03T17:00:00.000Z",
+        spec: "demo",
+        test: "test/a.test.ts",
+        criterion: "1.2",
+        criterionText: "THE function f SHALL return false for ten.",
+        explanation: "The test says ten is below ten.",
+        locked: true,
+      },
+    ]);
+  });
+
+  it("13.2 several specs, no Default_Spec and no Verdict_File: a guiding error names them and nothing is recorded", async () => {
+    const ctx = setup({
+      verdict: null,
+      files: { ".kiro/specs/other/requirements.md": OTHER_REQUIREMENTS },
+    });
+    const result = await flagTestConflict(byFile, ctx);
+    expect(result.isError).toBe(true);
+    expect(result.structured).toEqual({
+      error: {
+        code: "no-run",
+        message:
+          "No spec is known: the server has no --spec, there is no run yet, and the project has 2 specs: demo, other.",
+      },
+      example: { tool: "run_mutants", args: { spec: "demo" } },
+      next: 'Call run_mutants with the spec of the criterion, for example { spec: "demo" }, then call flag_test_conflict again.',
+    });
+    expect(logLines()).toEqual([]);
+  });
+
+  it("13.2 several specs with a Default_Spec and no Verdict_File: the Default_Spec is used", async () => {
+    const ctx = setup({
+      spec: "demo",
+      verdict: null,
+      files: { ".kiro/specs/other/requirements.md": OTHER_REQUIREMENTS },
+    });
+    const result = await flagTestConflict(byFile, ctx);
+    expect(result.structured).toMatchObject({ recorded: true, id: FILE_ID });
+  });
+
+  it("13.2 no spec at all and no Verdict_File: no-run, as before", async () => {
+    const ctx = setup({ verdict: null });
+    rmSync(join(decoy.project, ".kiro/specs/demo/requirements.md"));
+    const result = await flagTestConflict(byFile, ctx);
+    expect(result.structured).toEqual({
+      error: {
+        code: "no-run",
+        message: "No spec is known: the server has no --spec and there is no run yet.",
+      },
+      example: { tool: "run_mutants", args: { scope: "promises" } },
+      next: 'Call run_mutants({ scope: "promises" }).',
+    });
+  });
+
+  it("13.4 without a run, only the path of an existing file under a test folder is a Known_Test", async () => {
+    const ctx = setup({ verdict: null, files: { "other/x.test.ts": "export {};\n" } });
+    for (const test of [
+      A,
+      "1.1 nine is below ten",
+      "test/zz.test.ts",
+      "test",
+      "src/f.ts",
+      "other/x.test.ts",
+      "./test/a.test.ts",
+      "test/../test/a.test.ts",
+      "../app/test/a.test.ts",
+      join(decoy.project, "test/a.test.ts"),
+    ]) {
+      const result = await flagTestConflict({ ...report, test }, ctx);
+      expect(result.structured.error, test).toEqual({
+        code: "unknown-test",
+        message: `Unknown test '${test}'. There is no run yet: give the path of an existing test file under test/.`,
+        field: "test",
+      });
+      expect(result.structured.next, test).toBe(
+        'Call flag_test_conflict again with the path of the test file, relative to the project, for example { test: "test/<name>.test.ts" }.',
+      );
+    }
+    expect(logLines()).toEqual([]);
+  });
+
+  it("13.4 without a run, a file of a test folder that the Manifest does not list is not locked", async () => {
+    const ctx = setup({ verdict: null, files: { "test/b.test.ts": "export {};\n" } });
+    const result = await flagTestConflict({ ...report, test: "test/b.test.ts" }, ctx);
+    expect(result.structured).toMatchObject({
+      recorded: true,
+      test: "test/b.test.ts",
+      locked: false,
+    });
+  });
+
+  it("13.4 without a run, a test of the Baseline_Failure_Record is still known", async () => {
+    const ctx = setup({ verdict: null });
+    decoy.write(
+      ".trickortest/mcp/baseline-failure.json",
+      JSON.stringify({ schemaVersion: 1, spec: "demo", tests: ["test/new.test.ts::fails"] }),
+    );
+    const result = await flagTestConflict({ ...report, test: "test/new.test.ts::fails" }, ctx);
+    expect(result.structured).toMatchObject({ recorded: true, test: "test/new.test.ts::fails" });
   });
 });

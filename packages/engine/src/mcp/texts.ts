@@ -144,6 +144,14 @@ export const NEXT_REJECTED = "This spec mutant was rejected and counts nowhere: 
 
 export const NEXT_CONFLICT = "Stop. Do not edit the test or the code. Tell the user.";
 export const NO_SPEC_KNOWN = "No spec is known: the server has no --spec and there is no run yet.";
+export const severalSpecsNoRun = (total: number, specs: readonly string[]): string =>
+  `No spec is known: the server has no --spec, there is no run yet, and the project has ${total} specs: ${specs.join(", ")}${total > specs.length ? ", …" : ""}.`;
+export const nextSeveralSpecs = (first: string): string =>
+  `Call run_mutants with the spec of the criterion, for example { spec: "${first}" }, then call flag_test_conflict again.`;
+export const unknownTestNoRun = (test: string, folders: readonly string[]): string =>
+  `Unknown test '${test}'. There is no run yet: give the path of an existing test file under ${folders.map((f) => (f === "" ? "the project" : `${f}/`)).join(", ")}.`;
+export const nextUnknownTestNoRun = (folder: string): string =>
+  `Call flag_test_conflict again with the path of the test file, relative to the project, for example { test: "${folder === "" ? "" : `${folder}/`}<name>.test.ts" }.`;
 export const unknownCriterion = (id: string, spec: string, first: string, last: string): string =>
   `Unknown criterion '${id}'. ${spec} has ${first}-${last}.`;
 export const nextUnknownCriterion = (spec: string, first: string, last: string): string =>
