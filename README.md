@@ -41,7 +41,7 @@ The same day, Kiro sessions checked the seven points that the spec `agents-power
 
 ## Use it in your project
 
-The package `trick-or-test` is ready to publish but not published yet. These steps are the way that works once it is, and `npm run check:foreign` runs every step except breeding and hunting against the packed package in a folder outside this repository. You need Node.js 22.12 or newer, Vitest, and tests under `test/`.
+The package [`trick-or-test`](https://www.npmjs.com/package/trick-or-test) is on npm (0.1.0). `npm run check:foreign` runs every step below except breeding and hunting against the packed package in a folder outside this repository. You need Node.js 22.12 or newer, Vitest, and tests under `test/`.
 
 1. Install it and write the setup files:
 
