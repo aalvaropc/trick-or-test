@@ -698,6 +698,14 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Validation: `npm run check` passes and `npm run test:browser -w trick-or-test-viewer` passes_
 
+- [x] 19. Defects found on the public site after the Bestiary
+
+  - [x] 19.1 Open the before demo run from the Plain view with no Run
+    - In `src/App.tsx`, `#/plain` with no Run loads the `before` Demo_Run through the effect of the demo routes (`fetchDemoRun`, `buildRunModel`, `applyDemoLoad`) and keeps the hash on `#/plain`. While it loads, the Landing shows "Opening the demo run."; on a failure, the Landing shows the load error. With a Run open nothing changes.
+    - `test/App.test.tsx` is retired; its successor `test/App.plain-demo.test.tsx` keeps every test word for word except 11.6, which no longer lists `#/plain`, and adds the three tests of 11.10: the load that stays on `#/plain`, the load error, and a Run already open that fetches nothing.
+    - _Requirements: 11.6, 11.10_
+    - _Validation: `npm test -w trick-or-test-viewer -- test/App.plain-demo.test.tsx` passes_
+
 ## Notes
 
 - Every task is required, including all example, property and component tests. No task is optional.
@@ -746,7 +754,8 @@ Conventions for every task:
     { "id": 28, "tasks": ["17.5"] },
     { "id": 29, "tasks": ["17.7"] },
     { "id": 30, "tasks": ["17.8"] },
-    { "id": 31, "tasks": ["17.9"] }
+    { "id": 31, "tasks": ["17.9"] },
+    { "id": 32, "tasks": ["19.1"] }
   ]
 }
 ```
