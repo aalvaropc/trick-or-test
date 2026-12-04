@@ -19,10 +19,11 @@ const read = (name: string): string => readFileSync(source(name), "utf8");
 
 /** Walks the tags with a stack; returns the root element names found at depth 0. */
 function rootElements(xml: string): string[] {
-  const body = xml
-    .replace(/<\?[\s\S]*?\?>/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<!DOCTYPE[^>]*>/gi, "");
+  // The icons hold no comment, processing instruction or doctype, so the walk needs no stripping.
+  if (/<!--|<\?|<!DOCTYPE/i.test(xml)) {
+    throw new Error("a comment, a processing instruction or a doctype in an icon");
+  }
+  const body = xml;
   const roots: string[] = [];
   const stack: string[] = [];
   for (const match of body.matchAll(
