@@ -15,7 +15,7 @@ The mark is **The Survivor**: a low dome, half sunk below a line of code, with t
 | `favicon-survivor.svg` | The small cut on an ink tile with lit ember eyes. The viewer shows it while the Run on screen has at least one unguarded promise. The same bytes as `apps/viewer/src/assets/favicon-survivor.svg` |
 | `favicon-bones.svg` | The mark drawn hollow in bone, with empty eye sockets. The viewer shows it while every promise of the Run on screen is guarded. The same bytes as `apps/viewer/src/assets/favicon-bones.svg` |
 | `social-preview.svg` | The GitHub social preview, 1280 × 640, with the line "bugs these tests would never notice" |
-| `social-preview.png` | `social-preview.svg` rendered at 1280 × 640, for the repository settings |
+| `social-preview.png` | `social-preview.svg` rendered at 1280 × 640, for the repository settings. The same bytes as `apps/viewer/public/social-preview.png`, which the site serves at its root for its link preview |
 | `devpost-thumbnail.png` | `lockup-dark.svg` on ink, 1200 × 800 (3:2), for Devpost |
 
 The two PNGs were rendered from the SVGs with the repository's Playwright Chromium.

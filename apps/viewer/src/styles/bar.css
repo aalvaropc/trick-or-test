@@ -302,6 +302,18 @@
     .page__nav {
     justify-self: start;
   }
+  /* The wordmark has the first row to itself here, so it keeps one line (share-preview 2.3). */
+  .page:is(
+      [data-screen="verdict"],
+      [data-screen="specimen"],
+      [data-screen="hunt"],
+      [data-screen="plain"],
+      [data-screen="bestiary"]
+    )
+    .page__header[data-links="4"]
+    .page__mark {
+    white-space: nowrap;
+  }
 }
 @media (max-width: 479px) {
   .page:is(

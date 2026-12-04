@@ -1,3 +1,6 @@
+// Successor of font-licences.licence-file.test.ts, retired in a deletion-only commit for the link
+// preview (share-preview 3.3). Every test is kept word for word except the first "8.5", which now
+// lets index.html hold the two absolute addresses of the link preview, exactly, and nothing else.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -15,6 +18,17 @@ const FAMILIES = [
   { name: "JetBrains Mono", slug: "jetbrains-mono" },
   { name: "IBM Plex Sans", slug: "ibm-plex-sans" },
 ] as const;
+
+/** The only absolute addresses index.html may hold: og:image first, then og:url (share-preview 1.6, 1.7). */
+const PREVIEW_ADDRESSES = [
+  "https://aalvaropc.github.io/trick-or-test/social-preview.png",
+  "https://aalvaropc.github.io/trick-or-test/",
+] as const;
+
+/** The text with each preview address removed where it is a whole quoted attribute value. */
+function withoutPreviewAddresses(text: string): string {
+  return PREVIEW_ADDRESSES.reduce((rest, address) => rest.replaceAll(`"${address}"`, '""'), text);
+}
 
 function cssFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -97,10 +111,12 @@ describe("font licences file", () => {
     }
   });
 
-  it("8.5 no remote font URL in index.html or any css under src", () => {
-    const files = [join(root, "index.html"), ...cssFiles(join(root, "src"))];
+  it("8.5 share-preview 3.3 no remote font URL in index.html or any css under src, index.html holding only the two addresses of the link preview", () => {
+    const indexHtml = join(root, "index.html");
+    const files = [indexHtml, ...cssFiles(join(root, "src"))];
     for (const file of files) {
-      expect(readFileSync(file, "utf8")).not.toMatch(/https?:\/\//);
+      const text = readFileSync(file, "utf8");
+      expect(file === indexHtml ? withoutPreviewAddresses(text) : text).not.toMatch(/https?:\/\//);
     }
   });
 

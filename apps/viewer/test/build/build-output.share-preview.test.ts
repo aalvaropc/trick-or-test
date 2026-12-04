@@ -1,3 +1,6 @@
+// Successor of build-output.licence-file.test.ts, retired in a deletion-only commit for the link
+// preview (share-preview 3.3). Every test is kept word for word except "12.11", which now lets the
+// built index.html hold the two absolute addresses of the link preview, exactly, and nothing else.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -7,6 +10,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const BUILD_TIMEOUT_MS = 180_000;
+
+/** The only absolute addresses index.html may hold: og:image first, then og:url (share-preview 1.6, 1.7). */
+const PREVIEW_ADDRESSES = [
+  "https://aalvaropc.github.io/trick-or-test/social-preview.png",
+  "https://aalvaropc.github.io/trick-or-test/",
+] as const;
+
+/** The text with each preview address removed where it is a whole quoted attribute value. */
+function withoutPreviewAddresses(text: string): string {
+  return PREVIEW_ADDRESSES.reduce((rest, address) => rest.replaceAll(`"${address}"`, '""'), text);
+}
 
 let outDir = "";
 let html = "";
@@ -60,8 +74,9 @@ describe("production build", () => {
     expect(woff2.some((name) => name.startsWith("jetbrains-mono-"))).toBe(true);
   });
 
-  it("12.11 no URL in the output points to a font CDN or another origin", () => {
-    expect(html).not.toMatch(/https?:\/\//);
+  it("12.11 share-preview 3.3 no URL in the output points to a font CDN or another origin, except the two addresses of the link preview in index.html", () => {
+    expect(withoutPreviewAddresses(html)).not.toMatch(/https?:\/\//);
+    for (const address of PREVIEW_ADDRESSES) expect(html).toContain(`"${address}"`);
     expect(css).not.toMatch(/https?:\/\//);
     expect(css).not.toMatch(/url\(\s*["']?\/\//);
     expect(js).not.toMatch(
@@ -70,6 +85,13 @@ describe("production build", () => {
     for (const match of css.matchAll(/url\(\s*["']?([^"')]+)/g)) {
       expect(match[1]?.startsWith("/trick-or-test/assets/"), match[1]).toBe(true);
     }
+  });
+
+  it("share-preview 3.3 the allowance covers only the two exact addresses", () => {
+    expect(withoutPreviewAddresses('<meta content="https://example.com/">')).toMatch(/https?:\/\//);
+    expect(
+      withoutPreviewAddresses('<meta content="https://aalvaropc.github.io/trick-or-test/x.png">'),
+    ).toMatch(/https?:\/\//);
   });
 
   it("8.4 the build emits font-licenses.txt at the root of its output, byte for byte as public/font-licenses.txt", () => {
