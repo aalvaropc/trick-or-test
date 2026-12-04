@@ -33,7 +33,7 @@ Every criterion of `requirements.md` is covered by a task. Every task is require
     - _Validation: `npm run check` passes_
     - _Commit: `feat(viewer): erase the Card's creature to bones before switching to the run after the hunt`_
 
-- [ ] 5. The browser test
+- [x] 5. The browser test
   - Create `apps/viewer/e2e/verdict-erase-on-switch.e2e.ts`.
   - _Requirements: 4.2, 4.3, 2.4_
   - _Validation: `npm run test:browser -w trick-or-test-viewer` passes_
