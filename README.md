@@ -1,4 +1,10 @@
-# Trick or Test
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/lockup-light.svg">
+    <img src="docs/brand/lockup-light.svg" alt="Trick or Test" width="445">
+  </picture>
+</h1>
 
 Trick or Test audits the tests that an AI coding agent writes: it plants small deliberate bugs, one for each acceptance criterion of a Kiro spec, and shows which ones the test suite fails to notice. It then lets an agent in Kiro hunt the survivors with new tests, while a lock keeps that agent from changing the committed tests.
 
